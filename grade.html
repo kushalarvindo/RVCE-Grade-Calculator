@@ -1,0 +1,3571 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RVCE Grade Ledger — 2025 Scheme CSE (Sem III &amp; IV)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Google+Sans+Code:wght@400;500;600;700&family=Google+Sans+Flex:opsz,wght,ROND@6..144,300..700,0..100&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      /* Flat Matte Dark — Zero Gloss, Zero Gradients */
+      --bg: #0D0F13;
+      --surface: rgba(22, 25, 31, 0.86);
+      --surface-hover: rgba(27, 30, 38, 0.92);
+      --surface-solid: #16191F;
+      --surface-high: #1E222A;
+      --surface-high-hover: #252A34;
+      --border: rgba(255, 255, 255, 0.068);
+      --border-strong: rgba(255, 255, 255, 0.14);
+
+      --ink: #EEF1F6;
+      --ink-secondary: #A7AEBF;
+      --ink-muted: #848C9E;
+
+      /* OKLCH Perceptually Uniform Tonal Tokens (Single-Hue Driven) */
+      --hue: 255;
+      --primary: #A8C7FA;
+      --primary: oklch(0.83 0.085 var(--hue));
+      --primary-container: rgba(168, 199, 250, 0.13);
+      --primary-container: oklch(0.83 0.085 var(--hue) / 0.13);
+      --primary-border: rgba(168, 199, 250, 0.24);
+      --primary-border: oklch(0.83 0.085 var(--hue) / 0.24);
+      --on-primary: #0D1B32;
+      --on-primary: oklch(0.18 0.03 var(--hue));
+
+      --safe: #A8DAB5;
+      --safe: oklch(0.84 0.075 152);
+      --safe-bg: oklch(0.84 0.075 152 / 0.12);
+      --safe-border: oklch(0.84 0.075 152 / 0.24);
+
+      --warn: #FDE293;
+      --warn: oklch(0.86 0.095 85);
+      --warn-bg: oklch(0.86 0.095 85 / 0.11);
+      --warn-border: oklch(0.86 0.095 85 / 0.24);
+
+      --danger: #F2B8B5;
+      --danger: oklch(0.81 0.085 20);
+      --danger-bg: oklch(0.81 0.085 20 / 0.12);
+      --danger-border: oklch(0.81 0.085 20 / 0.25);
+
+      --bar-bg: rgba(255, 255, 255, 0.085);
+      --cie-bar: var(--primary);
+      --see-bar: oklch(0.83 0.085 var(--hue) / 0.38);
+
+      --nav-bg: rgba(20, 23, 29, 0.84);
+      --blur: blur(18px);
+
+      --r-sm: 12px;
+      --r-md: 18px;
+      --r-lg: 24px;
+      --r-pill: 999px;
+
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+      --font-sans: 'Google Sans Flex', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --font-mono: 'Google Sans Code', ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    @keyframes enterUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes gradePop {
+      0%   { transform: scale(1); }
+      45%  { transform: scale(1.09); }
+      100% { transform: scale(1); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+    [data-theme="light"] {
+      --bg: #F3F4F6;
+      --surface: rgba(255, 255, 255, 0.88);
+      --surface-hover: #FFFFFF;
+      --surface-solid: #FFFFFF;
+      --surface-high: #ECEEF2;
+      --surface-high-hover: #E3E6EC;
+      --border: rgba(18, 24, 38, 0.09);
+      --border-strong: rgba(18, 24, 38, 0.16);
+
+      --ink: #171A21;
+      --ink-secondary: #495061;
+      --ink-muted: #61697A;
+
+      --primary: #2B5EA7;
+      --primary: oklch(0.47 0.11 var(--hue));
+      --primary-container: oklch(0.47 0.11 var(--hue) / 0.10);
+      --primary-border: oklch(0.47 0.11 var(--hue) / 0.22);
+      --on-primary: #FFFFFF;
+
+      --safe: #1E7E45;
+      --safe-bg: rgba(30, 126, 69, 0.10);
+      --safe-border: rgba(30, 126, 69, 0.22);
+
+      --warn: #A36200;
+      --warn-bg: rgba(163, 98, 0, 0.10);
+      --warn-border: rgba(163, 98, 0, 0.22);
+
+      --danger: #B3261E;
+      --danger-bg: rgba(179, 38, 30, 0.09);
+      --danger-border: rgba(179, 38, 30, 0.22);
+
+      --bar-bg: rgba(18, 24, 38, 0.09);
+      --cie-bar: var(--primary);
+      --see-bar: oklch(0.47 0.11 var(--hue) / 0.34);
+
+      --nav-bg: rgba(255, 255, 255, 0.78);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background-color: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-variation-settings: 'ROND' 30;
+      font-size: 14.5px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+      transition: background-color 0.24s var(--ease-out), color 0.24s var(--ease-out);
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .ico {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      line-height: 1;
+    }
+
+    .ico svg {
+      width: 18px;
+      height: 18px;
+      display: block;
+    }
+
+    .ico-sm svg { width: 15px; height: 15px; }
+    .ico-lg svg { width: 21px; height: 21px; }
+
+    /* Floating Material 3 Frosted Pill Navbar */
+    .nav-shell {
+      position: sticky;
+      top: 16px;
+      z-index: 40;
+      max-width: 1160px;
+      margin: 16px auto 0;
+      padding: 0 24px;
+    }
+
+    .topbar {
+      background: var(--nav-bg);
+      backdrop-filter: var(--blur);
+      -webkit-backdrop-filter: var(--blur);
+      border: 1px solid var(--border);
+      border-radius: var(--r-pill);
+      padding: 6px 8px 6px 8px;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex-shrink: 0;
+    }
+
+    .brand-mark {
+      width: 36px;
+      height: 36px;
+      border-radius: var(--r-pill);
+      background: var(--primary-container);
+      border: 1px solid var(--primary-border);
+      color: var(--primary);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.15;
+    }
+
+    .brand-title {
+      font-weight: 600;
+      font-size: 14.5px;
+      font-variation-settings: 'ROND' 55;
+      letter-spacing: -0.015em;
+      white-space: nowrap;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--ink-muted);
+      white-space: nowrap;
+    }
+
+    .segmented {
+      display: inline-flex;
+      background: var(--surface-high);
+      border: 1px solid var(--border);
+      border-radius: var(--r-pill);
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .seg-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--ink-secondary);
+      font-family: var(--font-sans);
+      font-variation-settings: 'ROND' 45;
+      font-size: 13px;
+      font-weight: 500;
+      padding: 7px 15px;
+      border-radius: var(--r-pill);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      transition: background 0.18s ease, color 0.18s ease;
+    }
+
+    .seg-btn:hover { color: var(--ink); }
+
+    .seg-btn.active {
+      background: var(--primary-container);
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface-high);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-variation-settings: 'ROND' 45;
+      font-size: 12.5px;
+      font-weight: 500;
+      padding: 7px 14px;
+      border-radius: var(--r-pill);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      transition: background 0.18s var(--ease-out), border-color 0.18s var(--ease-out), color 0.18s var(--ease-out), transform 0.12s var(--ease-out);
+    }
+
+    .btn:active, .seg-btn:active, .drawer-btn:active, .entry-btn:active, .roi-apply:active {
+      transform: scale(0.97);
+    }
+
+    .btn:focus-visible, .seg-btn:focus-visible, .drawer-btn:focus-visible,
+    .entry-btn:focus-visible, .roi-apply:focus-visible,
+    .elective-select:focus-visible, .num-input:focus-visible,
+    .text-input:focus-visible, input[type="range"]:focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: 2px;
+    }
+
+    .m3-toggle input:focus-visible + .m3-track {
+      outline: 2px solid var(--primary);
+      outline-offset: 2px;
+    }
+
+    .btn:hover {
+      background: var(--surface-high-hover);
+      border-color: var(--border-strong);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: transparent;
+      font-weight: 600;
+    }
+
+    .btn-primary:hover {
+      opacity: 0.92;
+      background: var(--primary);
+      border-color: transparent;
+    }
+
+    .btn-ghost {
+      background: transparent;
+      border-color: transparent;
+      color: var(--ink-secondary);
+    }
+
+    .btn-ghost:hover {
+      background: var(--surface-high);
+      color: var(--ink);
+      border-color: transparent;
+    }
+
+    /* Main Workspace Grid — True Golden Ratio (1.618 : 1) */
+    .workspace {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 26px 24px 96px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.618fr) minmax(330px, 1fr);
+      gap: 24px;
+      align-items: start;
+    }
+
+    .workspace.single-col {
+      grid-template-columns: minmax(0, 1fr);
+      max-width: 900px;
+    }
+
+    /* Full-width aligned Semester Strip so left & right cards start on the exact same line */
+    .sem-strip {
+      grid-column: 1 / -1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 2px;
+      padding: 0 4px;
+    }
+
+    .sem-heading {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .sem-heading h1 {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 600;
+      font-variation-settings: 'ROND' 55;
+      letter-spacing: -0.02em;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11.5px;
+      font-weight: 500;
+      padding: 4px 10px;
+      border-radius: var(--r-pill);
+      border: 1px solid var(--border);
+      background: var(--surface-high);
+      color: var(--ink-secondary);
+      white-space: nowrap;
+    }
+
+    .pill-accent {
+      background: var(--primary-container);
+      border-color: var(--primary-border);
+      color: var(--primary);
+    }
+
+    .pill-safe {
+      background: var(--safe-bg);
+      border-color: var(--safe-border);
+      color: var(--safe);
+    }
+
+    .pill-warn {
+      background: var(--warn-bg);
+      border-color: var(--warn-border);
+      color: var(--warn);
+    }
+
+    .pill-danger {
+      background: var(--danger-bg);
+      border-color: var(--danger-border);
+      color: var(--danger);
+    }
+
+    .preset-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .preset-label {
+      font-size: 12px;
+      color: var(--ink-muted);
+      margin-right: 2px;
+    }
+
+    /* Material 3 Frosted Subject Card */
+    .subject-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--surface);
+      backdrop-filter: var(--blur);
+      -webkit-backdrop-filter: var(--blur);
+      border: 1px solid var(--border);
+      border-radius: var(--r-lg);
+      padding: 22px 24px;
+      transition: background 0.22s var(--ease-out), border-color 0.22s var(--ease-out);
+    }
+
+    .view-enter .card,
+    .view-enter .rail-card {
+      animation: enterUp 0.34s var(--ease-out) both;
+      animation-delay: calc(var(--i, 0) * 28ms);
+    }
+
+    .grade-box.pop {
+      animation: gradePop 0.26s var(--ease-out);
+    }
+
+    .card:hover {
+      background: var(--surface-hover);
+      border-color: var(--border-strong);
+    }
+
+    .card.is-risk {
+      border-color: var(--danger-border);
+    }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .card-lead {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .subject-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: var(--primary-container);
+      border: 1px solid var(--primary-border);
+      color: var(--primary);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .subject-icon.cat-lab {
+      background: var(--safe-bg);
+      border-color: var(--safe-border);
+      color: var(--safe);
+    }
+
+    .subject-icon.cat-integrated {
+      background: var(--warn-bg);
+      border-color: var(--warn-border);
+      color: var(--warn);
+    }
+
+    .card-meta {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .card-code-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 3px;
+      line-height: 1.25;
+    }
+
+    .card-code-row .pill {
+      padding: 2px 8px;
+      font-size: 10.5px;
+      line-height: 1.25;
+    }
+
+    .meta-line {
+      font-size: 12px;
+      color: var(--ink-muted);
+      line-height: 1.25;
+    }
+
+    .meta-code {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    .course-title {
+      margin: 0;
+      font-size: 15.5px;
+      font-weight: 600;
+      line-height: 1.3;
+      font-variation-settings: 'ROND' 45;
+      letter-spacing: -0.015em;
+      color: var(--ink);
+      text-wrap: balance;
+    }
+
+    .elective-row {
+      margin: -4px 0 14px;
+    }
+
+    .elective-select {
+      width: 100%;
+      appearance: none;
+      background: var(--surface-high);
+      color: var(--ink);
+      border: 1px solid var(--border);
+      border-radius: var(--r-sm);
+      padding: 8px 34px 8px 13px;
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      outline: none;
+      background-image: linear-gradient(45deg, transparent 50%, var(--ink-secondary) 50%),
+                        linear-gradient(135deg, var(--ink-secondary) 50%, transparent 50%);
+      background-position: calc(100% - 15px) 50%, calc(100% - 10px) 50%;
+      background-size: 5px 5px, 5px 5px;
+      background-repeat: no-repeat;
+    }
+
+    .elective-select:focus { border-color: var(--primary-border); }
+    .elective-select option { background: var(--surface-solid); color: var(--ink); }
+
+    .grade-badge-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .grade-pct {
+      text-align: right;
+      line-height: 1.28;
+    }
+
+    .grade-pct-val {
+      font-family: var(--font-mono);
+      font-size: 15px;
+      font-weight: 600;
+      display: block;
+    }
+
+    .grade-pct-raw {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--ink-muted);
+    }
+
+    .grade-box {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--border);
+      background: var(--surface-high);
+      line-height: 1;
+    }
+
+    .grade-box .g-letter {
+      font-family: var(--font-sans);
+      font-variation-settings: 'ROND' 70;
+      font-size: 16.5px;
+      font-weight: 700;
+    }
+
+    .grade-box .g-pts {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      opacity: 0.8;
+      margin-top: 2px;
+    }
+
+    .grade-box.tone-safe { background: var(--safe-bg); border-color: var(--safe-border); color: var(--safe); }
+    .grade-box.tone-accent { background: var(--primary-container); border-color: var(--primary-border); color: var(--primary); }
+    .grade-box.tone-warn { background: var(--warn-bg); border-color: var(--warn-border); color: var(--warn); }
+    .grade-box.tone-danger { background: var(--danger-bg); border-color: var(--danger-border); color: var(--danger); }
+
+    /* Material 3 Tactile Sliders & Inputs */
+    .inputs-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px 20px;
+      margin-bottom: 16px;
+    }
+
+    .input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .input-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    .input-header strong {
+      color: var(--ink-secondary);
+      font-weight: 500;
+    }
+
+    .slider-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      flex: 1;
+      height: 5px;
+      border-radius: var(--r-pill);
+      background: linear-gradient(
+        to right,
+        var(--primary) 0%,
+        var(--primary) var(--fill, 50%),
+        var(--bar-bg) var(--fill, 50%),
+        var(--bar-bg) 100%
+      );
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--ink);
+      border: 2px solid var(--surface-solid);
+      cursor: pointer;
+      transition: transform 0.14s ease;
+    }
+
+    input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.14); }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--ink);
+      border: 2px solid var(--surface-solid);
+      cursor: pointer;
+    }
+
+    .num-input {
+      width: 64px;
+      padding: 6px 8px;
+      border-radius: var(--r-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-high);
+      color: var(--ink);
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 600;
+      text-align: center;
+      outline: none;
+      -moz-appearance: textfield;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .num-input::-webkit-outer-spin-button,
+    .num-input::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    .num-input:focus {
+      border-color: var(--primary-border);
+      background: var(--surface-high-hover);
+    }
+
+    .num-input:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    /* Sleek Threshold Bar */
+    .threshold-wrap { margin-bottom: 13px; }
+
+    .threshold-bar {
+      position: relative;
+      height: 6px;
+      background: var(--bar-bg);
+      border-radius: var(--r-pill);
+      overflow: hidden;
+      display: flex;
+    }
+
+    .bar-cie {
+      height: 100%;
+      background: var(--cie-bar);
+      transition: width 0.26s var(--ease-out);
+    }
+
+    .bar-see {
+      height: 100%;
+      background: var(--see-bar);
+      transition: width 0.26s var(--ease-out);
+    }
+
+    .dist-bar > div {
+      transition: width 0.3s var(--ease-out);
+    }
+
+    .threshold-ticks {
+      position: relative;
+      height: 15px;
+      margin-top: 4px;
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      color: var(--ink-muted);
+      opacity: 0.72;
+    }
+
+    .tick {
+      position: absolute;
+      transform: translateX(-50%);
+      top: 2px;
+    }
+
+    .tick::before {
+      content: '';
+      position: absolute;
+      top: -5px;
+      left: 50%;
+      width: 1px;
+      height: 3px;
+      background: var(--ink-muted);
+      opacity: 0.45;
+    }
+
+    /* Card Footer */
+    .card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .hint-text {
+      font-size: 12.5px;
+      color: var(--ink-secondary);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      text-wrap: pretty;
+    }
+
+    .hint-text.is-danger { color: var(--danger); font-weight: 500; }
+    .hint-text.is-safe { color: var(--safe); font-weight: 500; }
+
+    .drawer-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .drawer-btn {
+      appearance: none;
+      border: 1px solid transparent;
+      background: var(--surface-high);
+      color: var(--ink-secondary);
+      font-family: var(--font-sans);
+      font-variation-settings: 'ROND' 45;
+      font-size: 12px;
+      font-weight: 500;
+      padding: 6px 12px;
+      border-radius: var(--r-pill);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+
+    .drawer-btn:hover {
+      background: var(--surface-high-hover);
+      color: var(--ink);
+    }
+
+    .drawer-btn.active {
+      background: var(--primary-container);
+      border-color: var(--primary-border);
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    /* Smooth Expandable Drawer */
+    .drawer {
+      display: grid;
+      grid-template-rows: 0fr;
+      opacity: 0;
+      margin-top: 0;
+      padding-top: 0;
+      border-top: 1px solid transparent;
+      pointer-events: none;
+      transition: grid-template-rows 0.28s var(--ease-out), opacity 0.22s var(--ease-out), margin-top 0.28s var(--ease-out), padding-top 0.28s var(--ease-out), border-color 0.22s var(--ease-out);
+    }
+
+    .drawer-inner {
+      overflow: hidden;
+    }
+
+    .drawer.open {
+      grid-template-rows: 1fr;
+      opacity: 1;
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top-color: var(--border);
+      pointer-events: auto;
+    }
+
+    .rubric-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px 16px;
+      margin-bottom: 12px;
+      padding: 10px 13px;
+      border-radius: var(--r-md);
+      background: var(--surface-high);
+      border: 1px solid var(--border);
+    }
+
+    .m3-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--ink);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .m3-toggle input {
+      position: absolute;
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .m3-track {
+      position: relative;
+      width: 36px;
+      height: 20px;
+      border-radius: var(--r-pill);
+      background: var(--bar-bg);
+      border: 1px solid var(--border-strong);
+      transition: background 0.18s ease, border-color 0.18s ease;
+      flex-shrink: 0;
+    }
+
+    .m3-track::after {
+      content: '';
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--ink-secondary);
+      transition: transform 0.18s ease, background 0.18s ease;
+    }
+
+    .m3-toggle input:checked + .m3-track {
+      background: var(--primary);
+      border-color: var(--primary);
+    }
+
+    .m3-toggle input:checked + .m3-track::after {
+      transform: translateX(16px);
+      background: var(--on-primary);
+    }
+
+    .rubric-bento {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .rubric-group {
+      background: var(--surface-high);
+      border: 1px solid var(--border);
+      border-radius: var(--r-md);
+      padding: 12px 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .rubric-group-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding-bottom: 7px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .rubric-group-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .rubric-group-sub {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--primary);
+    }
+
+    .rubric-pair {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .rubric-field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .rubric-field label {
+      font-size: 11px;
+      color: var(--ink-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+    }
+
+    .rubric-field .num-input {
+      width: 100%;
+      background: rgba(0, 0, 0, 0.18);
+      text-align: center;
+      padding: 6px 6px;
+    }
+
+    [data-theme="light"] .rubric-field .num-input {
+      background: rgba(255, 255, 255, 0.88);
+    }
+
+    .rubric-field.is-dropped {
+      opacity: 0.52;
+    }
+
+    .rubric-retest-box {
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .rubric-lab-strip {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 10px;
+      padding: 12px 13px;
+      background: var(--surface-high);
+      border: 1px solid var(--border);
+      border-radius: var(--r-md);
+    }
+
+    .rubric-extras {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 10px 13px;
+      border-radius: var(--r-md);
+      background: var(--surface-high);
+      border: 1px solid var(--border);
+      margin-bottom: 10px;
+      font-size: 12px;
+    }
+
+    .rubric-summary {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 10px 13px;
+      border-radius: var(--r-md);
+      background: var(--primary-container);
+      border: 1px solid var(--primary-border);
+      font-size: 12.5px;
+    }
+
+    @media (max-width: 720px) {
+      .rubric-bento, .rubric-lab-strip {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    /* Target SEE Matrix Table */
+    .matrix-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+    }
+
+    .matrix-table th, .matrix-table td {
+      padding: 8px 10px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .matrix-table tr:last-child td { border-bottom: none; }
+
+    .matrix-table th {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--ink-muted);
+    }
+
+    .matrix-table tr.is-current td {
+      background: var(--primary-container);
+      font-weight: 600;
+    }
+
+    .matrix-table tr.is-unreachable td { opacity: 0.4; }
+
+    /* Right Sticky Frosted Telemetry Rail */
+    .rail {
+      position: sticky;
+      top: 78px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .rail-card {
+      background: var(--surface);
+      backdrop-filter: var(--blur);
+      -webkit-backdrop-filter: var(--blur);
+      border: 1px solid var(--border);
+      border-radius: var(--r-lg);
+      padding: 22px 24px;
+    }
+
+    .rail-title {
+      font-size: 13px;
+      font-weight: 600;
+      font-variation-settings: 'ROND' 50;
+      color: var(--ink);
+      margin: 0 0 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .rail-title-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .kpi-box {
+      background: var(--surface-high);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 15px 16px;
+    }
+
+    .kpi-label {
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      margin-bottom: 3px;
+    }
+
+    .kpi-val {
+      font-family: var(--font-sans);
+      font-variation-settings: 'ROND' 55;
+      font-variant-numeric: tabular-nums;
+      font-size: 31px;
+      font-weight: 600;
+      letter-spacing: -0.035em;
+      line-height: 1.06;
+      color: var(--ink);
+    }
+
+    /* Command Palette (Cmd+K) & Hue Swatches */
+    .kbd-pill {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--ink-muted);
+      padding: 6px 10px;
+    }
+
+    .cmd-modal {
+      padding: 12px;
+      max-width: 480px;
+    }
+
+    .cmd-input {
+      width: 100%;
+      padding: 10px 13px;
+      border-radius: var(--r-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-high);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      outline: none;
+      margin-bottom: 10px;
+    }
+
+    .cmd-input:focus { border-color: var(--primary-border); }
+
+    .cmd-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      max-height: 300px;
+      overflow-y: auto;
+    }
+
+    .cmd-item {
+      appearance: none;
+      width: 100%;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      padding: 9px 12px;
+      border-radius: var(--r-sm);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      text-align: left;
+      transition: background 0.14s var(--ease-out), border-color 0.14s var(--ease-out);
+    }
+
+    .cmd-item:hover, .cmd-item.is-selected {
+      background: var(--primary-container);
+      border-color: var(--primary-border);
+      color: var(--primary);
+    }
+
+    .cmd-hint {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--ink-muted);
+    }
+
+    .hue-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 12px 4px;
+      border-top: 1px solid var(--border);
+      margin-top: 8px;
+      justify-content: space-between;
+    }
+
+    .hue-dots {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .hue-dot {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      cursor: pointer;
+      padding: 0;
+      transition: transform 0.14s var(--ease-out), border-color 0.14s var(--ease-out);
+    }
+
+    .hue-dot:hover { transform: scale(1.12); }
+    .hue-dot.active { border-color: var(--ink); }
+
+    .kpi-val.accent { color: var(--primary); }
+
+    .kpi-sub {
+      font-size: 11px;
+      color: var(--ink-muted);
+      margin-top: 4px;
+    }
+
+    /* Grade Distribution Bar */
+    .dist-bar {
+      height: 7px;
+      border-radius: var(--r-pill);
+      background: var(--bar-bg);
+      overflow: hidden;
+      display: flex;
+      gap: 2px;
+      margin: 10px 0 9px;
+    }
+
+    .dist-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 12px;
+      font-size: 11.5px;
+      color: var(--ink-secondary);
+    }
+
+    .dist-dot {
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      border-radius: var(--r-pill);
+      margin-right: 5px;
+    }
+
+    /* Target Planner */
+    .solver-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .roi-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .roi-item {
+      background: var(--surface-high);
+      border: 1px solid var(--border);
+      border-radius: var(--r-md);
+      padding: 10px 13px;
+      font-size: 12.5px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .roi-item-left { min-width: 0; }
+
+    .roi-course {
+      font-weight: 600;
+      color: var(--ink);
+      display: block;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .roi-detail {
+      font-size: 11.5px;
+      color: var(--ink-secondary);
+    }
+
+    .roi-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .roi-gain {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--safe);
+      background: var(--safe-bg);
+      padding: 3px 8px;
+      border-radius: var(--r-pill);
+      white-space: nowrap;
+    }
+
+    .roi-apply {
+      appearance: none;
+      border: 1px solid var(--primary-border);
+      background: var(--primary-container);
+      color: var(--primary);
+      font-family: var(--font-sans);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: var(--r-pill);
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.12s ease;
+    }
+
+    .roi-apply:hover {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+
+    .matrix-table tr.is-clickable {
+      cursor: pointer;
+      transition: background 0.14s ease;
+    }
+
+    .matrix-table tr.is-clickable:hover td {
+      background: var(--surface-high-hover);
+    }
+
+    .bar-legend {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 11px;
+      color: var(--ink-muted);
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+    }
+
+    .bar-legend span {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .entry-switch {
+      display: inline-flex;
+      background: var(--surface-high);
+      border: 1px solid var(--border);
+      border-radius: var(--r-pill);
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .entry-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--ink-secondary);
+      font-family: var(--font-sans);
+      font-size: 11.5px;
+      font-weight: 500;
+      padding: 4px 10px;
+      border-radius: var(--r-pill);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .entry-btn.active {
+      background: var(--primary-container);
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    /* CGPA Bridge View */
+    .bridge-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .field-row {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .field-row label {
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--ink-secondary);
+    }
+
+    .text-input {
+      width: 100%;
+      padding: 10px 13px;
+      border-radius: var(--r-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-high);
+      color: var(--ink);
+      font-family: var(--font-mono);
+      font-size: 14px;
+      font-weight: 600;
+      outline: none;
+    }
+
+    .text-input:focus { border-color: var(--primary-border); }
+
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--ink-secondary);
+      cursor: pointer;
+      padding: 6px 0;
+    }
+
+    .check-row input[type="checkbox"] {
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    /* Audit Card */
+    .audit-toggle-bar {
+      margin-top: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 13px 18px;
+      border: 1px solid var(--border);
+      border-radius: var(--r-md);
+      background: var(--surface);
+      backdrop-filter: var(--blur);
+      -webkit-backdrop-filter: var(--blur);
+      font-size: 12.5px;
+      color: var(--ink-secondary);
+    }
+
+    /* Modal & Toast */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(6, 8, 12, 0.62);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 60;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s var(--ease-out);
+    }
+
+    .modal-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal {
+      background: var(--surface-solid);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--r-lg);
+      width: 100%;
+      max-width: 560px;
+      padding: 22px 24px;
+      max-height: 85vh;
+      overflow-y: auto;
+      transform: translateY(8px) scale(0.975);
+      transition: transform 0.26s var(--ease-out);
+    }
+
+    .modal-backdrop.open .modal {
+      transform: translateY(0) scale(1);
+    }
+
+    .modal pre {
+      background: var(--surface-high);
+      border: 1px solid var(--border);
+      border-radius: var(--r-sm);
+      padding: 14px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      white-space: pre-wrap;
+      word-break: break-word;
+      margin: 12px 0 16px;
+      color: var(--ink);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background: var(--surface-solid);
+      border: 1px solid var(--border-strong);
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 500;
+      padding: 10px 18px;
+      border-radius: var(--r-pill);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 70;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Mobile Bottom Frosted Bar */
+    .mobile-bar {
+      display: none;
+      position: fixed;
+      bottom: 12px;
+      left: 14px;
+      right: 14px;
+      background: var(--nav-bg);
+      backdrop-filter: var(--blur);
+      -webkit-backdrop-filter: var(--blur);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--r-pill);
+      padding: 10px 18px;
+      z-index: 45;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    @media (max-width: 960px) {
+      .workspace { grid-template-columns: minmax(0, 1fr); }
+      .rail { position: static; }
+      .mobile-bar { display: flex; }
+    }
+
+    @media (max-width: 680px) {
+      .nav-shell { padding: 0 12px; top: 10px; }
+      .topbar { display: flex; justify-content: space-between; padding: 6px 8px 6px 10px; gap: 6px; }
+      .brand-sub { display: none; }
+      .brand-title { font-size: 13px; }
+      .seg-btn { padding: 6px 10px; font-size: 12px; }
+      .seg-btn .ico { display: none; }
+      .btn { padding: 6px 10px; font-size: 12px; }
+      .inputs-grid { grid-template-columns: minmax(0, 1fr); }
+      .workspace { padding: 16px 12px 92px; }
+      .card { padding: 16px; border-radius: 20px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="nav-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" id="brand-icon"></div>
+        <div class="brand-text">
+          <span class="brand-title">Grade Ledger</span>
+          <span class="brand-sub">RVCE · 2025 CSE</span>
+        </div>
+      </div>
+
+      <nav class="segmented" aria-label="View switcher">
+        <button class="seg-btn active" data-view="sem3"><span class="ico ico-sm" data-icon="book"></span>Sem III</button>
+        <button class="seg-btn" data-view="sem4"><span class="ico ico-sm" data-icon="layers"></span>Sem IV</button>
+        <button class="seg-btn" data-view="bridge"><span class="ico ico-sm" data-icon="trend"></span>CGPA Bridge</button>
+      </nav>
+
+      <div class="top-actions">
+        <button class="btn kbd-pill" id="btn-cmd" title="Quick commands (Ctrl/Cmd + K)">⌘K</button>
+        <button class="btn" id="btn-export" title="Export or copy summary">
+          <span class="ico ico-sm" data-icon="copy"></span>
+          <span>Summary</span>
+        </button>
+        <button class="btn" id="btn-theme" title="Toggle Dark / Light theme">
+          <span class="ico ico-sm" id="theme-icon"></span>
+          <span id="theme-label">Light</span>
+        </button>
+      </div>
+    </header>
+  </div>
+
+  <main id="app" class="workspace"></main>
+
+  <div id="mobile-bar" class="mobile-bar"></div>
+
+  <div id="export-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+        <h2 id="modal-title" style="margin:0;font-size:17px;font-weight:600;">Semester &amp; CGPA Snapshot</h2>
+        <button class="btn btn-ghost" id="btn-close-modal">Close</button>
+      </div>
+      <pre id="export-text"></pre>
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button class="btn" id="btn-download-json">Save Backup (.json)</button>
+          <button class="btn" id="btn-import-json">Restore Backup</button>
+          <input type="file" id="file-import-json" accept="application/json,.json" style="display:none;">
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn" id="btn-copy-summary">Copy Report</button>
+          <button class="btn btn-primary" id="btn-close-modal-2">Done</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="rules-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="rules-title">
+    <div class="modal">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px;">
+        <h2 id="rules-title" style="margin:0;font-size:17px;font-weight:600;">RVCE 2025 Scheme — Grading &amp; Passing Rules</h2>
+        <button class="btn btn-ghost" id="btn-close-rules">Close</button>
+      </div>
+      <table class="matrix-table" style="margin-bottom:14px;">
+        <thead>
+          <tr><th>Grade</th><th>Points</th><th>Score Range</th><th>Level</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong class="mono" style="color:var(--safe);">O</strong></td><td class="mono">10</td><td class="mono">90 – 100%</td><td>Outstanding</td></tr>
+          <tr><td><strong class="mono" style="color:var(--safe);">A+</strong></td><td class="mono">9</td><td class="mono">80 – 89%</td><td>Excellent</td></tr>
+          <tr><td><strong class="mono" style="color:var(--primary);">A</strong></td><td class="mono">8</td><td class="mono">70 – 79%</td><td>Very Good</td></tr>
+          <tr><td><strong class="mono" style="color:var(--primary);">B+</strong></td><td class="mono">7</td><td class="mono">60 – 69%</td><td>Good</td></tr>
+          <tr><td><strong class="mono" style="color:var(--warn);">B</strong></td><td class="mono">6</td><td class="mono">55 – 59%</td><td>Above Average</td></tr>
+          <tr><td><strong class="mono" style="color:var(--warn);">C</strong></td><td class="mono">5</td><td class="mono">50 – 54%</td><td>Average</td></tr>
+          <tr><td><strong class="mono" style="color:var(--warn);">P</strong></td><td class="mono">4</td><td class="mono">40 – 49%</td><td>Pass</td></tr>
+          <tr><td><strong class="mono" style="color:var(--danger);">F</strong></td><td class="mono">0</td><td class="mono">0 – 39%</td><td>Fail</td></tr>
+        </tbody>
+      </table>
+      <div style="font-size:12.5px;color:var(--ink-secondary);line-height:1.6;display:flex;flex-direction:column;gap:6px;">
+        <div><strong style="color:var(--ink);">CIE Gates (DX / NSSR):</strong> Theory requires <span class="mono">≥ 24/60</span> in Quiz + Tests alone AND <span class="mono">≥ 40/100</span> overall CIE. Lab requires <span class="mono">≥ 20/50</span>.</div>
+        <div><strong style="color:var(--ink);">SEE &amp; Aggregate Gates:</strong> Theory SEE <span class="mono">≥ 35/100</span>, Lab SEE <span class="mono">≥ 18/50</span> (35%), Overall Aggregate <span class="mono">≥ 40%</span>.</div>
+        <div><strong style="color:var(--ink);">X-Grade Safety Net:</strong> Attendance <span class="mono">≥ 85%</span> and CIE <span class="mono">≥ 90%</span> qualifies for a makeup exam if SEE fails.</div>
+        <div><strong style="color:var(--ink);">Attendance (NSAR):</strong> Below <span class="mono">75%</span> results in detention; <span class="mono">75–84%</span> requires condonation.</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="cmd-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Command palette">
+    <div class="modal cmd-modal">
+      <input id="cmd-input" class="cmd-input" type="text" placeholder="Type a command or jump to a view..." autocomplete="off">
+      <div id="cmd-list" class="cmd-list"></div>
+      <div class="hue-row">
+        <span style="font-size:11.5px;color:var(--ink-muted);">Accent Hue (OKLCH)</span>
+        <div class="hue-dots" id="hue-dots">
+          <button class="hue-dot" data-hue="255" style="background:oklch(0.75 0.10 255);" title="Sky (255)"></button>
+          <button class="hue-dot" data-hue="155" style="background:oklch(0.75 0.10 155);" title="Sage (155)"></button>
+          <button class="hue-dot" data-hue="290" style="background:oklch(0.75 0.10 290);" title="Iris (290)"></button>
+          <button class="hue-dot" data-hue="65"  style="background:oklch(0.75 0.10 65);"  title="Amber (65)"></button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      // ============================================================
+      // 0. DUOTONE ICON LIBRARY (Two-tone translucent fill + stroke)
+      // ============================================================
+      const DUOTONE_ICONS = {
+        grad: `<svg viewBox="0 0 24 24" fill="none"><path d="M12 3L2 8.5L12 14L22 8.5L12 3Z" fill="currentColor" opacity="0.22"/><path d="M12 3L2 8.5L12 14L22 8.5L12 3Z" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/><path d="M6 11V16.5C6 18 8.7 19.5 12 19.5C15.3 19.5 18 18 18 16.5V11" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/><path d="M21 10V15.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></svg>`,
+        book: `<svg viewBox="0 0 24 24" fill="none"><path d="M4 5.5C4 4.4 4.9 3.5 6 3.5H19V18.5H6C4.9 18.5 4 19.4 4 20.5V5.5Z" fill="currentColor" opacity="0.2"/><path d="M4 19.5C4 18.4 4.9 17.5 6 17.5H20V3.5H6C4.9 3.5 4 4.4 4 5.5V19.5ZM4 19.5C4 20.6 4.9 21.5 6 21.5H20" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+        layers: `<svg viewBox="0 0 24 24" fill="none"><path d="M12 3L3 8L12 13L21 8L12 3Z" fill="currentColor" opacity="0.24"/><path d="M12 3L3 8L12 13L21 8L12 3Z" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/><path d="M3 12.5L12 17.5L21 12.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 16.5L12 21.5L21 16.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+        trend: `<svg viewBox="0 0 24 24" fill="none"><path d="M4 18L10 12L14 15.5L20 8V18H4Z" fill="currentColor" opacity="0.2"/><path d="M4 17L10 11.5L14 15L20 7.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/><path d="M15.5 7.5H20V12" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+        copy: `<svg viewBox="0 0 24 24" fill="none"><rect x="9" y="9" width="11" height="11" rx="2.5" fill="currentColor" opacity="0.2"/><rect x="9" y="9" width="11" height="11" rx="2.5" stroke="currentColor" stroke-width="1.75"/><path d="M5 15H4.5C3.4 15 2.5 14.1 2.5 13V4.5C2.5 3.4 3.4 2.5 4.5 2.5H13C14.1 2.5 15 3.4 15 4.5V5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></svg>`,
+        sun: `<svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="4.5" fill="currentColor" opacity="0.25" stroke="currentColor" stroke-width="1.75"/><path d="M12 2.5V4.5M12 19.5V21.5M4.5 12H2.5M21.5 12H19.5M5.6 5.6L7 7M17 17L18.4 18.4M18.4 5.6L17 7M7 17L5.6 18.4" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></svg>`,
+        moon: `<svg viewBox="0 0 24 24" fill="none"><path d="M20.2 14.8A8.2 8.2 0 0 1 9.2 3.8A8.5 8.5 0 1 0 20.2 14.8Z" fill="currentColor" opacity="0.22" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/></svg>`,
+        sliders: `<svg viewBox="0 0 24 24" fill="none"><circle cx="8" cy="7" r="2.5" fill="currentColor" opacity="0.26" stroke="currentColor" stroke-width="1.75"/><circle cx="16" cy="17" r="2.5" fill="currentColor" opacity="0.26" stroke="currentColor" stroke-width="1.75"/><path d="M3 7H5.5M10.5 7H21M3 17H13.5M18.5 17H21" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></svg>`,
+        target: `<svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8.5" fill="currentColor" opacity="0.14" stroke="currentColor" stroke-width="1.75"/><circle cx="12" cy="12" r="4.5" fill="currentColor" opacity="0.24" stroke="currentColor" stroke-width="1.75"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/></svg>`,
+        gauge: `<svg viewBox="0 0 24 24" fill="none"><path d="M4.5 17A8.5 8.5 0 1 1 19.5 17H4.5Z" fill="currentColor" opacity="0.18"/><path d="M4.5 17A8.5 8.5 0 1 1 19.5 17" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/><path d="M12 15L16 10" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><circle cx="12" cy="15.5" r="1.5" fill="currentColor"/></svg>`,
+        math: `<svg viewBox="0 0 24 24" fill="none"><rect x="3.5" y="3.5" width="17" height="17" rx="4" fill="currentColor" opacity="0.16" stroke="currentColor" stroke-width="1.75"/><path d="M7.5 9.5H11.5M9.5 7.5V11.5M13.5 9.5H16.5M13.5 15H16.5M7.8 14L11.2 17.4M11.2 14L7.8 17.4" stroke="currentColor" stroke-width="1.65" stroke-linecap="round"/></svg>`,
+        leaf: `<svg viewBox="0 0 24 24" fill="none"><path d="M19.5 4.5C12.5 4.5 6.5 8 5.5 15.5C5.2 17.5 6.5 19.2 8.5 19C16 18 19.5 12 19.5 4.5Z" fill="currentColor" opacity="0.22" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/><path d="M5 19.5L13.5 11" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></svg>`,
+        nodes: `<svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="5.5" r="2.5" fill="currentColor" opacity="0.26" stroke="currentColor" stroke-width="1.75"/><circle cx="6" cy="17.5" r="2.5" fill="currentColor" opacity="0.26" stroke="currentColor" stroke-width="1.75"/><circle cx="18" cy="17.5" r="2.5" fill="currentColor" opacity="0.26" stroke="currentColor" stroke-width="1.75"/><path d="M10.8 7.8L7.2 15.2M13.2 7.8L16.8 15.2M8.5 17.5H15.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></svg>`,
+        cpu: `<svg viewBox="0 0 24 24" fill="none"><rect x="7" y="7" width="10" height="10" rx="2.5" fill="currentColor" opacity="0.24" stroke="currentColor" stroke-width="1.75"/><path d="M9.5 3.5V7M14.5 3.5V7M9.5 17V20.5M14.5 17V20.5M3.5 9.5H7M3.5 14.5H7M17 9.5H20.5M17 14.5H20.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></svg>`,
+        atom: `<svg viewBox="0 0 24 24" fill="none"><ellipse cx="12" cy="12" rx="9" ry="4" transform="rotate(35 12 12)" fill="currentColor" opacity="0.14" stroke="currentColor" stroke-width="1.65"/><ellipse cx="12" cy="12" rx="9" ry="4" transform="rotate(-35 12 12)" stroke="currentColor" stroke-width="1.65"/><circle cx="12" cy="12" r="2" fill="currentColor"/></svg>`,
+        bulb: `<svg viewBox="0 0 24 24" fill="none"><path d="M12 3.5A6.5 6.5 0 0 0 8 15.1V17.5H16V15.1A6.5 6.5 0 0 0 12 3.5Z" fill="currentColor" opacity="0.22" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/><path d="M9.5 20.5H14.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></svg>`,
+        network: `<svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8.5" fill="currentColor" opacity="0.16" stroke="currentColor" stroke-width="1.75"/><ellipse cx="12" cy="12" rx="3.8" ry="8.5" stroke="currentColor" stroke-width="1.65"/><path d="M4 12H20" stroke="currentColor" stroke-width="1.65"/></svg>`,
+        spark: `<svg viewBox="0 0 24 24" fill="none"><path d="M12 3L14.4 9.6L21 12L14.4 14.4L12 21L9.6 14.4L3 12L9.6 9.6L12 3Z" fill="currentColor" opacity="0.24" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/></svg>`,
+        check: `<svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8.5" fill="currentColor" opacity="0.2" stroke="currentColor" stroke-width="1.75"/><path d="M8.5 12.2L10.8 14.5L15.8 9.5" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+        alert: `<svg viewBox="0 0 24 24" fill="none"><path d="M12 3.5L21 19.5H3L12 3.5Z" fill="currentColor" opacity="0.2" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/><path d="M12 9.5V13.5M12 16.5H12.01" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>`
+      };
+
+      function icon(name, size = '') {
+        return `<span class="ico ${size}">${DUOTONE_ICONS[name] || ''}</span>`;
+      }
+
+      // Hydrate static header icons
+      document.getElementById('brand-icon').innerHTML = icon('grad', 'ico-lg');
+      document.querySelectorAll('[data-icon]').forEach(el => {
+        el.innerHTML = DUOTONE_ICONS[el.dataset.icon] || '';
+      });
+
+      // ============================================================
+      // 1. SCHEMA-DRIVEN COURSE REGISTRY (RVCE 2025 SCHEME — B.E. CSE)
+      // ============================================================
+      const GRADE_SCALE = [
+        { grade: 'O',  gp: 10, min: 90, label: 'Outstanding',   tone: 'safe',   color: '#A8DAB5' },
+        { grade: 'A+', gp: 9,  min: 80, label: 'Excellent',     tone: 'safe',   color: '#78C792' },
+        { grade: 'A',  gp: 8,  min: 70, label: 'Very Good',     tone: 'accent', color: '#A8C7FA' },
+        { grade: 'B+', gp: 7,  min: 60, label: 'Good',          tone: 'accent', color: '#7AA6EB' },
+        { grade: 'B',  gp: 6,  min: 55, label: 'Above Average', tone: 'warn',   color: '#FDE293' },
+        { grade: 'C',  gp: 5,  min: 50, label: 'Average',       tone: 'warn',   color: '#F5C469' },
+        { grade: 'P',  gp: 4,  min: 40, label: 'Pass',          tone: 'warn',   color: '#E59F65' },
+        { grade: 'F',  gp: 0,  min: 0,  label: 'Fail',          tone: 'danger', color: '#F2B8B5' }
+      ];
+
+      const BASKET_OPTIONS = [
+        { code: 'CV232TA', title: 'Environment and Sustainability' },
+        { code: 'ME232TB', title: 'Material Science for Engineers' },
+        { code: 'BT232TD', title: 'Bioinspired Engineering' }
+      ];
+
+      const PE_GROUP_A_OPTIONS = [
+        { code: 'CS248ATA', title: 'Graph Theory' },
+        { code: 'CS248ATB', title: 'Computer Graphics and Extended Reality' },
+        { code: 'CI248ATB', title: 'Quantum Algorithms and Key Distribution' },
+        { code: 'CS248ATD', title: 'Natural Language Processing' },
+        { code: 'CS355TBF', title: 'Linux Internals' },
+        { code: 'CS365TDB', title: 'Operation Research' }
+      ];
+
+      const AE_COURSE_OPTIONS = [
+        { code: 'HS238LA', title: 'National Service Scheme (NSS)' },
+        { code: 'HS238LB', title: 'National Cadet Corps (NCC)' },
+        { code: 'HS238LC', title: 'Physical Education Sports & Athletics' },
+        { code: 'HS238LD', title: 'Music' },
+        { code: 'HS238LE', title: 'Dance' },
+        { code: 'HS238LF', title: 'Theatre — Lights Camera Drama' },
+        { code: 'HS238LG', title: 'Art Work and Painting' },
+        { code: 'HS238LH', title: 'Photography & Film Making' }
+      ];
+
+      const SCHEME_RVCE_2025_CSE = {
+        sem3: {
+          title: 'Semester III',
+          subtitle: '22 Graded Credits · 2025 Scheme',
+          courses: [
+            { id: 'MA231TC', code: 'MA231TC', icon: 'math', title: 'Linear Algebra and Probability Theory', credits: 4, type: 'theory', el2Label: 'EL Part-II (MATLAB)', defaultScores: { cieT: 82, seeT: 78 } },
+            { id: 'BASKET_S3', code: 'CV232TA', icon: 'leaf', title: 'Environment and Sustainability', credits: 3, type: 'theory', options: BASKET_OPTIONS, defaultOption: 'CV232TA', defaultScores: { cieT: 84, seeT: 76 } },
+            { id: 'CS233AI', code: 'CS233AI', icon: 'nodes', title: 'Data Structures and Applications', credits: 4, type: 'theory_lab', defaultScores: { cieT: 80, cieL: 45, seeT: 74, seeL: 44 } },
+            { id: 'CS234AI', code: 'CS234AI', icon: 'cpu', title: 'Applied Digital Logic Design & Computer Organization', credits: 4, type: 'theory_lab', defaultScores: { cieT: 76, cieL: 44, seeT: 72, seeL: 43 } },
+            { id: 'CS235AT', code: 'CS235AT', icon: 'layers', title: 'Operating Systems', credits: 3, type: 'theory', defaultScores: { cieT: 78, seeT: 74 } },
+            { id: 'CS236AT', code: 'CS236AT', icon: 'atom', title: 'Quantum Computing Essentials', credits: 3, type: 'theory', defaultScores: { cieT: 75, seeT: 70 } },
+            { id: 'CS238DL', code: 'CS238DL', icon: 'bulb', title: 'Applied Design Thinking Lab', credits: 1, type: 'lab', defaultScores: { cieL: 45, seeL: 44 } }
+          ],
+          audit: { id: 'MAT149AT', code: 'MAT149AT', title: 'Bridge Course Mathematics', credits: 0, type: 'audit', defaultScores: { cieA: 38 } }
+        },
+        sem4: {
+          title: 'Semester IV',
+          subtitle: '22 Graded Credits · 2025 Scheme',
+          courses: [
+            { id: 'CS241AT', code: 'CS241AT', icon: 'math', title: 'Discrete Mathematical Structures & Combinatorics', credits: 3, type: 'theory', defaultScores: { cieT: 80, seeT: 76 } },
+            { id: 'BASKET_S4', code: 'ME232TB', icon: 'leaf', title: 'Material Science for Engineers', credits: 3, type: 'theory', options: BASKET_OPTIONS, defaultOption: 'ME232TB', defaultScores: { cieT: 82, seeT: 75 } },
+            { id: 'CD343AI', code: 'CD343AI', icon: 'nodes', title: 'Design and Analysis of Algorithms', credits: 4, type: 'theory_lab', defaultScores: { cieT: 78, cieL: 44, seeT: 75, seeL: 44 } },
+            { id: 'CS345AI', code: 'CS345AI', icon: 'cpu', title: 'Embedded Systems, IoT and Edge AI', credits: 4, type: 'theory_lab', defaultScores: { cieT: 79, cieL: 45, seeT: 74, seeL: 44 } },
+            { id: 'CS246AT', code: 'CS246AT', icon: 'network', title: 'Computer Networks', credits: 4, type: 'theory', el2Label: 'EL Part-II (MATLAB)', defaultScores: { cieT: 81, seeT: 76 } },
+            { id: 'CS248ATX', code: 'CS248ATD', icon: 'spark', title: 'Natural Language Processing', credits: 3, type: 'theory', options: PE_GROUP_A_OPTIONS, defaultOption: 'CS248ATD', defaultScores: { cieT: 83, seeT: 78 } },
+            { id: 'HS248LX', code: 'HS238LA', icon: 'bulb', title: 'National Service Scheme (NSS)', credits: 1, type: 'lab', options: AE_COURSE_OPTIONS, defaultOption: 'HS238LA', defaultScores: { cieL: 46, seeL: 45 } }
+          ],
+          audit: { id: 'CS139AT', code: 'CS139AT', title: 'Bridge Course C Programming', credits: 0, type: 'audit', defaultScores: { cieA: 40 } }
+        }
+      };
+
+      // ============================================================
+      // 2. STATE MANAGEMENT (SAFE localStorage PERSISTENCE)
+      // ============================================================
+      const STORAGE_KEY = 'rvce_grade_ledger_2025_v3';
+
+      function makeDefaultRubric(course, scores) {
+        const cieT = scores.cieT ?? 78;
+        const qTotal = Math.min(20, Math.round(cieT * 0.2));
+        const q1 = Math.floor(qTotal / 2);
+        const q2 = qTotal - q1;
+        const tScaled = Math.min(40, Math.round(cieT * 0.4));
+        const tAvg50 = Math.min(50, Math.round((tScaled / 40) * 50));
+        const elTotal = Math.max(0, Math.min(40, cieT - qTotal - Math.round(tAvg50 * 2 * 0.4)));
+        const el1 = Math.floor(elTotal / 2);
+        const el2 = elTotal - el1;
+
+        const cieL = scores.cieL ?? 44;
+        const labEx = Math.min(30, Math.round(cieL * 0.6));
+        const labTest = Math.min(10, Math.round(cieL * 0.2));
+        const labPbl = Math.max(0, Math.min(10, cieL - labEx - labTest));
+
+        return {
+          useRubric: false,
+          q1, q2,
+          useReQuiz: false,
+          reQuiz: Math.min(10, Math.max(q1, q2) + 1),
+          t1: tAvg50,
+          t2: tAvg50,
+          useImp: false,
+          imp: Math.min(50, Math.max(tAvg50, 42) + 4),
+          el1, el2,
+          labEx, labTest, labPbl,
+          attendance: 88,
+          dtl1: Math.min(10, Math.round(cieL * 0.2)),
+          dtl2: Math.min(15, Math.round(cieL * 0.3)),
+          dtl3: Math.max(0, Math.min(25, cieL - Math.round(cieL * 0.2) - Math.round(cieL * 0.3)))
+        };
+      }
+
+      function buildInitialState() {
+        const semesters = {};
+        for (const semKey of ['sem3', 'sem4']) {
+          const sem = SCHEME_RVCE_2025_CSE[semKey];
+          const entries = {};
+          sem.courses.forEach(c => {
+            entries[c.id] = {
+              selectedCode: c.defaultOption || c.code,
+              cieT: c.defaultScores.cieT ?? 0,
+              cieL: c.defaultScores.cieL ?? 0,
+              seeT: c.defaultScores.seeT ?? 0,
+              seeL: c.defaultScores.seeL ?? 0,
+              rubric: makeDefaultRubric(c, c.defaultScores),
+              drawer: null
+            };
+          });
+          semesters[semKey] = {
+            entries,
+            showAudit: false,
+            auditCie: sem.audit.defaultScores.cieA,
+            targetSgpa: 8.80
+          };
+        }
+
+        return {
+          view: 'sem3',
+          theme: 'dark',
+          hue: 255,
+          semesters,
+          bridge: {
+            isLateralEntry: false,
+            priorCgpa: 8.60,
+            priorCredits: 40,
+            includeSem3: true,
+            includeSem4: true,
+            targetCgpa: 8.90
+          }
+        };
+      }
+
+      function loadState() {
+        const base = buildInitialState();
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return base;
+          const parsed = JSON.parse(raw);
+          if (!parsed || !parsed.semesters) return base;
+          base.view = ['sem3', 'sem4', 'bridge'].includes(parsed.view) ? parsed.view : 'sem3';
+          base.theme = parsed.theme === 'light' ? 'light' : 'dark';
+          if (typeof parsed.hue === 'number') base.hue = clamp(parsed.hue, 0, 360);
+          if (parsed.bridge) {
+            base.bridge = { ...base.bridge, ...parsed.bridge };
+          }
+          for (const semKey of ['sem3', 'sem4']) {
+            if (!parsed.semesters[semKey]) continue;
+            base.semesters[semKey].showAudit = Boolean(parsed.semesters[semKey].showAudit);
+            if (typeof parsed.semesters[semKey].auditCie === 'number') {
+              base.semesters[semKey].auditCie = clamp(parsed.semesters[semKey].auditCie, 0, 50);
+            }
+            if (typeof parsed.semesters[semKey].targetSgpa === 'number') {
+              base.semesters[semKey].targetSgpa = clamp(parsed.semesters[semKey].targetSgpa, 4, 10);
+            }
+            const pEntries = parsed.semesters[semKey].entries || {};
+            for (const cId of Object.keys(base.semesters[semKey].entries)) {
+              if (pEntries[cId]) {
+                base.semesters[semKey].entries[cId] = {
+                  ...base.semesters[semKey].entries[cId],
+                  ...pEntries[cId],
+                  rubric: {
+                    ...base.semesters[semKey].entries[cId].rubric,
+                    ...(pEntries[cId].rubric || {})
+                  }
+                };
+              }
+            }
+          }
+        } catch (e) {
+          // Ignore storage errors
+        }
+        return base;
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {
+          // Ignore storage errors
+        }
+      }
+
+      let state = loadState();
+
+      // ============================================================
+      // 3. PURE GRADING & PREDICTION ENGINE (RVCE 2025 SCHEME)
+      // ============================================================
+      function clamp(val, min, max) {
+        const n = Number(val);
+        if (Number.isNaN(n)) return min;
+        return Math.max(min, Math.min(max, n));
+      }
+
+      function round1(n) {
+        return Math.round(n * 10) / 10;
+      }
+
+      function computeRubricTotals(course, rubric) {
+        const q1 = clamp(rubric.q1, 0, 10);
+        const q2 = clamp(rubric.q2, 0, 10);
+        const rq = clamp(rubric.reQuiz ?? 9, 0, 10);
+        let quizSum = q1 + q2;
+        let droppedQuiz = null;
+        let reQuizGain = 0;
+        if (rubric.useReQuiz) {
+          const qItems = [
+            { k: 'q1', v: q1 },
+            { k: 'q2', v: q2 },
+            { k: 'reQuiz', v: rq }
+          ].sort((a, b) => a.v - b.v);
+          droppedQuiz = qItems[0].k;
+          quizSum = qItems[1].v + qItems[2].v;
+          reQuizGain = round1(quizSum - (q1 + q2));
+        }
+
+        const t1 = clamp(rubric.t1, 0, 50);
+        const t2 = clamp(rubric.t2, 0, 50);
+        const imp = clamp(rubric.imp ?? 45, 0, 50);
+        let bestTwo = t1 + t2;
+        let droppedTest = null;
+        if (rubric.useImp) {
+          const tItems = [
+            { k: 't1', v: t1 },
+            { k: 't2', v: t2 },
+            { k: 'imp', v: imp }
+          ].sort((a, b) => a.v - b.v);
+          droppedTest = tItems[0].k;
+          bestTwo = tItems[1].v + tItems[2].v;
+        }
+        const testScaled = round1(bestTwo * 0.4);
+        const elSum = clamp(rubric.el1, 0, 20) + clamp(rubric.el2, 0, 20);
+        const cieT = Math.min(100, round1(quizSum + testScaled + elSum));
+        const qtSum = round1(quizSum + testScaled);
+
+        let cieL = 0;
+        if (course.type === 'theory_lab') {
+          cieL = Math.min(50, round1(clamp(rubric.labEx, 0, 30) + clamp(rubric.labTest, 0, 10) + clamp(rubric.labPbl, 0, 10)));
+        } else if (course.type === 'lab') {
+          cieL = Math.min(50, round1(clamp(rubric.dtl1, 0, 10) + clamp(rubric.dtl2, 0, 15) + clamp(rubric.dtl3, 0, 25)));
+        }
+
+        const regSum = t1 + t2;
+        const impGain = rubric.useImp ? round1((bestTwo - regSum) * 0.4) : 0;
+        const attendance = clamp(rubric.attendance ?? 88, 0, 100);
+
+        return { quizSum, reQuizGain, droppedQuiz, bestTwo, testScaled, droppedTest, elSum, qtSum, cieT, cieL, impGain, attendance };
+      }
+
+      function lookupGrade(pct) {
+        for (const row of GRADE_SCALE) {
+          if (pct >= row.min) return row;
+        }
+        return GRADE_SCALE[GRADE_SCALE.length - 1];
+      }
+
+      function evaluateCourse(course, entry) {
+        const rubricCalc = computeRubricTotals(course, entry.rubric);
+        const cieT = entry.rubric.useRubric ? rubricCalc.cieT : clamp(entry.cieT, 0, 100);
+        const cieL = entry.rubric.useRubric ? rubricCalc.cieL : clamp(entry.cieL, 0, 50);
+        const seeT = clamp(entry.seeT, 0, 100);
+        const seeL = clamp(entry.seeL, 0, 50);
+
+        let cieTotal = 0, seeTotal = 0, maxTotal = 200, cieMax = 100, seeMax = 100;
+        let dxReasons = [];
+        let seeFailReasons = [];
+
+        if (course.type === 'theory') {
+          cieTotal = cieT;
+          seeTotal = seeT;
+          cieMax = 100;
+          seeMax = 100;
+          maxTotal = 200;
+          if (cieT < 40) dxReasons.push('CIE is under 40/100');
+          if (entry.rubric.useRubric && rubricCalc.qtSum < 24) dxReasons.push('Quiz + Test is under 24/60');
+          if (seeT < 35) seeFailReasons.push('SEE is under 35/100');
+        } else if (course.type === 'theory_lab') {
+          cieTotal = round1(cieT + cieL);
+          seeTotal = round1(seeT + seeL);
+          cieMax = 150;
+          seeMax = 150;
+          maxTotal = 300;
+          if (cieT < 40) dxReasons.push('Theory CIE is under 40/100');
+          if (entry.rubric.useRubric && rubricCalc.qtSum < 24) dxReasons.push('Quiz + Test is under 24/60');
+          if (cieL < 20) dxReasons.push('Lab CIE is under 20/50');
+          if (seeT < 35) seeFailReasons.push('Theory SEE is under 35/100');
+          if (seeL < 17.5) seeFailReasons.push('Lab SEE is under 18/50');
+        } else if (course.type === 'lab') {
+          cieTotal = cieL;
+          seeTotal = seeL;
+          cieMax = 50;
+          seeMax = 50;
+          maxTotal = 100;
+          if (cieL < 20) dxReasons.push('Lab CIE is under 20/50');
+          if (seeL < 17.5) seeFailReasons.push('Lab SEE is under 18/50');
+        }
+
+        const attendance = rubricCalc.attendance;
+        if (entry.rubric.useRubric && attendance < 75) {
+          dxReasons.push(`Attendance ${attendance}% < 75% (NSAR)`);
+        }
+
+        const totalMarks = round1(cieTotal + seeTotal);
+        const pct = (totalMarks / maxTotal) * 100;
+        const ciePct = (cieTotal / cieMax) * 100;
+        const isDX = dxReasons.length > 0;
+        const isSeeFail = seeFailReasons.length > 0;
+        const isXEligible = !isDX && isSeeFail && ciePct >= 90 && (!entry.rubric.useRubric || attendance >= 85);
+
+        let gradeObj = lookupGrade(pct);
+        let status = 'PASS';
+        let displayGrade = gradeObj.grade;
+        let gp = gradeObj.gp;
+        let tone = gradeObj.tone;
+
+        if (isDX) {
+          status = 'DX';
+          displayGrade = 'DX';
+          gp = 0;
+          tone = 'danger';
+        } else if (isSeeFail || pct < 40) {
+          status = isXEligible ? 'X' : 'F';
+          displayGrade = isXEligible ? 'X*' : 'F';
+          gp = 0;
+          tone = 'danger';
+        }
+
+        const matrix = GRADE_SCALE.filter(g => g.gp > 0).map(g => {
+          const reqTotal = (g.min / 100) * maxTotal;
+          if (course.type === 'theory') {
+            const reqSee = Math.max(35, Math.ceil(reqTotal - cieT));
+            const reachable = !isDX && reqSee <= 100;
+            const delta = reqSee - seeT;
+            return { grade: g.grade, gp: g.gp, minPct: g.min, reqSee, maxSee: 100, reachable, delta, unit: 'SEE' };
+          } else if (course.type === 'theory_lab') {
+            const reqSeeTheory = Math.max(35, Math.ceil(reqTotal - cieT - cieL - seeL));
+            const reachable = !isDX && seeL >= 17.5 && reqSeeTheory <= 100;
+            const delta = reqSeeTheory - seeT;
+            return { grade: g.grade, gp: g.gp, minPct: g.min, reqSee: reqSeeTheory, maxSee: 100, reachable, delta, unit: 'Theory SEE' };
+          } else {
+            const reqSeeLab = Math.max(18, Math.ceil(reqTotal - cieL));
+            const reachable = !isDX && reqSeeLab <= 50;
+            const delta = reqSeeLab - seeL;
+            return { grade: g.grade, gp: g.gp, minPct: g.min, reqSee: reqSeeLab, maxSee: 50, reachable, delta, unit: 'Lab SEE' };
+          }
+        });
+
+        let nextUpgrade = null;
+        if (!isDX && gp < 10) {
+          const higherGrades = matrix.filter(m => m.gp > gp && m.reachable).sort((a, b) => a.gp - b.gp);
+          if (higherGrades.length > 0) {
+            const next = higherGrades[0];
+            nextUpgrade = {
+              targetGrade: next.grade,
+              targetGp: next.gp,
+              gpGain: next.gp - gp,
+              reqSee: next.reqSee,
+              maxSee: next.maxSee,
+              marksNeeded: Math.max(0, next.delta),
+              unit: next.unit
+            };
+          }
+        }
+
+        return {
+          cieT, cieL, seeT, seeL,
+          cieTotal, seeTotal, totalMarks, cieMax, seeMax, maxTotal,
+          pct, ciePct,
+          cieBarPct: (cieTotal / maxTotal) * 100,
+          seeBarPct: (seeTotal / maxTotal) * 100,
+          displayGrade, gp, tone, status,
+          isDX, dxReasons, isSeeFail, seeFailReasons, isXEligible,
+          rubricCalc,
+          matrix,
+          nextUpgrade
+        };
+      }
+
+      function evaluateSemester(semKey) {
+        const semSchema = SCHEME_RVCE_2025_CSE[semKey];
+        const semState = state.semesters[semKey];
+        let totalCredits = 0;
+        let weightedGp = 0;
+        let weightedPct = 0;
+        let dxCount = 0;
+        let failCount = 0;
+        let xCount = 0;
+        const dist = {};
+        GRADE_SCALE.forEach(g => { dist[g.grade] = 0; });
+        dist['DX'] = 0;
+
+        const results = semSchema.courses.map(course => {
+          const entry = semState.entries[course.id];
+          const res = evaluateCourse(course, entry);
+          totalCredits += course.credits;
+          weightedGp += course.credits * res.gp;
+          weightedPct += course.credits * res.pct;
+          if (res.isDX) {
+            dxCount++;
+            dist['DX'] += course.credits;
+          } else {
+            if (res.status === 'F' || res.status === 'X') failCount++;
+            if (res.status === 'X') xCount++;
+            const bucket = res.status === 'X' ? 'F' : res.displayGrade;
+            dist[bucket] = (dist[bucket] || 0) + course.credits;
+          }
+          return { course, entry, res };
+        });
+
+        const sgpa = totalCredits > 0 ? weightedGp / totalCredits : 0;
+        const avgPct = totalCredits > 0 ? weightedPct / totalCredits : 0;
+        const targetSgpa = semState.targetSgpa;
+
+        let maxPossiblePoints = 0;
+        results.forEach(({ course, res }) => {
+          if (res.isDX) return;
+          const bestReachable = res.matrix.find(m => m.reachable);
+          if (bestReachable) maxPossiblePoints += course.credits * bestReachable.gp;
+        });
+        const maxPossibleSgpa = totalCredits > 0 ? maxPossiblePoints / totalCredits : 0;
+
+        const roiMoves = [];
+        results.forEach(({ course, entry, res }) => {
+          if (res.isDX) return;
+          const currentLabel = getCourseDisplay(course, entry);
+          if (res.nextUpgrade && res.nextUpgrade.marksNeeded > 0) {
+            const sgpaGain = (course.credits * res.nextUpgrade.gpGain) / totalCredits;
+            const roiScore = sgpaGain / Math.max(1, res.nextUpgrade.marksNeeded);
+            roiMoves.push({
+              courseId: course.id,
+              code: currentLabel.code,
+              title: currentLabel.title,
+              credits: course.credits,
+              fromGrade: res.displayGrade,
+              toGrade: res.nextUpgrade.targetGrade,
+              marksNeeded: res.nextUpgrade.marksNeeded,
+              reqSee: res.nextUpgrade.reqSee,
+              maxSee: res.nextUpgrade.maxSee,
+              unit: res.nextUpgrade.unit,
+              sgpaGain,
+              roiScore
+            });
+          }
+        });
+        roiMoves.sort((a, b) => b.roiScore - a.roiScore);
+
+        let targetAggPct = 40;
+        if (targetSgpa >= 9.0) targetAggPct = 80 + (targetSgpa - 9.0) * 10;
+        else if (targetSgpa >= 8.0) targetAggPct = 70 + (targetSgpa - 8.0) * 10;
+        else if (targetSgpa >= 7.0) targetAggPct = 60 + (targetSgpa - 7.0) * 10;
+        else if (targetSgpa >= 6.0) targetAggPct = 55 + (targetSgpa - 6.0) * 5;
+        else if (targetSgpa >= 5.0) targetAggPct = 50 + (targetSgpa - 5.0) * 5;
+        else targetAggPct = 40 + (targetSgpa - 4.0) * 10;
+
+        let weightedCiePct = 0;
+        results.forEach(({ course, res }) => {
+          weightedCiePct += course.credits * res.ciePct;
+        });
+        const avgCiePct = totalCredits > 0 ? weightedCiePct / totalCredits : 0;
+        const estAvgSeePct = Math.max(35, 2 * targetAggPct - avgCiePct);
+
+        return {
+          semKey,
+          totalCredits,
+          sgpa,
+          avgPct,
+          avgCiePct,
+          dxCount,
+          failCount,
+          xCount,
+          dist,
+          results,
+          targetSgpa,
+          maxPossibleSgpa,
+          estAvgSeePct,
+          roiMoves
+        };
+      }
+
+      function evaluateBridge() {
+        const s3 = evaluateSemester('sem3');
+        const s4 = evaluateSemester('sem4');
+        const b = state.bridge;
+        const isLateral = Boolean(b.isLateralEntry);
+        const priorC = isLateral ? 0 : Math.max(0, Number(b.priorCredits) || 0);
+        const priorG = isLateral ? 0 : clamp(b.priorCgpa, 0, 10);
+
+        let totalCr = priorC;
+        let totalPts = priorC * priorG;
+        let addedCr = 0;
+
+        if (b.includeSem3) {
+          totalCr += s3.totalCredits;
+          totalPts += s3.sgpa * s3.totalCredits;
+          addedCr += s3.totalCredits;
+        }
+        if (b.includeSem4) {
+          totalCr += s4.totalCredits;
+          totalPts += s4.sgpa * s4.totalCredits;
+          addedCr += s4.totalCredits;
+        }
+
+        const cgpa = totalCr > 0 ? totalPts / totalCr : 0;
+        const targetCgpa = clamp(b.targetCgpa, 4, 10);
+        let reqFutureSgpa = null;
+        if (addedCr > 0) {
+          reqFutureSgpa = ((targetCgpa * totalCr) - (priorC * priorG)) / addedCr;
+        }
+
+        return { s3, s4, totalCr, addedCr, cgpa, targetCgpa, reqFutureSgpa };
+      }
+
+      function getCourseDisplay(course, entry) {
+        if (!course.options) return { code: course.code, title: course.title };
+        const found = course.options.find(o => o.code === entry.selectedCode) || course.options[0];
+        return { code: found.code, title: found.title };
+      }
+
+      function rangeStyle(val, min, max) {
+        const pct = Math.max(0, Math.min(100, ((val - min) / (max - min)) * 100));
+        return `--fill:${pct.toFixed(1)}%`;
+      }
+
+      // ============================================================
+      // 4. UI RENDERING
+      // ============================================================
+      const appEl = document.getElementById('app');
+      const mobileBarEl = document.getElementById('mobile-bar');
+
+      function applyTheme() {
+        document.documentElement.setAttribute('data-theme', state.theme);
+        document.documentElement.style.setProperty('--hue', String(state.hue || 255));
+        document.getElementById('theme-label').textContent = state.theme === 'dark' ? 'Light' : 'Dark';
+        document.getElementById('theme-icon').innerHTML = DUOTONE_ICONS[state.theme === 'dark' ? 'sun' : 'moon'];
+        document.querySelectorAll('.hue-dot').forEach(d => {
+          d.classList.toggle('active', Number(d.dataset.hue) === Number(state.hue || 255));
+        });
+      }
+
+      // Smooth rolling number counter (Design Spells Micro)
+      const _rollFrames = new WeakMap();
+      function rollNumber(el, fromVal, toVal, decimals = 2, duration = 220) {
+        if (!el || Math.abs(toVal - fromVal) < 0.005) return;
+        const prevRaf = _rollFrames.get(el);
+        if (prevRaf) cancelAnimationFrame(prevRaf);
+        const start = performance.now();
+        function step(now) {
+          const t = Math.min(1, (now - start) / duration);
+          const eased = 1 - Math.pow(1 - t, 3);
+          el.textContent = (fromVal + (toVal - fromVal) * eased).toFixed(decimals);
+          if (t < 1) {
+            _rollFrames.set(el, requestAnimationFrame(step));
+          } else {
+            el.textContent = toVal.toFixed(decimals);
+            _rollFrames.delete(el);
+          }
+        }
+        _rollFrames.set(el, requestAnimationFrame(step));
+      }
+
+      function showToast(msg) {
+        const t = document.getElementById('toast');
+        t.textContent = msg;
+        t.classList.add('show');
+        clearTimeout(showToast._timer);
+        showToast._timer = setTimeout(() => t.classList.remove('show'), 2200);
+      }
+
+      function renderApp(animate = false) {
+        applyTheme();
+        appEl.classList.toggle('view-enter', animate);
+        document.querySelectorAll('.seg-btn').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.view === state.view);
+        });
+
+        if (state.view === 'bridge') {
+          appEl.classList.add('single-col');
+          renderBridgeView();
+          mobileBarEl.style.display = 'none';
+        } else {
+          appEl.classList.remove('single-col');
+          renderSemesterView(state.view);
+          mobileBarEl.style.display = '';
+        }
+      }
+
+      function renderSemesterView(semKey) {
+        const semSchema = SCHEME_RVCE_2025_CSE[semKey];
+        const semState = state.semesters[semKey];
+        const evalData = evaluateSemester(semKey);
+
+        const isLateral = Boolean(state.bridge.isLateralEntry);
+        const showAuditCard = isLateral || semState.showAudit;
+        const cardsHtml = evalData.results.map(({ course, entry, res }, idx) => buildSubjectCardHtml(semKey, course, entry, res, idx)).join('');
+        const auditHtml = showAuditCard ? buildAuditCardHtml(semKey, semSchema.audit, semState.auditCie, isLateral) : '';
+
+        appEl.innerHTML = `
+          <div class="sem-strip">
+            <div class="sem-heading">
+              <h1>${semSchema.title}</h1>
+              <span class="pill pill-accent">${evalData.totalCredits} Credits</span>
+              <div class="entry-switch" role="group" aria-label="Student entry type">
+                <button class="entry-btn ${!isLateral ? 'active' : ''}" data-action="set-entry" data-lateral="false">Regular</button>
+                <button class="entry-btn ${isLateral ? 'active' : ''}" data-action="set-entry" data-lateral="true">Lateral Entry</button>
+              </div>
+            </div>
+            <div class="preset-row">
+              <span class="preset-label">SEE Preset</span>
+              <button class="btn" data-preset="safe">Safe</button>
+              <button class="btn" data-preset="realistic">Realistic</button>
+              <button class="btn" data-preset="stretch">Stretch</button>
+              <button class="btn btn-ghost" data-preset="reset">Reset</button>
+            </div>
+          </div>
+
+          <section class="ledger-col">
+            <div class="subject-list" id="subject-list">
+              ${cardsHtml}
+            </div>
+
+            <div class="audit-toggle-bar">
+              <span><strong style="color:var(--ink);">Bridge Course:</strong> ${semSchema.audit.code} — ${semSchema.audit.title} ${isLateral ? '<span class="pill pill-accent" style="margin-left:6px;">Mandatory · Lateral Entry</span>' : '(0 Credits · Pass ≥ 20/50)'}</span>
+              <button class="btn" id="btn-toggle-audit">${showAuditCard ? 'Hide Audit' : 'Track Audit'}</button>
+            </div>
+            ${auditHtml}
+          </section>
+
+          <aside class="rail" id="telemetry-rail">
+            ${buildTelemetryRailHtml(semKey, evalData)}
+          </aside>
+        `;
+
+        renderMobileBar(evalData);
+      }
+
+      function buildSubjectCardHtml(semKey, course, entry, res, idx = 0) {
+        const disp = getCourseDisplay(course, entry);
+        const typeLabel = course.type === 'theory_lab' ? 'Theory + Lab · 300M' : course.type === 'lab' ? 'Lab · 100M' : 'Theory · 200M';
+        const iconTone = course.type === 'lab' ? 'cat-lab' : (course.type === 'theory_lab' ? 'cat-integrated' : '');
+        const isLockedByRubric = entry.rubric.useRubric;
+
+        const selectorHtml = course.options ? `
+          <div class="elective-row">
+            <select class="elective-select" data-course="${course.id}" data-action="select-option" aria-label="Select elective course">
+              ${course.options.map(opt => `<option value="${opt.code}" ${opt.code === entry.selectedCode ? 'selected' : ''}>${opt.code} — ${opt.title}</option>`).join('')}
+            </select>
+          </div>
+        ` : '';
+
+        let inputsHtml = '';
+        if (course.type === 'theory') {
+          inputsHtml = `
+            ${buildSliderGroup(course.id, 'cieT', 'CIE Theory', res.cieT, 100, isLockedByRubric)}
+            ${buildSliderGroup(course.id, 'seeT', 'SEE Theory', res.seeT, 100, false)}
+          `;
+        } else if (course.type === 'theory_lab') {
+          inputsHtml = `
+            ${buildSliderGroup(course.id, 'cieT', 'CIE Theory', res.cieT, 100, isLockedByRubric)}
+            ${buildSliderGroup(course.id, 'seeT', 'SEE Theory', res.seeT, 100, false)}
+            ${buildSliderGroup(course.id, 'cieL', 'CIE Lab', res.cieL, 50, isLockedByRubric)}
+            ${buildSliderGroup(course.id, 'seeL', 'SEE Lab', res.seeL, 50, false)}
+          `;
+        } else {
+          inputsHtml = `
+            ${buildSliderGroup(course.id, 'cieL', 'CIE Lab', res.cieL, 50, isLockedByRubric)}
+            ${buildSliderGroup(course.id, 'seeL', 'SEE Lab', res.seeL, 50, false)}
+          `;
+        }
+
+        return `
+          <article class="card ${res.status !== 'PASS' ? 'is-risk' : ''}" data-card="${course.id}" style="--i:${idx}">
+            <div class="card-top">
+              <div class="card-lead">
+                <div class="subject-icon ${iconTone}">${icon(course.icon || 'book', 'ico-lg')}</div>
+                <div class="card-meta">
+                  <div class="card-code-row">
+                    <span class="meta-line"><span class="meta-code">${disp.code}</span> · ${course.credits} Credits · ${typeLabel}</span>
+                    ${isLockedByRubric ? '<span class="pill pill-accent">Rubric Active</span>' : ''}
+                    ${res.isXEligible ? '<span class="pill pill-warn">X-Grade Eligible</span>' : ''}
+                  </div>
+                  <h2 class="course-title">${disp.title}</h2>
+                </div>
+              </div>
+
+              <div class="grade-badge-wrap">
+                <div class="grade-pct">
+                  <span class="grade-pct-val" data-field="pct">${res.pct.toFixed(1)}%</span>
+                  <span class="grade-pct-raw" data-field="raw">${res.totalMarks}/${res.maxTotal}</span>
+                </div>
+                <div class="grade-box tone-${res.tone}" data-field="grade-box">
+                  <span class="g-letter" data-field="grade-letter">${res.displayGrade}</span>
+                  <span class="g-pts" data-field="grade-pts">${res.gp} pt</span>
+                </div>
+              </div>
+            </div>
+
+            ${selectorHtml}
+
+            <div class="inputs-grid">
+              ${inputsHtml}
+            </div>
+
+            <div class="threshold-wrap">
+              <div class="threshold-bar" title="Solid: CIE contribution · Soft: SEE contribution">
+                <div class="bar-cie" data-field="bar-cie" style="width:${res.cieBarPct.toFixed(2)}%"></div>
+                <div class="bar-see" data-field="bar-see" style="width:${res.seeBarPct.toFixed(2)}%"></div>
+              </div>
+              <div class="threshold-ticks">
+                <span class="tick" style="left:40%">40</span>
+                <span class="tick" style="left:50%">50</span>
+                <span class="tick" style="left:60%">60</span>
+                <span class="tick" style="left:70%">70</span>
+                <span class="tick" style="left:80%">80</span>
+                <span class="tick" style="left:90%">90</span>
+              </div>
+            </div>
+
+            <div class="card-footer">
+              <div class="hint-text ${res.status !== 'PASS' ? 'is-danger' : (res.gp >= 9 ? 'is-safe' : '')}" data-field="hint">
+                ${buildCardHintHtml(course, res, SCHEME_RVCE_2025_CSE[semKey].courses.reduce((a, c) => a + c.credits, 0))}
+              </div>
+              <div class="drawer-actions">
+                <button class="drawer-btn ${entry.drawer === 'rubric' ? 'active' : ''}" data-action="toggle-drawer" data-course="${course.id}" data-drawer="rubric">${icon('sliders', 'ico-sm')}Break down CIE</button>
+                <button class="drawer-btn ${entry.drawer === 'matrix' ? 'active' : ''}" data-action="toggle-drawer" data-course="${course.id}" data-drawer="matrix">${icon('target', 'ico-sm')}SEE Targets</button>
+              </div>
+            </div>
+
+            <div class="drawer ${entry.drawer === 'rubric' ? 'open' : ''}" data-drawer-panel="${course.id}-rubric">
+              <div class="drawer-inner">${buildRubricDrawerHtml(course, entry, res)}</div>
+            </div>
+            <div class="drawer ${entry.drawer === 'matrix' ? 'open' : ''}" data-drawer-panel="${course.id}-matrix">
+              <div class="drawer-inner">${buildMatrixDrawerHtml(course, res)}</div>
+            </div>
+          </article>
+        `;
+      }
+
+      function buildSliderGroup(courseId, key, label, val, max, disabled) {
+        return `
+          <div class="input-group">
+            <div class="input-header">
+              <span><strong>${label}</strong></span>
+              <span class="mono">out of ${max}</span>
+            </div>
+            <div class="slider-row">
+              <input type="range" min="0" max="${max}" step="1" value="${Math.round(val)}" style="${rangeStyle(val, 0, max)}"
+                     data-action="score-range" data-course="${courseId}" data-key="${key}" ${disabled ? 'disabled' : ''}>
+              <input type="number" class="num-input" min="0" max="${max}" step="0.5" value="${val}"
+                     data-action="score-num" data-course="${courseId}" data-key="${key}" ${disabled ? 'disabled' : ''}>
+            </div>
+          </div>
+        `;
+      }
+
+      function buildCardHintHtml(course, res, totalCredits = 22) {
+        if (res.isDX) {
+          return `${icon('alert', 'ico-sm')}<span>Watch out — ${res.dxReasons.join(' & ')}. Clear CIE minimums to sit for SEE.</span>`;
+        }
+        if (res.isSeeFail) {
+          const xNote = res.isXEligible ? ' (CIE ≥ 90% qualifies for X-Grade makeup if attendance ≥ 85%)' : '';
+          return `${icon('alert', 'ico-sm')}<span>${res.seeFailReasons.join(' & ')}${xNote}</span>`;
+        }
+        if (res.gp === 10) {
+          return `${icon('check', 'ico-sm')}<span>Top grade (O · 10 pt) locked in with this projection.</span>`;
+        }
+        if (res.nextUpgrade) {
+          const sgpaBoost = ((course.credits * res.nextUpgrade.gpGain) / Math.max(1, totalCredits)).toFixed(2);
+          return `Score <strong class="mono">${res.nextUpgrade.reqSee}/${res.nextUpgrade.maxSee}</strong> in ${res.nextUpgrade.unit} (+${res.nextUpgrade.marksNeeded}) to jump to <strong>${res.nextUpgrade.targetGrade}</strong> <span class="mono">(+${sgpaBoost} SGPA)</span>`;
+        }
+        return `Highest reachable grade with current CIE is <strong>${res.displayGrade}</strong>.`;
+      }
+
+      function buildRubricDrawerHtml(course, entry, res) {
+        const r = entry.rubric;
+        const c = res.rubricCalc;
+        const attTone = c.attendance < 75 ? 'pill-danger' : (c.attendance < 85 ? 'pill-warn' : 'pill-safe');
+        const attLabel = c.attendance < 75 ? 'NSAR (<75%)' : (c.attendance < 85 ? 'Condonation' : 'Safe (≥85%)');
+
+        const toolbarHtml = `
+          <div class="rubric-toolbar">
+            <label class="m3-toggle">
+              <input type="checkbox" data-action="rubric-toggle" data-course="${course.id}" ${r.useRubric ? 'checked' : ''}>
+              <span class="m3-track"></span>
+              <span>Auto-calculate CIE from rubrics</span>
+            </label>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <span style="font-size:11.5px;color:var(--ink-secondary);">Attendance</span>
+              <input type="number" class="num-input" style="width:58px;padding:4px 6px;" min="0" max="100" step="1" value="${c.attendance}" data-action="rubric-num" data-course="${course.id}" data-rkey="attendance">
+              <span class="pill ${attTone}" data-rsub="att-pill">${attLabel}</span>
+            </div>
+          </div>
+        `;
+
+        if (course.type === 'lab') {
+          return `
+            ${toolbarHtml}
+            <div class="rubric-lab-strip">
+              <div class="rubric-field"><label><span>Empathy / Phase 1</span><span class="mono">/10</span></label><input type="number" class="num-input" min="0" max="10" value="${r.dtl1}" data-action="rubric-num" data-course="${course.id}" data-rkey="dtl1"></div>
+              <div class="rubric-field"><label><span>Design / Phase 2</span><span class="mono">/15</span></label><input type="number" class="num-input" min="0" max="15" value="${r.dtl2}" data-action="rubric-num" data-course="${course.id}" data-rkey="dtl2"></div>
+              <div class="rubric-field"><label><span>Prototype &amp; Report</span><span class="mono">/25</span></label><input type="number" class="num-input" min="0" max="25" value="${r.dtl3}" data-action="rubric-num" data-course="${course.id}" data-rkey="dtl3"></div>
+            </div>
+            <div class="rubric-summary">
+              <span>Lab CIE Total: <strong class="mono">${c.cieL} / 50</strong></span>
+              <span class="pill ${c.cieL >= 20 ? 'pill-safe' : 'pill-danger'}">${c.cieL >= 20 ? 'Passes ≥ 20/50 Gate' : 'Under 20/50 Minimum'}</span>
+            </div>
+          `;
+        }
+
+        const labRubricHtml = course.type === 'theory_lab' ? `
+          <div class="rubric-lab-strip">
+            <div class="rubric-field"><label><span>Lab Record &amp; Work</span><span class="mono">/30</span></label><input type="number" class="num-input" min="0" max="30" value="${r.labEx}" data-action="rubric-num" data-course="${course.id}" data-rkey="labEx"></div>
+            <div class="rubric-field"><label><span>Lab Test</span><span class="mono">/10</span></label><input type="number" class="num-input" min="0" max="10" value="${r.labTest}" data-action="rubric-num" data-course="${course.id}" data-rkey="labTest"></div>
+            <div class="rubric-field"><label><span>PBL Review I &amp; II</span><span class="mono">/10</span></label><input type="number" class="num-input" min="0" max="10" value="${r.labPbl}" data-action="rubric-num" data-course="${course.id}" data-rkey="labPbl"></div>
+          </div>
+        ` : '';
+
+        const el2Name = course.el2Label || 'Phase II';
+        const impGainTag = r.useImp && c.impGain > 0 ? `<span style="color:var(--safe);font-weight:600;">+${c.impGain} CIE</span>` : '';
+        const rqGainTag = r.useReQuiz && c.reQuizGain > 0 ? `<span style="color:var(--safe);font-weight:600;">+${c.reQuizGain}</span>` : '';
+
+        return `
+          ${toolbarHtml}
+          <div class="rubric-bento">
+            <div class="rubric-group">
+              <div class="rubric-group-head">
+                <span class="rubric-group-title">Quizzes</span>
+                <span class="rubric-group-sub" data-rsub="quiz">${c.quizSum}/20 ${rqGainTag}</span>
+              </div>
+              <div class="rubric-pair">
+                <div class="rubric-field ${c.droppedQuiz === 'q1' ? 'is-dropped' : ''}" data-rfield="q1">
+                  <label><span>Quiz 1</span><span class="mono" data-rtag="q1">${c.droppedQuiz === 'q1' ? 'drop' : '/10'}</span></label>
+                  <input type="number" class="num-input" min="0" max="10" value="${r.q1}" data-action="rubric-num" data-course="${course.id}" data-rkey="q1">
+                </div>
+                <div class="rubric-field ${c.droppedQuiz === 'q2' ? 'is-dropped' : ''}" data-rfield="q2">
+                  <label><span>Quiz 2</span><span class="mono" data-rtag="q2">${c.droppedQuiz === 'q2' ? 'drop' : '/10'}</span></label>
+                  <input type="number" class="num-input" min="0" max="10" value="${r.q2}" data-action="rubric-num" data-course="${course.id}" data-rkey="q2">
+                </div>
+              </div>
+              <div class="rubric-retest-box">
+                <label class="m3-toggle" style="font-size:11.5px;color:var(--ink-secondary);">
+                  <input type="checkbox" data-action="requiz-toggle" data-course="${course.id}" ${r.useReQuiz ? 'checked' : ''}>
+                  <span class="m3-track"></span>
+                  <span>Re-Quiz / Makeup</span>
+                </label>
+                ${r.useReQuiz ? `
+                  <div class="rubric-field ${c.droppedQuiz === 'reQuiz' ? 'is-dropped' : ''}" data-rfield="reQuiz">
+                    <label><span>Re-Quiz Score</span><span class="mono" data-rtag="reQuiz">${c.droppedQuiz === 'reQuiz' ? 'drop' : '/10'}</span></label>
+                    <input type="number" class="num-input" min="0" max="10" value="${r.reQuiz ?? 9}" data-action="rubric-num" data-course="${course.id}" data-rkey="reQuiz">
+                  </div>
+                ` : ''}
+              </div>
+            </div>
+
+            <div class="rubric-group">
+              <div class="rubric-group-head">
+                <span class="rubric-group-title">CIE Tests</span>
+                <span class="rubric-group-sub" data-rsub="test">${c.testScaled}/40 ${impGainTag}</span>
+              </div>
+              <div class="rubric-pair">
+                <div class="rubric-field ${c.droppedTest === 't1' ? 'is-dropped' : ''}" data-rfield="t1">
+                  <label><span>CIE 1</span><span class="mono" data-rtag="t1">${c.droppedTest === 't1' ? 'drop' : '/50'}</span></label>
+                  <input type="number" class="num-input" min="0" max="50" value="${r.t1}" data-action="rubric-num" data-course="${course.id}" data-rkey="t1">
+                </div>
+                <div class="rubric-field ${c.droppedTest === 't2' ? 'is-dropped' : ''}" data-rfield="t2">
+                  <label><span>CIE 2</span><span class="mono" data-rtag="t2">${c.droppedTest === 't2' ? 'drop' : '/50'}</span></label>
+                  <input type="number" class="num-input" min="0" max="50" value="${r.t2}" data-action="rubric-num" data-course="${course.id}" data-rkey="t2">
+                </div>
+              </div>
+              <div class="rubric-retest-box">
+                <label class="m3-toggle" style="font-size:11.5px;color:var(--primary);">
+                  <input type="checkbox" data-action="imp-toggle" data-course="${course.id}" ${r.useImp ? 'checked' : ''}>
+                  <span class="m3-track"></span>
+                  <span>Retest / Improvement</span>
+                </label>
+                ${r.useImp ? `
+                  <div class="rubric-field ${c.droppedTest === 'imp' ? 'is-dropped' : ''}" data-rfield="imp">
+                    <label><span>CIE 3 Retest</span><span class="mono" data-rtag="imp">${c.droppedTest === 'imp' ? 'drop' : '/50'}</span></label>
+                    <input type="number" class="num-input" min="0" max="50" value="${r.imp}" data-action="rubric-num" data-course="${course.id}" data-rkey="imp">
+                  </div>
+                ` : ''}
+              </div>
+            </div>
+
+            <div class="rubric-group">
+              <div class="rubric-group-head">
+                <span class="rubric-group-title">Experiential (EL)</span>
+                <span class="rubric-group-sub" data-rsub="el">${c.elSum}/40</span>
+              </div>
+              <div class="rubric-pair">
+                <div class="rubric-field">
+                  <label><span>Phase I</span><span class="mono">/20</span></label>
+                  <input type="number" class="num-input" min="0" max="20" value="${r.el1}" data-action="rubric-num" data-course="${course.id}" data-rkey="el1">
+                </div>
+                <div class="rubric-field">
+                  <label><span>${el2Name.replace('EL Part-II ', '')}</span><span class="mono">/20</span></label>
+                  <input type="number" class="num-input" min="0" max="20" value="${r.el2}" data-action="rubric-num" data-course="${course.id}" data-rkey="el2">
+                </div>
+              </div>
+              <div style="font-size:11px;color:var(--ink-muted);line-height:1.4;margin-top:auto;">
+                Best 2 of 3 tests scale ×0.4 to 40M. Quiz + Test must stay ≥ 24/60.
+              </div>
+            </div>
+          </div>
+          ${labRubricHtml}
+          <div class="rubric-summary">
+            <span>Quiz (<strong class="mono">${c.quizSum}/20</strong>) + Best-2 Tests (<strong class="mono">${c.testScaled}/40</strong>) + EL (<strong class="mono">${c.elSum}/40</strong>) = <strong class="mono">${c.cieT}/100</strong>${r.useImp && c.impGain > 0 ? ` · <span style="color:var(--safe);font-weight:600;">+${c.impGain} from Retest</span>` : ''}</span>
+            <span class="pill ${c.qtSum >= 24 ? 'pill-safe' : 'pill-danger'}">Quiz + Test: ${c.qtSum}/60 ${c.qtSum >= 24 ? '(Safe)' : '(DX Risk)'}</span>
+          </div>
+        `;
+      }
+
+      function buildMatrixDrawerHtml(course, res) {
+        const note = course.type === 'theory_lab'
+          ? `<p style="margin:0 0 8px;font-size:12px;color:var(--ink-secondary);">Based on your CIE (<strong class="mono">${res.cieT}+${res.cieL}</strong>) and Lab SEE (<strong class="mono">${res.seeL}/50</strong>). <strong>Click any reachable row</strong> to apply that SEE target.</p>`
+          : `<p style="margin:0 0 8px;font-size:12px;color:var(--ink-secondary);">Exact SEE needed with your CIE (<strong class="mono">${res.cieTotal}/${res.cieMax}</strong>). <strong>Click any reachable row</strong> to set it instantly.</p>`;
+
+        const rows = res.matrix.map(m => {
+          const isCurrent = res.displayGrade === m.grade;
+          const statusCell = !m.reachable
+            ? '<span class="mono" style="color:var(--danger);">Unreachable</span>'
+            : (m.delta <= 0
+              ? '<span class="mono" style="color:var(--safe);">Secured</span>'
+              : `<span class="mono">+${m.delta} marks</span>`);
+          const clickAttrs = m.reachable ? `data-action="apply-matrix" data-course="${course.id}" data-req="${m.reqSee}" data-grade="${m.grade}" title="Click to set ${m.unit} to ${m.reqSee}"` : '';
+          return `
+            <tr class="${isCurrent ? 'is-current' : ''} ${!m.reachable ? 'is-unreachable' : 'is-clickable'}" ${clickAttrs}>
+              <td><strong class="mono">${m.grade}</strong> <span class="mono" style="color:var(--ink-muted);">(${m.gp})</span></td>
+              <td class="mono">${m.minPct}%+</td>
+              <td class="mono"><strong>${m.reachable ? `${m.reqSee} / ${m.maxSee}` : `> ${m.maxSee}`}</strong></td>
+              <td>${statusCell}</td>
+            </tr>
+          `;
+        }).join('');
+
+        return `
+          ${note}
+          <table class="matrix-table">
+            <thead>
+              <tr><th>Grade</th><th>Cutoff</th><th>Needed ${course.type === 'theory_lab' ? 'Theory SEE' : (course.type === 'lab' ? 'Lab SEE' : 'SEE')}</th><th>Gap</th></tr>
+            </thead>
+            <tbody>${rows}</tbody>
+          </table>
+        `;
+      }
+
+      function buildAuditCardHtml(semKey, audit, auditCie, isLateral = false) {
+        const passed = auditCie >= 20;
+        return `
+          <article class="card" style="margin-top:12px;">
+            <div class="card-top" style="margin-bottom:10px;">
+              <div class="card-lead">
+                <div class="subject-icon">${icon('book', 'ico-lg')}</div>
+                <div class="card-meta">
+                  <div class="card-code-row">
+                    <span class="meta-line"><span class="meta-code">${audit.code}</span> · 0 Credits · ${isLateral ? 'Mandatory Bridge Course (Lateral Entry)' : 'Audit (Excluded from SGPA)'}</span>
+                  </div>
+                  <h2 class="course-title">${audit.title}</h2>
+                </div>
+              </div>
+              <span class="pill ${passed ? 'pill-safe' : 'pill-danger'}">${passed ? 'PP (Pass)' : 'NP (<20/50)'}</span>
+            </div>
+            <div class="slider-row">
+              <span style="font-size:12px;color:var(--ink-secondary);min-width:96px;">CIE (Q20 + T30)</span>
+              <input type="range" min="0" max="50" step="1" value="${auditCie}" style="${rangeStyle(auditCie, 0, 50)}" data-action="audit-range">
+              <input type="number" class="num-input" min="0" max="50" step="1" value="${auditCie}" data-action="audit-num">
+            </div>
+          </article>
+        `;
+      }
+
+      function buildTelemetryRailHtml(semKey, evalData) {
+        const bridge = evaluateBridge();
+        const statusPill = evalData.dxCount > 0
+          ? `<span class="pill pill-danger">${icon('alert', 'ico-sm')}${evalData.dxCount} DX Risk</span>`
+          : (evalData.failCount > 0
+            ? `<span class="pill pill-danger">${icon('alert', 'ico-sm')}${evalData.failCount} SEE Fail</span>`
+            : `<span class="pill pill-safe">${icon('check', 'ico-sm')}All gates clear</span>`);
+
+        const distOrder = [
+          ...GRADE_SCALE.map(g => ({ key: g.grade, color: g.color })),
+          { key: 'DX', color: '#E17A75' }
+        ];
+        const segsHtml = distOrder
+          .filter(d => (evalData.dist[d.key] || 0) > 0)
+          .map(d => `<div style="width:${((evalData.dist[d.key] / evalData.totalCredits) * 100).toFixed(2)}%;background:${d.color};height:100%;" title="${d.key}: ${evalData.dist[d.key]} credits"></div>`)
+          .join('');
+        const legendHtml = distOrder
+          .filter(d => (evalData.dist[d.key] || 0) > 0)
+          .map(d => `<span><i class="dist-dot" style="background:${d.color}"></i>${d.key} (${evalData.dist[d.key]}c)</span>`)
+          .join('');
+
+        let solverBody = '';
+        if (evalData.sgpa >= evalData.targetSgpa) {
+          solverBody = `
+            <div class="roi-item" style="border-color:var(--safe-border);background:var(--safe-bg);">
+              <div class="roi-item-left">
+                <span class="roi-course" style="color:var(--safe);">You're already above ${evalData.targetSgpa.toFixed(2)} SGPA</span>
+                <span class="roi-detail">+${(evalData.sgpa - evalData.targetSgpa).toFixed(2)} cushion above your goal.</span>
+              </div>
+            </div>
+          `;
+        } else if (evalData.targetSgpa > evalData.maxPossibleSgpa + 0.001) {
+          solverBody = `
+            <div class="roi-item" style="border-color:var(--danger-border);background:var(--danger-bg);">
+              <div class="roi-item-left">
+                <span class="roi-course" style="color:var(--danger);">Max reachable right now is ${evalData.maxPossibleSgpa.toFixed(2)}</span>
+                <span class="roi-detail">Try simulating Improvement Tests in CIE breakdown to raise your ceiling.</span>
+              </div>
+            </div>
+          `;
+        } else {
+          const avgSeeText = evalData.estAvgSeePct > 100
+            ? 'Needs near-perfect SEE plus strategic 4-credit jumps'
+            : `Roughly <strong class="mono" style="color:var(--ink);">${Math.min(100, Math.ceil(evalData.estAvgSeePct))}% average</strong> in SEE across subjects`;
+          const topMoves = evalData.roiMoves.slice(0, 4).map(m => `
+            <div class="roi-item">
+              <div class="roi-item-left">
+                <span class="roi-course">${m.code} · ${m.credits}Cr (${m.fromGrade} → ${m.toGrade})</span>
+                <span class="roi-detail">+${m.marksNeeded} in ${m.unit} (need ${m.reqSee}/${m.maxSee})</span>
+              </div>
+              <div class="roi-actions">
+                <span class="roi-gain">+${m.sgpaGain.toFixed(2)}</span>
+                <button class="roi-apply" data-action="apply-roi" data-course="${m.courseId}" data-req="${m.reqSee}" data-grade="${m.toGrade}" title="Apply this SEE score">Apply</button>
+              </div>
+            </div>
+          `).join('');
+          solverBody = `
+            <div style="font-size:12.5px;color:var(--ink-secondary);margin-bottom:10px;">${avgSeeText}</div>
+            <button class="btn" data-action="auto-plan-sgpa" style="width:100%;justify-content:center;margin-bottom:12px;background:var(--primary-container);border-color:var(--primary-border);color:var(--primary);font-weight:600;padding:9px 14px;">
+              ${icon('spark', 'ico-sm')}<span>Auto-fill minimum SEE for ${evalData.targetSgpa.toFixed(2)}</span>
+            </button>
+            <div style="font-size:11.5px;font-weight:600;color:var(--ink-muted);">Or apply individual upgrades</div>
+            <div class="roi-list">${topMoves || '<div class="roi-detail">Adjust CIE or clear DX flags to unlock upgrades.</div>'}</div>
+          `;
+        }
+
+        return `
+          <div class="rail-card" style="--i:0">
+            <h3 class="rail-title">
+              <span class="rail-title-left">${icon('gauge', 'ico-sm')}<span>Semester Snapshot</span></span>
+              ${statusPill}
+            </h3>
+            <div class="kpi-grid">
+              <div class="kpi-box">
+                <div class="kpi-label">${SCHEME_RVCE_2025_CSE[semKey].title} SGPA</div>
+                <div class="kpi-val accent" id="kpi-sgpa">${evalData.sgpa.toFixed(2)}</div>
+                <div class="kpi-sub">${evalData.avgPct.toFixed(1)}% weighted avg</div>
+              </div>
+              <div class="kpi-box">
+                <div class="kpi-label">${state.bridge.isLateralEntry ? 'CGPA (Lateral)' : 'Projected CGPA'}</div>
+                <div class="kpi-val" id="kpi-cgpa">${bridge.cgpa.toFixed(2)}</div>
+                <div class="kpi-sub">${bridge.totalCr} cr${state.bridge.isLateralEntry ? ' · starts Sem III' : ' total'}</div>
+              </div>
+            </div>
+            <div style="font-size:12px;color:var(--ink-secondary);display:flex;justify-content:space-between;">
+              <span>Avg CIE <strong class="mono" style="color:var(--ink);">${evalData.avgCiePct.toFixed(1)}%</strong></span>
+              <span>Best possible <strong class="mono" style="color:var(--ink);">${evalData.maxPossibleSgpa.toFixed(2)}</strong></span>
+            </div>
+            <div class="dist-bar">${segsHtml}</div>
+            <div class="dist-legend">${legendHtml}</div>
+            <div class="bar-legend">
+              <span><i class="dist-dot" style="background:var(--cie-bar);margin:0;"></i>CIE locked</span>
+              <span><i class="dist-dot" style="background:var(--see-bar);margin:0;"></i>SEE projected</span>
+            </div>
+          </div>
+
+          <div class="rail-card" style="--i:1">
+            <h3 class="rail-title">
+              <span class="rail-title-left">${icon('target', 'ico-sm')}<span>Target Planner</span></span>
+              <span class="mono" id="target-sgpa-readout" style="color:var(--primary);font-size:14px;">${evalData.targetSgpa.toFixed(2)}</span>
+            </h3>
+            <div class="slider-row" style="margin-bottom:12px;">
+              <input type="range" min="5.0" max="10.0" step="0.05" value="${evalData.targetSgpa.toFixed(2)}" style="${rangeStyle(evalData.targetSgpa, 5, 10)}" data-action="target-sgpa-range">
+              <input type="number" class="num-input" min="4" max="10" step="0.05" value="${evalData.targetSgpa.toFixed(2)}" data-action="target-sgpa-num">
+            </div>
+            <div id="target-solver-body">${solverBody}</div>
+          </div>
+
+          <div class="rail-card" style="--i:2;padding:16px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;">
+            <div style="display:flex;flex-direction:column;gap:2px;line-height:1.25;">
+              <strong style="font-size:12.5px;color:var(--ink);">RVCE 2025 Scheme</strong>
+              <span style="font-size:11.5px;color:var(--ink-muted);">50:50 CIE/SEE · DX &amp; X-Grade gates</span>
+            </div>
+            <button class="btn" data-action="open-rules" style="padding:6px 12px;font-size:12px;">Scale &amp; Rules</button>
+          </div>
+        `;
+      }
+
+      function renderMobileBar(evalData) {
+        const bridge = evaluateBridge();
+        mobileBarEl.innerHTML = `
+          <div>
+            <div style="font-size:10.5px;color:var(--ink-muted);">${SCHEME_RVCE_2025_CSE[evalData.semKey].title} SGPA</div>
+            <div class="mono" style="font-size:19px;font-weight:600;color:var(--primary);line-height:1.1;">${evalData.sgpa.toFixed(2)}</div>
+          </div>
+          <div>
+            <div style="font-size:10.5px;color:var(--ink-muted);">Projected CGPA</div>
+            <div class="mono" style="font-size:19px;font-weight:600;line-height:1.1;">${bridge.cgpa.toFixed(2)}</div>
+          </div>
+          <span class="pill ${evalData.dxCount + evalData.failCount > 0 ? 'pill-danger' : 'pill-safe'}">
+            ${evalData.dxCount > 0 ? `${evalData.dxCount} DX` : (evalData.failCount > 0 ? `${evalData.failCount} Fail` : 'All Clear')}
+          </span>
+        `;
+      }
+
+      function renderBridgeView() {
+        const b = state.bridge;
+        const calc = evaluateBridge();
+        const reqText = calc.reqFutureSgpa === null
+          ? 'Include Sem III or Sem IV to see what SGPA you need.'
+          : (calc.reqFutureSgpa > 10
+            ? `Unreachable — would take ${calc.reqFutureSgpa.toFixed(2)} SGPA across ${calc.addedCr} credits.`
+            : (calc.reqFutureSgpa <= 0
+              ? 'Already secured by your prior credits!'
+              : `You'll need an average of ${Math.max(4, calc.reqFutureSgpa).toFixed(2)} SGPA across the selected ${calc.addedCr} credits.`));
+
+        const reqTone = calc.reqFutureSgpa !== null && calc.reqFutureSgpa > 10 ? 'pill-danger' : 'pill-safe';
+
+        const isLateral = Boolean(b.isLateralEntry);
+        appEl.innerHTML = `
+          <section>
+            <div class="sem-strip">
+              <div class="sem-heading">
+                <h1>Cumulative CGPA Bridge</h1>
+                <span class="pill pill-accent">${isLateral ? 'Lateral Entry · Fresh from Sem III' : 'Regular · Sem I–IV'}</span>
+              </div>
+              <span class="pill">Total Tracked: ${calc.totalCr} Credits</span>
+            </div>
+
+            <div class="bridge-grid">
+              <div class="card" style="--i:0">
+                <h3 class="rail-title">
+                  <span class="rail-title-left">${icon('book', 'ico-sm')}<span>Entry Type &amp; Prior Credits</span></span>
+                </h3>
+                <div class="entry-switch" style="width:100%;margin-bottom:14px;display:grid;grid-template-columns:1fr 1fr;" role="group" aria-label="Admission entry type">
+                  <button class="entry-btn ${!isLateral ? 'active' : ''}" data-action="set-entry" data-lateral="false" style="padding:7px 10px;">Regular (1st Year)</button>
+                  <button class="entry-btn ${isLateral ? 'active' : ''}" data-action="set-entry" data-lateral="true" style="padding:7px 10px;">Lateral Entry (2nd Year)</button>
+                </div>
+                ${isLateral ? `
+                  <div class="roi-item" style="margin-bottom:12px;border-color:var(--primary-border);background:var(--primary-container);">
+                    <div class="roi-item-left">
+                      <span class="roi-course" style="color:var(--primary);white-space:normal;">CGPA starts fresh at 0 prior credits</span>
+                      <span class="roi-detail">Lateral Entry students join directly in 3rd Sem. Your CGPA is computed purely from Sem III &amp; IV, and Bridge Courses are automatically tracked.</span>
+                    </div>
+                  </div>
+                ` : `
+                  <div class="field-row">
+                    <label for="b-prior-cgpa">Your CGPA before 3rd Sem</label>
+                    <input id="b-prior-cgpa" type="number" class="text-input" min="0" max="10" step="0.01" value="${b.priorCgpa}" data-action="bridge-input" data-bkey="priorCgpa">
+                  </div>
+                  <div class="field-row">
+                    <label for="b-prior-cr">Completed Credits (usually 40 for Sem 1+2)</label>
+                    <input id="b-prior-cr" type="number" class="text-input" min="0" max="160" step="1" value="${b.priorCredits}" data-action="bridge-input" data-bkey="priorCredits">
+                  </div>
+                `}
+                <div style="display:flex;flex-direction:column;gap:10px;margin-top:6px;">
+                  <label class="m3-toggle">
+                    <input type="checkbox" data-action="bridge-check" data-bkey="includeSem3" ${b.includeSem3 ? 'checked' : ''}>
+                    <span class="m3-track"></span>
+                    <span>Include Sem III (${calc.s3.sgpa.toFixed(2)} SGPA · 22 Cr)</span>
+                  </label>
+                  <label class="m3-toggle">
+                    <input type="checkbox" data-action="bridge-check" data-bkey="includeSem4" ${b.includeSem4 ? 'checked' : ''}>
+                    <span class="m3-track"></span>
+                    <span>Include Sem IV (${calc.s4.sgpa.toFixed(2)} SGPA · 22 Cr)</span>
+                  </label>
+                </div>
+              </div>
+
+              <div class="card" style="--i:1">
+                <h3 class="rail-title"><span class="rail-title-left">${icon('trend', 'ico-sm')}<span>Cumulative Outcome</span></span></h3>
+                <div class="kpi-grid">
+                  <div class="kpi-box">
+                    <div class="kpi-label">Projected CGPA</div>
+                    <div class="kpi-val accent">${calc.cgpa.toFixed(2)}</div>
+                    <div class="kpi-sub">across ${calc.totalCr} credits</div>
+                  </div>
+                  <div class="kpi-box">
+                    <div class="kpi-label">VTU Equiv. %</div>
+                    <div class="kpi-val">${Math.max(0, (calc.cgpa - 0.75) * 10).toFixed(1)}%</div>
+                    <div class="kpi-sub">(CGPA − 0.75) × 10</div>
+                  </div>
+                </div>
+
+                <div style="border-top:1px solid var(--border);padding-top:12px;margin-top:6px;">
+                  <div class="solver-header">
+                    <strong style="font-size:13px;">Target CGPA Reverse Planner</strong>
+                    <span class="mono" style="color:var(--primary);font-weight:600;">${b.targetCgpa.toFixed(2)}</span>
+                  </div>
+                  <div class="slider-row" style="margin-bottom:10px;">
+                    <input type="range" min="5.0" max="10.0" step="0.05" value="${b.targetCgpa.toFixed(2)}" style="${rangeStyle(b.targetCgpa, 5, 10)}" data-action="bridge-range" data-bkey="targetCgpa">
+                    <input type="number" class="num-input" min="4" max="10" step="0.05" value="${b.targetCgpa.toFixed(2)}" data-action="bridge-input" data-bkey="targetCgpa">
+                  </div>
+                  <div class="pill ${reqTone}" style="white-space:normal;border-radius:12px;padding:9px 12px;line-height:1.45;">${reqText}</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card" style="--i:2">
+              <h3 class="rail-title"><span class="rail-title-left">${icon('layers', 'ico-sm')}<span>Semester-by-Semester Breakdown</span></span></h3>
+              <table class="matrix-table">
+                <thead>
+                  <tr><th>Segment</th><th>Credits</th><th>SGPA / CGPA</th><th>Status</th></tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>Prior Semesters (I–II)</strong></td>
+                    <td class="mono">${isLateral ? '0' : b.priorCredits}</td>
+                    <td class="mono">${isLateral ? '—' : Number(b.priorCgpa).toFixed(2)}</td>
+                    <td><span class="pill ${isLateral ? 'pill-accent' : ''}">${isLateral ? 'Reset (Lateral)' : 'Baseline'}</span></td>
+                  </tr>
+                  <tr>
+                    <td><strong>Semester III (CSE)</strong></td>
+                    <td class="mono">22</td>
+                    <td class="mono">${calc.s3.sgpa.toFixed(2)}</td>
+                    <td><span class="pill ${b.includeSem3 ? 'pill-accent' : ''}">${b.includeSem3 ? 'Included' : 'Excluded'}</span></td>
+                  </tr>
+                  <tr>
+                    <td><strong>Semester IV (CSE)</strong></td>
+                    <td class="mono">22</td>
+                    <td class="mono">${calc.s4.sgpa.toFixed(2)}</td>
+                    <td><span class="pill ${b.includeSem4 ? 'pill-accent' : ''}">${b.includeSem4 ? 'Included' : 'Excluded'}</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+        `;
+      }
+
+      function updateCourseInPlace(semKey, courseId) {
+        const semSchema = SCHEME_RVCE_2025_CSE[semKey];
+        const course = semSchema.courses.find(c => c.id === courseId);
+        const entry = state.semesters[semKey].entries[courseId];
+        const res = evaluateCourse(course, entry);
+        const cardEl = document.querySelector(`[data-card="${courseId}"]`);
+        if (!cardEl) return;
+
+        cardEl.classList.toggle('is-risk', res.status !== 'PASS');
+        const pctEl = cardEl.querySelector('[data-field="pct"]');
+        const rawEl = cardEl.querySelector('[data-field="raw"]');
+        const boxEl = cardEl.querySelector('[data-field="grade-box"]');
+        const letterEl = cardEl.querySelector('[data-field="grade-letter"]');
+        const ptsEl = cardEl.querySelector('[data-field="grade-pts"]');
+        const barCie = cardEl.querySelector('[data-field="bar-cie"]');
+        const barSee = cardEl.querySelector('[data-field="bar-see"]');
+        const hintEl = cardEl.querySelector('[data-field="hint"]');
+
+        if (pctEl) pctEl.textContent = `${res.pct.toFixed(1)}%`;
+        if (rawEl) rawEl.textContent = `${res.totalMarks}/${res.maxTotal}`;
+        const prevGrade = letterEl ? letterEl.textContent : '';
+        if (boxEl) {
+          boxEl.className = `grade-box tone-${res.tone}`;
+          if (prevGrade && prevGrade !== res.displayGrade) {
+            void boxEl.offsetWidth;
+            boxEl.classList.add('pop');
+          }
+        }
+        if (letterEl) letterEl.textContent = res.displayGrade;
+        if (ptsEl) ptsEl.textContent = `${res.gp} pt`;
+        if (barCie) barCie.style.width = `${res.cieBarPct.toFixed(2)}%`;
+        if (barSee) barSee.style.width = `${res.seeBarPct.toFixed(2)}%`;
+        if (hintEl) {
+          hintEl.className = `hint-text ${res.status !== 'PASS' ? 'is-danger' : (res.gp >= 9 ? 'is-safe' : '')}`;
+          hintEl.innerHTML = buildCardHintHtml(course, res, semSchema.courses.reduce((a, c) => a + c.credits, 0));
+        }
+
+        if (entry.drawer === 'matrix') {
+          const matEl = cardEl.querySelector(`[data-drawer-panel="${courseId}-matrix"] .drawer-inner`);
+          if (matEl) matEl.innerHTML = buildMatrixDrawerHtml(course, res);
+        }
+
+        const evalData = evaluateSemester(semKey);
+        const railEl = document.getElementById('telemetry-rail');
+        if (railEl) railEl.innerHTML = buildTelemetryRailHtml(semKey, evalData);
+        renderMobileBar(evalData);
+      }
+
+      // ============================================================
+      // 5. EVENT DELEGATION & INTERACTIONS
+      // ============================================================
+      document.querySelectorAll('.seg-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (state.view === btn.dataset.view) return;
+          state.view = btn.dataset.view;
+          saveState();
+          renderApp(true);
+        });
+      });
+
+      document.getElementById('btn-theme').addEventListener('click', () => {
+        state.theme = state.theme === 'dark' ? 'light' : 'dark';
+        saveState();
+        applyTheme();
+      });
+
+      const exportModal = document.getElementById('export-modal');
+      function buildSummaryText() {
+        const s3 = evaluateSemester('sem3');
+        const s4 = evaluateSemester('sem4');
+        const bridge = evaluateBridge();
+        const active = state.view === 'sem4' ? s4 : s3;
+        const lines = [
+          `RVCE GRADE LEDGER — 2025 SCHEME (B.E. CSE)`,
+          `Active View: ${SCHEME_RVCE_2025_CSE[active.semKey].title} | SGPA: ${active.sgpa.toFixed(2)} (${active.avgPct.toFixed(1)}%)`,
+          `Projected Cumulative CGPA: ${bridge.cgpa.toFixed(2)} (${bridge.totalCr} credits${state.bridge.isLateralEntry ? ' · Lateral Entry' : ''})`,
+          `--------------------------------------------------`
+        ];
+        active.results.forEach(({ course, entry, res }) => {
+          const disp = getCourseDisplay(course, entry);
+          lines.push(`${disp.code} (${course.credits}Cr) ${disp.title}`);
+          lines.push(`  CIE: ${res.cieTotal}/${res.cieMax} | SEE: ${res.seeTotal}/${res.seeMax} | Total: ${res.pct.toFixed(1)}% -> ${res.displayGrade} (${res.gp} pt)`);
+        });
+        return lines.join('\n');
+      }
+
+      document.getElementById('btn-export').addEventListener('click', () => {
+        document.getElementById('export-text').textContent = buildSummaryText();
+        exportModal.classList.add('open');
+      });
+
+      ['btn-close-modal', 'btn-close-modal-2'].forEach(id => {
+        document.getElementById(id).addEventListener('click', () => exportModal.classList.remove('open'));
+      });
+
+      exportModal.addEventListener('click', e => {
+        if (e.target === exportModal) exportModal.classList.remove('open');
+      });
+
+      // Rules & Scale modal
+      const rulesModal = document.getElementById('rules-modal');
+      document.getElementById('btn-close-rules').addEventListener('click', () => rulesModal.classList.remove('open'));
+      rulesModal.addEventListener('click', e => {
+        if (e.target === rulesModal) rulesModal.classList.remove('open');
+      });
+
+      // JSON Backup & Restore
+      document.getElementById('btn-download-json').addEventListener('click', () => {
+        try {
+          const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'rvce-grade-ledger-backup.json';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+          showToast('Backup saved as rvce-grade-ledger-backup.json');
+        } catch (err) {
+          showToast('Could not save backup file');
+        }
+      });
+
+      const fileImportInput = document.getElementById('file-import-json');
+      document.getElementById('btn-import-json').addEventListener('click', () => fileImportInput.click());
+      fileImportInput.addEventListener('change', e => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result));
+            if (!parsed || !parsed.semesters) throw new Error('Invalid format');
+            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed)); } catch (err) {}
+            state = loadState();
+            exportModal.classList.remove('open');
+            renderApp();
+            showToast('Backup restored successfully');
+          } catch (err) {
+            showToast('Invalid backup JSON file');
+          }
+          fileImportInput.value = '';
+        };
+        reader.readAsText(file);
+      });
+
+      const copyBtn = document.getElementById('btn-copy-summary');
+      function morphCopySuccess() {
+        copyBtn.innerHTML = `${icon('check', 'ico-sm')}<span>Copied</span>`;
+        copyBtn.style.borderColor = 'var(--safe-border)';
+        copyBtn.style.color = 'var(--safe)';
+        showToast('Summary copied to clipboard');
+        clearTimeout(morphCopySuccess._t);
+        morphCopySuccess._t = setTimeout(() => {
+          copyBtn.textContent = 'Copy Report';
+          copyBtn.style.borderColor = '';
+          copyBtn.style.color = '';
+        }, 1600);
+      }
+
+      copyBtn.addEventListener('click', () => {
+        const txt = document.getElementById('export-text').textContent;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(txt).then(morphCopySuccess).catch(() => { fallbackCopy(txt); morphCopySuccess(); });
+        } else {
+          fallbackCopy(txt);
+          morphCopySuccess();
+        }
+      });
+
+      function fallbackCopy(txt) {
+        const ta = document.createElement('textarea');
+        ta.value = txt;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); showToast('Summary copied to clipboard'); } catch (e) {}
+        document.body.removeChild(ta);
+      }
+
+      appEl.addEventListener('click', e => {
+        const presetBtn = e.target.closest('[data-preset]');
+        if (presetBtn && (state.view === 'sem3' || state.view === 'sem4')) {
+          const preset = presetBtn.dataset.preset;
+          const semKey = state.view;
+          const semSchema = SCHEME_RVCE_2025_CSE[semKey];
+          const semState = state.semesters[semKey];
+          if (preset === 'reset') {
+            const fresh = buildInitialState();
+            state.semesters[semKey] = fresh.semesters[semKey];
+            showToast(`${semSchema.title} reset to baseline`);
+          } else {
+            const pctMap = { safe: 0.68, realistic: 0.78, stretch: 0.90 };
+            const mult = pctMap[preset] || 0.78;
+            semSchema.courses.forEach(c => {
+              const ent = semState.entries[c.id];
+              if (c.type === 'theory') {
+                ent.seeT = Math.round(100 * mult);
+              } else if (c.type === 'theory_lab') {
+                ent.seeT = Math.round(100 * mult);
+                ent.seeL = Math.round(50 * Math.min(0.96, mult + 0.08));
+              } else {
+                ent.seeL = Math.round(50 * Math.min(0.96, mult + 0.08));
+              }
+            });
+            showToast(`Applied ${preset} SEE scenario`);
+          }
+          saveState();
+          renderApp();
+          return;
+        }
+
+        const drawerBtn = e.target.closest('[data-action="toggle-drawer"]');
+        if (drawerBtn && (state.view === 'sem3' || state.view === 'sem4')) {
+          const cId = drawerBtn.dataset.course;
+          const dType = drawerBtn.dataset.drawer;
+          const entry = state.semesters[state.view].entries[cId];
+          entry.drawer = entry.drawer === dType ? null : dType;
+          saveState();
+          const cardEl = drawerBtn.closest('[data-card]');
+          if (cardEl) {
+            cardEl.querySelectorAll('[data-action="toggle-drawer"]').forEach(b => {
+              b.classList.toggle('active', b.dataset.drawer === entry.drawer);
+            });
+            ['rubric', 'matrix'].forEach(t => {
+              const panel = cardEl.querySelector(`[data-drawer-panel="${cId}-${t}"]`);
+              if (panel) panel.classList.toggle('open', entry.drawer === t);
+            });
+            if (entry.drawer === 'matrix') {
+              const course = SCHEME_RVCE_2025_CSE[state.view].courses.find(c => c.id === cId);
+              const res = evaluateCourse(course, entry);
+              const matInner = cardEl.querySelector(`[data-drawer-panel="${cId}-matrix"] .drawer-inner`);
+              if (matInner) matInner.innerHTML = buildMatrixDrawerHtml(course, res);
+            }
+          }
+          return;
+        }
+
+        const entryBtn = e.target.closest('[data-action="set-entry"]');
+        if (entryBtn) {
+          const nextLat = entryBtn.dataset.lateral === 'true';
+          state.bridge.isLateralEntry = nextLat;
+          saveState();
+          showToast(nextLat ? 'Lateral Entry on — CGPA starts fresh from Sem III' : 'Regular mode — includes Sem I–II credits');
+          renderApp();
+          return;
+        }
+
+        if (e.target.closest('[data-action="open-rules"]')) {
+          rulesModal.classList.add('open');
+          return;
+        }
+
+        if (e.target.closest('[data-action="auto-plan-sgpa"]') && (state.view === 'sem3' || state.view === 'sem4')) {
+          const semKey = state.view;
+          const semSchema = SCHEME_RVCE_2025_CSE[semKey];
+          const semState = state.semesters[semKey];
+          let steps = 0;
+          let evalNow = evaluateSemester(semKey);
+          while (evalNow.sgpa + 0.0001 < evalNow.targetSgpa && evalNow.roiMoves.length > 0 && steps < 30) {
+            const best = evalNow.roiMoves[0];
+            const course = semSchema.courses.find(c => c.id === best.courseId);
+            const entry = semState.entries[best.courseId];
+            if (!course || !entry) break;
+            if (course.type === 'lab') {
+              entry.seeL = clamp(best.reqSee, 0, 50);
+            } else {
+              entry.seeT = clamp(best.reqSee, 0, 100);
+            }
+            steps++;
+            evalNow = evaluateSemester(semKey);
+          }
+          const prevSgpa = Number(document.getElementById('kpi-sgpa')?.textContent || evalNow.sgpa);
+          const prevCgpa = Number(document.getElementById('kpi-cgpa')?.textContent || evaluateBridge().cgpa);
+          saveState();
+          renderApp();
+          rollNumber(document.getElementById('kpi-sgpa'), prevSgpa, evalNow.sgpa);
+          rollNumber(document.getElementById('kpi-cgpa'), prevCgpa, evaluateBridge().cgpa);
+          showToast(steps > 0 ? `Auto-planned ${steps} upgrade${steps > 1 ? 's' : ''} → ${evalNow.sgpa.toFixed(2)} SGPA` : 'No further SEE upgrades available');
+          return;
+        }
+
+        const applyBtn = e.target.closest('[data-action="apply-roi"], [data-action="apply-matrix"]');
+        if (applyBtn && (state.view === 'sem3' || state.view === 'sem4')) {
+          const cId = applyBtn.dataset.course;
+          const req = Number(applyBtn.dataset.req);
+          const grade = applyBtn.dataset.grade;
+          const course = SCHEME_RVCE_2025_CSE[state.view].courses.find(c => c.id === cId);
+          const entry = state.semesters[state.view].entries[cId];
+          if (course && entry && !Number.isNaN(req)) {
+            if (course.type === 'lab') {
+              entry.seeL = clamp(req, 0, 50);
+            } else {
+              entry.seeT = clamp(req, 0, 100);
+            }
+            saveState();
+            showToast(`Set ${getCourseDisplay(course, entry).code} SEE to ${req} for ${grade}`);
+            renderApp();
+          }
+          return;
+        }
+
+        if (e.target.id === 'btn-toggle-audit' && (state.view === 'sem3' || state.view === 'sem4')) {
+          if (state.bridge.isLateralEntry) {
+            showToast('Bridge course is mandatory for Lateral Entry students');
+            return;
+          }
+          state.semesters[state.view].showAudit = !state.semesters[state.view].showAudit;
+          saveState();
+          renderApp();
+        }
+      });
+
+      appEl.addEventListener('change', e => {
+        const target = e.target;
+        const action = target.dataset.action;
+
+        if (action === 'select-option') {
+          const cId = target.dataset.course;
+          state.semesters[state.view].entries[cId].selectedCode = target.value;
+          saveState();
+          renderApp();
+        } else if (action === 'rubric-toggle') {
+          const cId = target.dataset.course;
+          const entry = state.semesters[state.view].entries[cId];
+          entry.rubric.useRubric = target.checked;
+          if (target.checked) {
+            const course = SCHEME_RVCE_2025_CSE[state.view].courses.find(c => c.id === cId);
+            const calc = computeRubricTotals(course, entry.rubric);
+            entry.cieT = calc.cieT;
+            entry.cieL = calc.cieL;
+          }
+          saveState();
+          renderApp();
+        } else if (action === 'imp-toggle') {
+          const cId = target.dataset.course;
+          const entry = state.semesters[state.view].entries[cId];
+          entry.rubric.useImp = target.checked;
+          if (target.checked) entry.rubric.useRubric = true;
+          const course = SCHEME_RVCE_2025_CSE[state.view].courses.find(c => c.id === cId);
+          const calc = computeRubricTotals(course, entry.rubric);
+          entry.cieT = calc.cieT;
+          saveState();
+          renderApp();
+        } else if (action === 'requiz-toggle') {
+          const cId = target.dataset.course;
+          const entry = state.semesters[state.view].entries[cId];
+          entry.rubric.useReQuiz = target.checked;
+          if (target.checked) entry.rubric.useRubric = true;
+          const course = SCHEME_RVCE_2025_CSE[state.view].courses.find(c => c.id === cId);
+          const calc = computeRubricTotals(course, entry.rubric);
+          entry.cieT = calc.cieT;
+          saveState();
+          renderApp();
+        } else if (action === 'bridge-check') {
+          state.bridge[target.dataset.bkey] = target.checked;
+          saveState();
+          renderApp();
+        }
+      });
+
+      appEl.addEventListener('input', e => {
+        const target = e.target;
+        const action = target.dataset.action;
+
+        if (action === 'score-range' || action === 'score-num') {
+          const cId = target.dataset.course;
+          const key = target.dataset.key;
+          const max = Number(target.max);
+          const val = clamp(target.value, 0, max);
+          const entry = state.semesters[state.view].entries[cId];
+          entry[key] = val;
+
+          const cardEl = target.closest('[data-card]');
+          const rangeEl = cardEl.querySelector(`[data-action="score-range"][data-key="${key}"]`);
+          const numEl = cardEl.querySelector(`[data-action="score-num"][data-key="${key}"]`);
+          if (rangeEl) {
+            rangeEl.value = val;
+            rangeEl.style.setProperty('--fill', `${((val / max) * 100).toFixed(1)}%`);
+          }
+          if (numEl && action !== 'score-num') numEl.value = val;
+
+          saveState();
+          updateCourseInPlace(state.view, cId);
+        } else if (action === 'rubric-num') {
+          const cId = target.dataset.course;
+          const rkey = target.dataset.rkey;
+          const max = Number(target.max);
+          const val = clamp(target.value, 0, max);
+          const entry = state.semesters[state.view].entries[cId];
+          entry.rubric[rkey] = val;
+          entry.rubric.useRubric = true;
+          const course = SCHEME_RVCE_2025_CSE[state.view].courses.find(c => c.id === cId);
+          const calc = computeRubricTotals(course, entry.rubric);
+          entry.cieT = calc.cieT;
+          entry.cieL = calc.cieL;
+          saveState();
+          updateCourseInPlace(state.view, cId);
+          const cardEl = target.closest('[data-card]');
+          const qSub = cardEl.querySelector('[data-rsub="quiz"]');
+          const tSub = cardEl.querySelector('[data-rsub="test"]');
+          const eSub = cardEl.querySelector('[data-rsub="el"]');
+          const aPill = cardEl.querySelector('[data-rsub="att-pill"]');
+          ['q1', 'q2', 'reQuiz'].forEach(k => {
+            const f = cardEl.querySelector(`[data-rfield="${k}"]`);
+            const t = cardEl.querySelector(`[data-rtag="${k}"]`);
+            const isDrop = calc.droppedQuiz === k;
+            if (f) f.classList.toggle('is-dropped', isDrop);
+            if (t) t.textContent = isDrop ? 'drop' : '/10';
+          });
+          ['t1', 't2', 'imp'].forEach(k => {
+            const f = cardEl.querySelector(`[data-rfield="${k}"]`);
+            const t = cardEl.querySelector(`[data-rtag="${k}"]`);
+            const isDrop = calc.droppedTest === k;
+            if (f) f.classList.toggle('is-dropped', isDrop);
+            if (t) t.textContent = isDrop ? 'drop' : '/50';
+          });
+          if (qSub) qSub.innerHTML = `${calc.quizSum}/20 ${entry.rubric.useReQuiz && calc.reQuizGain > 0 ? `<span style="color:var(--safe);font-weight:600;">+${calc.reQuizGain}</span>` : ''}`;
+          if (tSub) tSub.innerHTML = `${calc.testScaled}/40 ${entry.rubric.useImp && calc.impGain > 0 ? `<span style="color:var(--safe);font-weight:600;">+${calc.impGain} CIE</span>` : ''}`;
+          if (eSub) eSub.textContent = `${calc.elSum}/40`;
+          if (aPill) {
+            const tone = calc.attendance < 75 ? 'pill-danger' : (calc.attendance < 85 ? 'pill-warn' : 'pill-safe');
+            aPill.className = `pill ${tone}`;
+            aPill.textContent = calc.attendance < 75 ? 'NSAR (<75%)' : (calc.attendance < 85 ? 'Condonation' : 'Safe (≥85%)');
+          }
+          const sumEl = cardEl.querySelector('.rubric-summary');
+          if (sumEl) {
+            if (course.type === 'lab') {
+              sumEl.innerHTML = `<span>Lab CIE Total: <strong class="mono">${calc.cieL} / 50</strong></span><span class="pill ${calc.cieL >= 20 ? 'pill-safe' : 'pill-danger'}">${calc.cieL >= 20 ? 'Passes ≥ 20/50 Gate' : 'Under 20/50 Minimum'}</span>`;
+            } else {
+              sumEl.innerHTML = `<span>Quiz (<strong class="mono">${calc.quizSum}/20</strong>) + Best-2 Tests (<strong class="mono">${calc.testScaled}/40</strong>) + EL (<strong class="mono">${calc.elSum}/40</strong>) = <strong class="mono">${calc.cieT}/100</strong>${entry.rubric.useImp && calc.impGain > 0 ? ` · <span style="color:var(--safe);font-weight:600;">+${calc.impGain} from Retest</span>` : ''}</span><span class="pill ${calc.qtSum >= 24 ? 'pill-safe' : 'pill-danger'}">Quiz + Test: ${calc.qtSum}/60 ${calc.qtSum >= 24 ? '(Safe)' : '(DX Risk)'}</span>`;
+            }
+          }
+          ['cieT', 'cieL'].forEach(k => {
+            const v = k === 'cieT' ? calc.cieT : calc.cieL;
+            const m = k === 'cieT' ? 100 : 50;
+            cardEl.querySelectorAll(`[data-key="${k}"]`).forEach(el => {
+              el.value = v;
+              if (el.type === 'range') el.style.setProperty('--fill', `${((v / m) * 100).toFixed(1)}%`);
+            });
+          });
+        } else if (action === 'target-sgpa-range' || action === 'target-sgpa-num') {
+          const val = clamp(target.value, 4, 10);
+          state.semesters[state.view].targetSgpa = val;
+          saveState();
+          const evalData = evaluateSemester(state.view);
+          const railEl = document.getElementById('telemetry-rail');
+          if (railEl) {
+            const readout = document.getElementById('target-sgpa-readout');
+            if (readout) readout.textContent = val.toFixed(2);
+            const rEl = railEl.querySelector('[data-action="target-sgpa-range"]');
+            const nEl = railEl.querySelector('[data-action="target-sgpa-num"]');
+            if (rEl) {
+              if (action !== 'target-sgpa-range') rEl.value = val.toFixed(2);
+              rEl.style.setProperty('--fill', `${Math.max(0, Math.min(100, ((val - 5) / 5) * 100)).toFixed(1)}%`);
+            }
+            if (nEl && action !== 'target-sgpa-num') nEl.value = val.toFixed(2);
+            const bodyEl = document.getElementById('target-solver-body');
+            if (bodyEl) {
+              const temp = document.createElement('div');
+              temp.innerHTML = buildTelemetryRailHtml(state.view, evalData);
+              const freshBody = temp.querySelector('#target-solver-body');
+              if (freshBody) bodyEl.innerHTML = freshBody.innerHTML;
+            }
+          }
+        } else if (action === 'audit-range' || action === 'audit-num') {
+          const val = clamp(target.value, 0, 50);
+          state.semesters[state.view].auditCie = val;
+          saveState();
+          renderApp();
+        } else if (action === 'bridge-input' || action === 'bridge-range') {
+          const bkey = target.dataset.bkey;
+          const max = bkey === 'priorCredits' ? 160 : 10;
+          state.bridge[bkey] = clamp(target.value, 0, max);
+          saveState();
+          renderBridgeView();
+        }
+      });
+
+      // Command Palette (Cmd+K / Ctrl+K)
+      const cmdModal = document.getElementById('cmd-modal');
+      const cmdInput = document.getElementById('cmd-input');
+      const cmdList = document.getElementById('cmd-list');
+      let cmdIdx = 0;
+
+      function getCommands() {
+        return [
+          { label: 'Switch to Semester III', hint: 'View', run: () => { state.view = 'sem3'; saveState(); renderApp(true); } },
+          { label: 'Switch to Semester IV', hint: 'View', run: () => { state.view = 'sem4'; saveState(); renderApp(true); } },
+          { label: 'Open CGPA Bridge', hint: 'View', run: () => { state.view = 'bridge'; saveState(); renderApp(true); } },
+          { label: state.bridge.isLateralEntry ? 'Switch to Regular Entry (1st Year)' : 'Switch to Lateral Entry (Reset Prior CGPA)', hint: 'Mode', run: () => { state.bridge.isLateralEntry = !state.bridge.isLateralEntry; saveState(); renderApp(); showToast(state.bridge.isLateralEntry ? 'Lateral Entry on' : 'Regular mode on'); } },
+          { label: 'Auto-fill Minimum SEE for Target SGPA', hint: 'Action', run: () => { const b = document.querySelector('[data-action="auto-plan-sgpa"]'); if (b) b.click(); else showToast('Switch to Sem III or IV first'); } },
+          { label: 'Open RVCE 2025 Scale & Rules', hint: 'Reference', run: () => rulesModal.classList.add('open') },
+          { label: 'Open Summary & JSON Backup', hint: 'Export', run: () => document.getElementById('btn-export').click() },
+          { label: state.theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode', hint: 'Theme', run: () => document.getElementById('btn-theme').click() }
+        ];
+      }
+
+      let filteredCmds = [];
+      function renderCmdList() {
+        const q = cmdInput.value.trim().toLowerCase();
+        filteredCmds = getCommands().filter(c => c.label.toLowerCase().includes(q) || c.hint.toLowerCase().includes(q));
+        cmdIdx = Math.min(cmdIdx, Math.max(0, filteredCmds.length - 1));
+        cmdList.innerHTML = filteredCmds.length
+          ? filteredCmds.map((c, i) => `<button class="cmd-item ${i === cmdIdx ? 'is-selected' : ''}" data-cmd-i="${i}"><span>${c.label}</span><span class="cmd-hint">${c.hint}</span></button>`).join('')
+          : '<div style="padding:12px;font-size:12.5px;color:var(--ink-muted);text-align:center;">No matching commands</div>';
+      }
+
+      function openCmd() {
+        cmdInput.value = '';
+        cmdIdx = 0;
+        renderCmdList();
+        cmdModal.classList.add('open');
+        setTimeout(() => cmdInput.focus(), 30);
+      }
+
+      function closeCmd() {
+        cmdModal.classList.remove('open');
+      }
+
+      document.getElementById('btn-cmd').addEventListener('click', openCmd);
+      cmdModal.addEventListener('click', e => { if (e.target === cmdModal) closeCmd(); });
+      cmdInput.addEventListener('input', () => { cmdIdx = 0; renderCmdList(); });
+      cmdInput.addEventListener('keydown', e => {
+        if (e.key === 'ArrowDown') { e.preventDefault(); cmdIdx = (cmdIdx + 1) % Math.max(1, filteredCmds.length); renderCmdList(); }
+        else if (e.key === 'ArrowUp') { e.preventDefault(); cmdIdx = (cmdIdx - 1 + Math.max(1, filteredCmds.length)) % Math.max(1, filteredCmds.length); renderCmdList(); }
+        else if (e.key === 'Enter' && filteredCmds[cmdIdx]) { e.preventDefault(); const fn = filteredCmds[cmdIdx].run; closeCmd(); fn(); }
+        else if (e.key === 'Escape') { closeCmd(); }
+      });
+
+      cmdList.addEventListener('click', e => {
+        const btn = e.target.closest('[data-cmd-i]');
+        if (!btn) return;
+        const item = filteredCmds[Number(btn.dataset.cmdI)];
+        if (item) { closeCmd(); item.run(); }
+      });
+
+      document.getElementById('hue-dots').addEventListener('click', e => {
+        const dot = e.target.closest('.hue-dot');
+        if (!dot) return;
+        state.hue = Number(dot.dataset.hue);
+        saveState();
+        applyTheme();
+        showToast('Updated OKLCH accent hue');
+      });
+
+      document.addEventListener('keydown', e => {
+        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+          e.preventDefault();
+          cmdModal.classList.contains('open') ? closeCmd() : openCmd();
+        } else if (e.key === 'Escape') {
+          closeCmd();
+          exportModal.classList.remove('open');
+          rulesModal.classList.remove('open');
+        }
+      });
+
+      renderApp(true);
+    })();
+  </script>
+</body>
+</html>
