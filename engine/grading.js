@@ -636,12 +636,27 @@
 
     if (spec.isAudit) {
       const cieVal = rc.cieTEntered ? rc.cieT : null;
-      const attOk = rc.attendance === null || rc.attendance >= 75;
+      let attStatus = null;
+      if (rc.attendance !== null) {
+        if (rc.attendance < 75) attStatus = 'nsar';
+        else if (rc.attendance < 85) attStatus = 'condonation';
+        else attStatus = 'ok';
+      }
+      const auditDxReasons = [];
+      if (attStatus === 'nsar') auditDxReasons.push(`Attendance ${rc.attendance}% < 75% (NSAR)`);
+      if (rc.cieTEntered) {
+        if (rc.mode === 'direct' && cieVal < spec.cieMinT) {
+          auditDxReasons.push(`Audit CIE ${cieVal} < ${spec.cieMinT}/${spec.cieMaxT}`);
+        } else if (rc.maxPossibleCieT < spec.cieMinT) {
+          auditDxReasons.push(`Audit CIE max ${rc.maxPossibleCieT} < ${spec.cieMinT}/${spec.cieMaxT}`);
+        }
+      }
+
       let status = 'UNENTERED', displayGrade = '—', tone = 'muted';
-      if (rc.mode === 'empty') {
-        status = 'UNENTERED';
-      } else if (!attOk || (rc.mode === 'direct' && cieVal < spec.cieMinT) || (rc.maxPossibleCieT < spec.cieMinT)) {
+      if (auditDxReasons.length > 0) {
         status = 'NP'; displayGrade = 'NP'; tone = 'danger';
+      } else if (rc.mode === 'empty') {
+        status = 'UNENTERED';
       } else if (rc.mode === 'partial' && cieVal < spec.cieMinT) {
         status = 'CIE_PARTIAL'; displayGrade = 'In prog'; tone = 'warn';
       } else {
@@ -651,7 +666,8 @@
         course, entry, spec, rc, sc,
         cieTotal: cieVal, cieMax: spec.cieMaxT, seeTotal: null, seeMax: 0, maxTotal: spec.cieMaxT,
         status, displayGrade, gp: null, pct: cieVal !== null ? round1((cieVal / spec.cieMaxT) * 100) : null,
-        tone, isDX: status === 'NP', isAudit: true, dxReasons: [], seeFailReasons: [], matrix: [],
+        tone, attStatus, isDX: status === 'NP', isAudit: true,
+        dxReasons: auditDxReasons, seeFailReasons: [], matrix: [],
         effectiveGp: null, projectionKind: 'none',
       };
     }
@@ -696,10 +712,15 @@
     }
 
     const isDX = dxReasons.length > 0;
+    const qtRequired = scheme === '2025' && !entry.useDirectCie && spec.hasTheory && spec.qtMin > 0;
+    const qtGateMet = !qtRequired || rc.qtSum >= spec.qtMin;
     const isCieQualifiedNow = hasCie && !isDX
       && (!spec.hasTheory || rc.cieT >= spec.cieMinT)
       && (!spec.hasLab || rc.cieL >= spec.cieMinL)
-      && (cieTotal >= Math.ceil(cieMax * 0.4));
+      && (cieTotal >= Math.ceil(cieMax * 0.4))
+      && qtGateMet;
+    const qtGatePending = Boolean(hasCie && !isDX && qtRequired && rc.cieT >= spec.cieMinT && !qtGateMet);
+    const qtShortfall = qtGatePending ? round1(spec.qtMin - rc.qtSum) : 0;
 
     /* Build Target SEE Matrix using currently entered CIE (+ potential if still partial) */
     const baseCieForMatrix = cieTotal ?? 0;
@@ -742,12 +763,17 @@
     /* Check ACTUAL SEE outcome when user entered SEE */
     const seeFailReasons = [];
     let actualGrade = null, actualGp = null, actualPct = null, isXEligible = false;
+    let combinedSeeSplitWarning = false, xAssumesAttendance = false;
     if (sc.complete) {
       if (spec.hasTheory && spec.hasLab && !sc.isCombined) {
         if (sc.seeT < spec.seeMinT) seeFailReasons.push(`Theory SEE ${sc.seeT} < ${spec.seeMinT}/${spec.seeMaxT}`);
         if (sc.seeL < spec.seeMinL) seeFailReasons.push(`Lab SEE ${sc.seeL} < ${spec.seeMinL}/${spec.seeMaxL}`);
       } else if (spec.hasTheory && spec.hasLab && sc.isCombined) {
-        if (sc.seeTotal < spec.seeMinT + spec.seeMinL) seeFailReasons.push(`SEE ${sc.seeTotal} < ${spec.seeMinT + spec.seeMinL}/${seeMax}`);
+        if (sc.seeTotal < spec.seeMinT + spec.seeMinL) {
+          seeFailReasons.push(`SEE ${sc.seeTotal} < ${spec.seeMinT + spec.seeMinL}/${seeMax}`);
+        } else if (hasCie && !isDX) {
+          combinedSeeSplitWarning = true;
+        }
       } else if (spec.hasTheory) {
         if (sc.seeT < spec.seeMinT) seeFailReasons.push(`SEE ${sc.seeT} < ${spec.seeMinT}/${spec.seeMaxT}`);
       } else if (spec.hasLab) {
@@ -755,13 +781,19 @@
       }
 
       if (hasCie) {
+        /* RVCE strict cutoffs: scaled CIE/SEE keep 0.1 resolution without auto-rounding 89.5% -> 90% */
         const agg = round1(cieTotal + sc.seeTotal);
         actualPct = round1((agg / maxTotal) * 100);
         const ciePct = (cieTotal / cieMax) * 100;
         isXEligible = !isDX && seeFailReasons.length > 0 && ciePct >= 90 && (rc.attendance === null || rc.attendance >= 85);
+        xAssumesAttendance = Boolean(isXEligible && rc.attendance === null);
         if (isDX) {
           actualGrade = 'DX'; actualGp = 0;
         } else if (seeFailReasons.length > 0 || actualPct < 40) {
+          if (seeFailReasons.length === 0 && actualPct < 40) {
+            seeFailReasons.push(`Total ${actualPct}% < 40%`);
+          }
+          combinedSeeSplitWarning = false;
           actualGrade = isXEligible ? 'X*' : 'F'; actualGp = 0;
         } else {
           const gObj = lookupGrade(actualPct);
@@ -827,7 +859,8 @@
       cieTotal, cieMax, cieMaxEntered,
       seeTotal: sc.seeTotal, seeMax, maxTotal,
       status, displayGrade, gp, pct: actualPct, tone,
-      attStatus, isDX, isCieQualifiedNow, isXEligible, isAudit: false,
+      attStatus, isDX, isCieQualifiedNow, isXEligible, xAssumesAttendance,
+      qtGatePending, qtShortfall, combinedSeeSplitWarning, isAudit: false,
       dxReasons, seeFailReasons, matrix, activeTargetRow,
       effectiveGp, effectiveGrade, projectionKind, targetWarning,
     };
@@ -847,7 +880,7 @@
       if (ev.isDX) dxCount++;
       if (ev.status === 'F' || ev.status === 'X') failCount++;
       if (ev.status === 'UNENTERED' && ev.projectionKind === 'none') unenteredCount++;
-      if (ev.cieTotal !== null && !ev.isDX) cieReadyCredits += cr;
+      if (ev.isCieQualifiedNow) cieReadyCredits += cr;
 
       if (ev.projectionKind === 'actual') {
         actualCredits += cr;

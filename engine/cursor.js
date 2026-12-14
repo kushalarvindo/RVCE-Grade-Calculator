@@ -75,8 +75,14 @@
       rafId = null;
       const dx = tx - rx;
       const dy = ty - ry;
-      rx += dx * 0.17;
-      ry += dy * 0.17;
+      if (Math.hypot(dx, dy) > 280) {
+        rx = tx;
+        ry = ty;
+        ringPos.style.transform = `translate3d(${rx}px, ${ry}px, 0)`;
+        return;
+      }
+      rx += dx * 0.28;
+      ry += dy * 0.28;
       ringPos.style.transform = `translate3d(${rx.toFixed(2)}px, ${ry.toFixed(2)}px, 0)`;
       if (Math.abs(dx) > 0.2 || Math.abs(dy) > 0.2) {
         rafId = requestAnimationFrame(step);
@@ -131,9 +137,10 @@
         setAutoscroll(false);
         return;
       }
-      if (e.button === 1 && !(e.target && e.target.closest && e.target.closest('#vernier-scroller, a[href]'))) {
-        const canScroll = document.documentElement.scrollHeight > window.innerHeight + 2
-          || Boolean(e.target && e.target.closest && e.target.closest('.modal, .cheat-table-wrap'));
+      if (e.button === 1 && !(e.target && e.target.closest && e.target.closest('#vernier-scroller, a'))) {
+        const scroller = e.target && e.target.closest ? e.target.closest('.modal, .cheat-table-wrap') : null;
+        const modalCanScroll = Boolean(scroller && (scroller.scrollHeight > scroller.clientHeight + 2 || scroller.scrollWidth > scroller.clientWidth + 2));
+        const canScroll = document.documentElement.scrollHeight > window.innerHeight + 2 || modalCanScroll;
         if (canScroll) {
           autoStartTs = performance.now();
           autoScrolled = false;
@@ -161,7 +168,9 @@
     }, { passive: true });
 
     window.addEventListener('pointerdown', e => {
-      if (e.pointerType === 'touch' || autoscrolling) return;
+      if (e.pointerType === 'touch') return;
+      if (e.button !== 1 && autoscrolling) setAutoscroll(false);
+      if (autoscrolling) return;
       wrap.classList.add('is-down');
     }, { passive: true });
 

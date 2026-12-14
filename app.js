@@ -118,24 +118,24 @@
 
   function pickMoodKaomoji(ctx, semSummary, solved) {
     if (semSummary.dxCount > 0 || semSummary.failCount > 0 || (ctx.auditEval && ctx.auditEval.isDX)) {
-      return { face: '( ; ﹏ ; )', cls: 'mood-danger', hint: 'rough spot — check attendance or CIE cuts' };
+      return { face: '( ; ﹏ ; )', cls: 'mood-danger', hint: 'check attendance or CIE cutoffs' };
     }
     if (semSummary.condonationCount > 0 || (semSummary.projectedSgpa !== null && semSummary.projectedSgpa < 6.5)) {
-      return { face: '(；′⌒`)', cls: 'mood-orange', hint: 'watch attendance & minimum cuts' };
+      return { face: '(；′⌒`)', cls: 'mood-orange', hint: 'keep an eye on attendance and passing cuts' };
     }
     if (solved && !solved.achievable) {
-      return { face: '(っ °Д °;)っ', cls: 'mood-warn', hint: 'goal SGPA is above current ceiling' };
+      return { face: '(っ °Д °;)っ', cls: 'mood-warn', hint: 'target SGPA is above current ceiling' };
     }
     if (semSummary.projectedSgpa !== null && semSummary.projectedSgpa >= 9.0) {
-      return { face: '(•̀ ω •́ )✧', cls: 'mood-safe', hint: 'cooking!! keep that momentum' };
+      return { face: '(•̀ ω •́ )✧', cls: 'mood-safe', hint: 'on track for 9.0+ SGPA' };
     }
     if (semSummary.cieReadyCredits === semSummary.totalCredits && semSummary.totalCredits > 0) {
-      return { face: '(ᵔ◡ᵔ)', cls: 'mood-blue', hint: 'all clear for SEE — lock in' };
+      return { face: '(ᵔ◡ᵔ)', cls: 'mood-blue', hint: 'eligible for SEE across all subjects' };
     }
     if (ctx.evaluations.some(e => e.cieTotal !== null || e.entry.targetGrade)) {
-      return { face: '( •̀ᴗ•́ )و', cls: 'mood-blue', hint: 'building your runway' };
+      return { face: '( •̀ᴗ•́ )و', cls: 'mood-blue', hint: 'CIE in progress' };
     }
-    return { face: '(·‿·)', cls: '', hint: 'drop an ERP PDF or tap a subject' };
+    return { face: '(·‿·)', cls: '', hint: 'drop an ERP PDF or select a subject' };
   }
 
   function syncSegIndicators(onlyKey) {
@@ -304,7 +304,7 @@
 
   function persist(silent = false) {
     const ok = G.saveState(state);
-    if (!ok && !silent) showToast('Browser storage is full — grab a JSON backup so nothing gets lost.', null);
+    if (!ok && !silent) showToast('Browser storage is full — export a JSON backup so nothing gets lost.', null);
   }
 
   function pushUndoSnapshot() {
@@ -333,7 +333,12 @@
       el.className = 'toast show';
       el.innerHTML = `<span>${esc(msg)}</span>`;
     }
-    toastTimer = setTimeout(() => { el.className = 'toast'; }, onUndo ? 7500 : 3200);
+    toastTimer = setTimeout(() => { el.className = 'toast'; }, onUndo ? 8000 : 3200);
+  }
+
+  function formatPctText(pct) {
+    if (pct === null || pct === undefined || !Number.isFinite(pct)) return '0';
+    return Number.isInteger(pct) ? String(pct) : pct.toFixed(1);
   }
 
   function getActiveContext() {
@@ -790,11 +795,13 @@
       rightText = 'DX'; toneCls = 'tone-danger';
       rightTitle = ev.dxReasons.join(' · ');
     } else if (ev.status === 'ACTUAL') {
-      rightText = `${ev.displayGrade} · ${Math.round(ev.pct)}%`;
+      rightText = `${ev.displayGrade} · ${formatPctText(ev.pct)}%`;
       toneCls = gradeToneClass(ev.gp);
     } else if (ev.status === 'F' || ev.status === 'X') {
       rightText = ev.status === 'X' ? 'X* Make-up' : 'F'; toneCls = 'tone-danger';
-      rightTitle = ev.seeFailReasons.join(' · ');
+      rightTitle = ev.xAssumesAttendance
+        ? [...ev.seeFailReasons, 'X* assumes ≥85% attendance'].filter(Boolean).join(' · ')
+        : ev.seeFailReasons.join(' · ');
     } else if (ev.activeTargetRow && ev.activeTargetRow.reqSee !== null) {
       const tr = ev.activeTargetRow;
       if (tr.reachable) {
@@ -1067,16 +1074,31 @@
     } else if (ev.seeFailReasons.length) {
       cls += ' is-danger';
       parts.push(ev.seeFailReasons.join(' · '));
-    } else if (ev.attStatus === 'condonation') {
+      if (ev.xAssumesAttendance) parts.push('X* assumes ≥85% attendance');
+    } else if (ev.attStatus === 'condonation' || ev.combinedSeeSplitWarning) {
       cls += ' is-warn';
-      parts.push(`${ev.rc.attendance}% attendance — stay above 85% to skip condonation`);
+      if (ev.attStatus === 'condonation') {
+        parts.push(`${ev.rc.attendance}% attendance — stay above 85% to skip condonation`);
+      }
+      if (ev.combinedSeeSplitWarning) {
+        parts.push(`Combined SEE assumes Theory ≥ ${ev.spec.seeMinT} & Lab ≥ ${ev.spec.seeMinL} separately — toggle Split SEE to verify.`);
+      }
     } else if (ev.rc.mode === 'partial') {
       if (!ev.spec.hasTheory && ev.spec.hasLab) {
         const needL = Math.max(0, roundHalf(ev.spec.cieMinL - ev.rc.cieL));
         parts.push(needL > 0 ? `${ev.cieTotal}/${ev.cieMaxEntered} Lab CIE so far — need ${needL} more for the 40% cut` : `${ev.cieTotal}/${ev.cieMaxEntered} Lab CIE entered so far`);
       } else {
         const needT = Math.max(0, roundHalf(ev.spec.cieMinT - ev.rc.cieT));
-        parts.push(needT > 0 ? `${ev.cieTotal}/${ev.cieMaxEntered} CIE so far — need ${needT} more in Theory for the 40% cut` : `${ev.cieTotal}/${ev.cieMaxEntered} CIE entered so far`);
+        const needL = ev.spec.hasLab ? Math.max(0, roundHalf(ev.spec.cieMinL - ev.rc.cieL)) : 0;
+        if (needT > 0) {
+          parts.push(`${ev.cieTotal}/${ev.cieMaxEntered} CIE so far — need ${needT} more in Theory for the 40% cut`);
+        } else if (ev.qtGatePending) {
+          parts.push(`CIE ${ev.cieTotal}/${ev.cieMaxEntered} (≥40%), still need +${ev.qtShortfall} in Quiz+Test (${ev.rc.qtSum}/${ev.spec.qtMin})`);
+        } else if (needL > 0) {
+          parts.push(`${ev.cieTotal}/${ev.cieMaxEntered} CIE so far — need ${needL} more in Lab for the 40% cut`);
+        } else {
+          parts.push(`${ev.cieTotal}/${ev.cieMaxEntered} CIE entered so far`);
+        }
       }
     } else if (ev.spec.hasTheory && !ev.entry.useDirectCie && ev.rc.testSwapUpside > 0) {
       parts.push(`Imp Test could add up to +${ev.rc.testSwapUpside} CIE`);
@@ -1328,6 +1350,7 @@
 
   /* ---- MODALS ---- */
   function openModal(id) {
+    detachVernier();
     document.querySelectorAll('.modal-backdrop.open').forEach(m => m.classList.remove('open'));
     const el = $(`#${id}`);
     if (el) el.classList.add('open');
@@ -1879,7 +1902,7 @@
       ...ctx.evaluations.map(ev => {
         const cie = ev.cieTotal !== null ? `${ev.cieTotal}/${ev.cieMax}` : `—/${ev.cieMax}`;
         const right = ev.status === 'ACTUAL'
-          ? `SEE ${ev.seeTotal}/${ev.seeMax} -> ${ev.displayGrade} (${Math.round(ev.pct)}%)`
+          ? `SEE ${ev.seeTotal}/${ev.seeMax} -> ${ev.displayGrade} (${formatPctText(ev.pct)}%)`
           : (ev.activeTargetRow?.reachable ? `Goal ${ev.activeTargetRow.grade}: need ${ev.activeTargetRow.reqSee}/${ev.activeTargetRow.maxSee} SEE` : ev.displayGrade);
         return `${ev.course.code.padEnd(10)} (${ev.course.credits}cr) | CIE ${cie.padEnd(8)} | ${right}`;
       }),
@@ -1930,6 +1953,7 @@
         <div>• <strong>SEE Gates</strong>: ≥35% separately in Theory SEE (≥35/100 or ≥18/50) and Lab SEE (≥18/50), plus ≥40% overall.</div>
         <div>• <strong>Attendance &amp; X-Grade</strong>: Under 75% triggers NSAR (DX). If you have ≥90% CIE and ≥85% attendance but miss 35% in SEE, you qualify for the <strong>X-Grade</strong> make-up.</div>
         <div>• <strong>Lateral Entry</strong>: 120 credits total (Sem III–VIII). First-year 40 credits are waived, while 0★ Bridge audits still need ≥40% (PP).</div>
+        <div>• <strong>Rounding</strong>: Scaled CIE &amp; SEE keep 0.1 resolution against exact grade boundaries (e.g. 89.5% stays A+); SGPA &amp; CGPA round to 2 decimal places.</div>
       </div>
     `;
     openModal('rules-modal');
@@ -2148,7 +2172,7 @@
         autoExpandedOnce = false;
         persist(true);
         renderWorkspace(true);
-        showToast('Loaded sample marks — tweak anything or drop your own PDF.', null);
+        showToast('Loaded sample marks — edit any score or import your PDF.', null);
         return;
       }
 
@@ -2175,7 +2199,7 @@
           state.onboarded = true;
     persist();
           renderWorkspace(false);
-          showToast(`Set targets for ${solved.projectedSgpa.toFixed(2)} SGPA — tweak any subject or undo.`, true);
+          showToast(`Set targets for ${solved.projectedSgpa.toFixed(2)} SGPA — adjust any subject anytime.`, true);
         }
         return;
       }
@@ -2220,7 +2244,7 @@
         state.onboarded = true;
         persist();
         renderWorkspace(false);
-        showToast('Loaded sample marks — mess with them or undo anytime.', true);
+        showToast('Loaded sample marks — edit any score or import your PDF.', true);
         return;
       }
       if (e.target.closest('#rail-btn-clear')) {
@@ -2490,7 +2514,7 @@
         moodTapIndex = -1;
         expandedCards.clear();
         autoExpandedOnce = false;
-        undoSnapshot = null;
+        pushUndoSnapshot();
         state = G.defaultState();
         state.onboarded = false;
         try { localStorage.removeItem(G.STORAGE_KEY); } catch {}
@@ -2498,7 +2522,7 @@
         closeAllModals();
         applyAppearanceDOM();
         renderWorkspace(false);
-        showToast('All saved data wiped cleanly.', null);
+        showToast('Cleared all saved marks.', true);
         return;
       }
 
@@ -2740,7 +2764,7 @@
     vernierDock.id = 'vernier-scroller';
     vernierDock.innerHTML = `
       <span class="vernier-readout" id="vernier-readout">—</span>
-      <div class="vernier-pill" id="vernier-pill" role="slider" aria-label="Scroll or drag up and down to adjust mark" title="Scroll or drag up/down to change value">
+      <div class="vernier-pill" id="vernier-pill" role="slider" aria-label="Scroll on ruler or drag up and down to adjust mark" title="Scroll on dial (or Shift+scroll in field), or drag up/down">
         <div class="vernier-mask">
           <div class="vernier-track" id="vernier-track"></div>
         </div>
@@ -2942,17 +2966,19 @@
       if (!dialInput || !vernierDock.isConnected) return;
       const activeField = dialInput.closest('.assess-field');
       const onRuler = e.target === vernierPill || (e.target.closest && e.target.closest('#vernier-scroller'));
-      const onActiveField = e.target === dialInput || (activeField && activeField.contains(e.target));
-      if (!onRuler && !onActiveField) return;
+      const shiftOnActive = e.shiftKey && (e.target === dialInput || (activeField && activeField.contains(e.target)));
+      if (!onRuler && !dialDragging && !shiftOnActive) return;
       e.preventDefault();
+      const rawDelta = (e.shiftKey && Math.abs(e.deltaY) < 0.01 && Math.abs(e.deltaX) > 0) ? e.deltaX : e.deltaY;
+      if (!rawDelta) return;
 
-      const isFineTrackpad = e.deltaMode === 0 && Math.abs(e.deltaY) < 40;
+      const isFineTrackpad = e.deltaMode === 0 && Math.abs(rawDelta) < 40;
       if (isFineTrackpad) {
-        const deltaUnits = -e.deltaY / (VERNIER_PITCH * 1.25);
+        const deltaUnits = -rawDelta / (VERNIER_PITCH * 1.25);
         targetUnits = clamp(targetUnits + deltaUnits, dialLimits.minUnits - 0.35, dialLimits.maxUnits + 0.35);
         commitTickUnits(targetUnits);
       } else {
-        const dir = e.deltaY < 0 ? 1 : -1;
+        const dir = rawDelta < 0 ? 1 : -1;
         const nextTick = clamp(Math.round(targetUnits) + dir, dialLimits.minUnits, dialLimits.maxUnits);
         targetUnits = nextTick;
         commitTickUnits(nextTick);

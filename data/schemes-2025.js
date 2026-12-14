@@ -33,10 +33,10 @@ window.RVCE_DATA_2025 = {
       "isAudit": false,
       "labProfile": "ae_standard",
       "units": [
-        "Unit I — Introduction to NCC and Indian Armed Forces – Introduction to NCC, Aims, organization,",
-        "Unit II — Drill- Foot Drill, Drill ki Aam Hidayaten, Word ki Command, Savdhan, Vishram, Aram Se, M",
-        "Unit III — Weapon Training, Trekking, Map Reading and JD- Overview of weapons, Introduction to",
-        "Unit IV — Social Service and Disaster Management- Social Service and Community Development, Disast"
+        "Unit I — Introduction to NCC & Indian Armed Forces",
+        "Unit II — Drill & Commands",
+        "Unit III — Weapon Training, Trekking & Map Reading",
+        "Unit IV — Social Service & Disaster Management"
       ]
     },
     "HS238LC": {
@@ -164,10 +164,10 @@ window.RVCE_DATA_2025 = {
       "isAudit": false,
       "labProfile": "ae_standard",
       "units": [
-        "Unit I — Introduction to NCC and Indian Armed Forces – Introduction to NCC, Aims, organization,",
-        "Unit II — Drill- Foot Drill, Drill ki Aam Hidayaten, Word ki Command, Savdhan, Vishram, Aram Se, M",
-        "Unit III — Weapon Training, Trekking, Map Reading and JD- Overview of weapons, Introduction to",
-        "Unit IV — Social Service and Disaster Management- Social Service and Community Development, Disast"
+        "Unit I — Introduction to NCC & Indian Armed Forces",
+        "Unit II — Drill & Commands",
+        "Unit III — Weapon Training, Trekking & Map Reading",
+        "Unit IV — Social Service & Disaster Management"
       ]
     },
     "HS248LC": {
@@ -853,11 +853,11 @@ window.RVCE_DATA_2025 = {
       "bos": "CS",
       "isAudit": false,
       "units": [
-        "Unit I — Introduction to the Linux KernelHistory of Unix, Along Came Linus",
-        "Unit II — Process Scheduling Multitasking, Linuxs Process Scheduler, Policy, The Linux Scheduling ",
-        "Unit III — Interrupts and Interrupt Handlers Interrupts, Interrupt Handlers, Top Halves Versus Bott",
-        "Unit IV — Memory ManagementPages, Zones, Getting Pages, kmalloc() , vmalloc() , Slab Layer, Static",
-        "Unit V — Kernel Synchronization MethodsAtomic Operations, Spin Locks, Reader-Writer Spin Locks,"
+        "Unit I — Introduction to the Linux Kernel",
+        "Unit II — Process Scheduling",
+        "Unit III — Interrupts and Interrupt Handlers",
+        "Unit IV — Memory Management",
+        "Unit V — Kernel Synchronization Methods"
       ]
     },
     "MA231TF": {
@@ -916,9 +916,9 @@ window.RVCE_DATA_2025 = {
       "isAudit": false,
       "shape": "TL150",
       "units": [
-        "Unit I — Cyber-Physical Systems-Basics and Fundamentals Introduction, CPS concept and requirement",
+        "Unit I — Cyber-Physical Systems Fundamentals",
         "Unit II — Introduction to Embedded Systems",
-        "Unit III — System on Chip (SoC), Processor and IO Interconnection, Bus Interconnection, High-Speed ",
+        "Unit III — System on Chip (SoC) & Interconnections",
         "Unit IV — Fundamentals of Edge computing",
         "Unit V — Edge computing models"
       ]
@@ -938,9 +938,9 @@ window.RVCE_DATA_2025 = {
       "shape": "T100",
       "units": [
         "Unit I — System Structures",
-        "Unit II — CPU schedulingCPU scheduling - Basic concepts, scheduling criteria, scheduling algorithm",
-        "Unit III — Main Memory ManagementAddress binding, Logical versus physical-address space, dynamic",
-        "Unit IV — Virtual memoryDemand paging, Page replacement algorithms",
+        "Unit II — CPU Scheduling",
+        "Unit III — Main Memory Management",
+        "Unit IV — Virtual Memory & Page Replacement",
         "Unit V — File Systems"
       ]
     },
@@ -1059,7 +1059,7 @@ window.RVCE_DATA_2025 = {
         "Unit II — Knowledge Representation and Reasoning",
         "Unit III — Modelling and Evaluation",
         "Unit IV — Unsupervised Learning",
-        "Unit V — Computer Science and Engineering(Artificial Intelligence and Machine Learning)"
+        "Unit V"
       ]
     },
     "CS246AT": {
@@ -1116,11 +1116,11 @@ window.RVCE_DATA_2025 = {
       "bos": "CS",
       "isAudit": false,
       "units": [
-        "Unit I — Introduction to graph theoryIntroduction, Mathematical preliminaries, definitions and ex",
-        "Unit II — Graph representations, Trees, Forests Adjacency matrix of a graph, Incidence matrix of a",
-        "Unit III — Fundamental properties of graphs and digraphs Bipartite graphs, Eulerian graphs, Hamil-",
-        "Unit IV — Matchings and FactorsMin-Max theorem, Independent sets and covers, Dominating sets, maxi",
-        "Unit V — Graph algorithms Minimum cost spanning tree algorithms, Algorithm of Kruskal’s and Prim’"
+        "Unit I — Introduction to Graph Theory",
+        "Unit II — Graph Representations, Trees & Forests",
+        "Unit III — Properties of Graphs & Digraphs",
+        "Unit IV — Matchings and Factors",
+        "Unit V — Graph Algorithms (Kruskal & Prim)"
       ]
     },
     "CS248TAB": {
@@ -1159,9 +1159,9 @@ window.RVCE_DATA_2025 = {
       "isAudit": false,
       "units": [
         "Unit I — Introduction to NLP",
-        "Unit II — Accessing Text Corpora Accessing Text Corpora, Brown Corpus, Loading your own corpus,",
+        "Unit II — Accessing Text Corpora",
         "Unit III — Analyzing Sentence Structure",
-        "Unit IV — Transformers BasicsThe Encoder-Decoder Framework, Attention Mechanisms, Transfer Learn-",
+        "Unit IV — Transformers Basics & Attention",
         "Unit V — NLP Applications"
       ]
     },
@@ -1242,11 +1242,11 @@ window.RVCE_DATA_2025 = {
       "isAudit": false,
       "shape": "T100",
       "units": [
-        "Unit I — Fundamental Principles of Counting and CombinatoricsThe Rule of Sum and Product, Per-",
-        "Unit II — Fundamentals of LogicBasic Connectives and Truth Tables, Tautologies, Logical Equivalenc",
-        "Unit III — Relations Properties of relations, Composition of Relations, Partial Orders, Hasse Diagr",
-        "Unit IV — Groups theoryDefinition, Examples and Elementary properties, Abelian groups, Homomorphis",
-        "Unit V — Groups theory Definition, Examples and Elementary properties, Abelian groups, Homomorphi"
+        "Unit I — Fundamental Principles of Counting and Combinatorics",
+        "Unit II — Fundamentals of Logic",
+        "Unit III — Relations",
+        "Unit IV — Groups Theory",
+        "Unit V — Introduction to Graph Theory"
       ]
     },
     "CS345AI": {
@@ -1264,9 +1264,9 @@ window.RVCE_DATA_2025 = {
       "shape": "TL150",
       "units": [
         "Unit I — Introduction to Embedded Computing Architectures",
-        "Unit II — Embedded System Design using ARM Micro-controllers ARM Cortex-M3/M4/M7-",
+        "Unit II — Embedded System Design (ARM Cortex-M)",
         "Unit III — Interrupts, Timers, PWM & Embedded Serial protocols Interrupts",
-        "Unit IV — Internet Of Things (IoT) – Introduction, Building blocks & Protocols IoT Concepts",
+        "Unit IV — Internet of Things (IoT) Concepts & Protocols",
         "Unit V — Computer Science and Engineering (Cybersecurity)"
       ]
     },
@@ -1591,11 +1591,11 @@ window.RVCE_DATA_2025 = {
       "isAudit": false,
       "shape": "T100",
       "units": [
-        "Unit I — Fundamentals of Network Analysis Loop and Node analysis with linear dependent and inde-",
+        "Unit I — Fundamentals of Network Analysis",
         "Unit II — Transient Behavior and Initial Conditions",
         "Unit III — Control Systems – Block Diagram and Signal Flow Graph",
-        "Unit IV — Time Response of Feedback Control Systems Standard test signals, Step response of first ",
-        "Unit V — Stability Analysis Concepts and types of stability, Asymptotic stability, Routh–Hurwitz "
+        "Unit IV — Time Response of Feedback Control Systems",
+        "Unit V — Stability Analysis (Routh–Hurwitz)"
       ]
     },
     "EE236AI": {
@@ -1612,7 +1612,7 @@ window.RVCE_DATA_2025 = {
       "isAudit": false,
       "shape": "TL100_BEST",
       "units": [
-        "Unit I — Introduction to Engineering Measurements and Safety Introduction to Measurements",
+        "Unit I — Engineering Measurements & Safety",
         "Unit II — Electrical, Electronic Instruments & Measurement Techniques",
         "Unit III — Differential Voltage Measurement Methods"
       ]
@@ -2193,10 +2193,10 @@ window.RVCE_DATA_2025 = {
       "isAudit": false,
       "units": [
         "Unit I — Introduction to Quality Control and the Total Quality System",
-        "Unit II — Statistical Process Control Using Control Charts Introduction, Causes of Variation, Spec",
-        "Unit III — Process Capability Analysis Introduction ,Specification Limits and Control Limits, Proce",
-        "Unit IV — Acceptance Sampling plan Introduction, Producer and Consumer Risks, Operating Characteri",
-        "Unit V — Reliability Introduction, objectives, life-cycle curve and probability distributions in "
+        "Unit II — Statistical Process Control & Control Charts",
+        "Unit III — Process Capability Analysis",
+        "Unit IV — Acceptance Sampling Plans",
+        "Unit V — Reliability Engineering"
       ]
     },
     "ME246TAE": {
@@ -2652,7 +2652,7 @@ window.RVCE_DATA_2025 = {
         "Unit II — Design of Aircraft Structures",
         "Unit III — Bending of Open and Closed Thin-Walled Beams",
         "Unit IV — Shear Flow in Open and Closed Sections",
-        "Unit V — Strain Energy Method Strain Energy (Three-Dimensional Stress System), Shear Strain Energ"
+        "Unit V — Strain Energy Method"
       ]
     },
     "AS245TA": {
@@ -2669,11 +2669,11 @@ window.RVCE_DATA_2025 = {
       "isAudit": false,
       "shape": "T100",
       "units": [
-        "Unit I — Design for Strength and StiffnessAxial Loads, Bending Moments and Torsional Moments, Com",
-        "Unit II — Fasteners (Temporary and Permanent Joints)Axial Loads, Bending Moments and Torsional Mo-",
-        "Unit III — Designs of Keys, Shaft and Shaft CouplingsAxial Loads, Bending Moments and Torsional Mo-",
-        "Unit IV — Lubrication and BearingsAxial Loads, Bending Moments and Torsional Moments, Combined Loa",
-        "Unit V — Design of GearsAxial Loads, Bending Moments and Torsional Moments, Combined Loads, Stead"
+        "Unit I — Design for Strength and Stiffness",
+        "Unit II — Fasteners (Temporary & Permanent Joints)",
+        "Unit III — Designs of Keys, Shafts & Couplings",
+        "Unit IV — Lubrication and Bearings",
+        "Unit V — Design of Gears"
       ]
     },
     "AS248DL": {
@@ -2830,8 +2830,8 @@ window.RVCE_DATA_2025 = {
       "shape": "T100",
       "units": [
         "Unit I — Introduction to Management and Organization",
-        "Unit II — Human Resource Planning and Talent Acquisition Human Resource Planning",
-        "Unit III — Training, Development and Performance Appraisal Training and Development",
+        "Unit II — Human Resource Planning & Talent Acquisition",
+        "Unit III — Training, Development & Performance Appraisal",
         "Unit IV — Introduction to HR Analytics",
         "Unit V — HR Metrics, Reporting and Basic Analytics Applications"
       ]
@@ -3396,7 +3396,7 @@ window.RVCE_DATA_2025 = {
       "isAudit": false,
       "shape": "T100",
       "units": [
-        "Unit I — Artificial Intelligence and Machine Learning Foundations for Civil Engineering Introduct",
+        "Unit I — AI & ML Foundations for Civil Engineering",
         "Unit II — Role of AI in Civil Engineering",
         "Unit III — Understanding Data",
         "Unit IV — Regression in ML",
@@ -3539,7 +3539,7 @@ window.RVCE_DATA_2025 = {
       "units": [
         "Unit I — Food Processing and Preservation",
         "Unit II — Food Microbiology",
-        "Unit III — Processing of Meat, fish, poultry and cereals. Principles of meat processing, Primary an",
+        "Unit III — Processing of Meat, Fish, Poultry & Cereals",
         "Unit IV — Dairy technology",
         "Unit V — Packaging"
       ]
@@ -3580,8 +3580,8 @@ window.RVCE_DATA_2025 = {
       "isAudit": false,
       "units": [
         "Unit I — Introduction to Systems Biology",
-        "Unit II — Applications of Machine Learning and Artificial Intelligence- Natural Language Processin",
-        "Unit III — Integrated Regulatory and Metabolic Models. Stoichiometric network analysis, Integration",
+        "Unit II — Machine Learning, AI & NLP Applications",
+        "Unit III — Regulatory & Metabolic Network Models",
         "Unit IV — Multiscale representations of cells and Emerging phenotypes",
         "Unit V — Experimental Techniques for Systems Biology"
       ]
@@ -3621,7 +3621,7 @@ window.RVCE_DATA_2025 = {
       "isAudit": false,
       "shape": "TL150",
       "units": [
-        "Unit I — Historical evolution of AI in medicine, Overview of AI’s transformative impact on health",
+        "Unit I — Evolution of AI in Healthcare",
         "Unit II — Dynamic Programming",
         "Unit III — Machine learning",
         "Unit IV — Semi-Supervised Learning",
@@ -3666,7 +3666,7 @@ window.RVCE_DATA_2025 = {
         "Unit I — Introduction",
         "Unit II — Material balance without reaction",
         "Unit III — Material balance involving reactions",
-        "Unit IV — Material balances with and without reactions involving recycle; by-pass; and purge opera",
+        "Unit IV — Material Balances with Recycle, Bypass & Purge",
         "Unit V — Energy Balance"
       ]
     },
@@ -3861,7 +3861,7 @@ window.RVCE_DATA_2025 = {
       "shape": "T50",
       "units": [
         "Unit I — Indian Constitution",
-        "Unit II — Directive Principles of State Policy and its present relevance in Indian Society, Fundam",
+        "Unit II — Directive Principles & Fundamental Duties",
         "Unit III — State Executive"
       ]
     },
@@ -3920,8 +3920,8 @@ window.RVCE_DATA_2025 = {
       "shape": "TL150",
       "units": [
         "Unit I — Quantum Mechanics",
-        "Unit II — Electrical Conductivity of solid materials Postulates of classical free electron theory ",
-        "Unit III — Superconductivity Zero resistance state, Meissner effect, Critical temperature, Critical",
+        "Unit II — Electrical Conductivity of Solid Materials",
+        "Unit III — Superconductivity & Meissner Effect",
         "Unit IV — Photonics",
         "Unit V — Principles of Quantum Computation"
       ]
@@ -4269,7 +4269,7 @@ window.RVCE_DATA_2025 = {
       "shape": "T50",
       "units": [
         "Unit I — Indian Constitution",
-        "Unit II — Directive Principles of State Policy and its present relevance in Indian Society, Fundam",
+        "Unit II — Directive Principles & Fundamental Duties",
         "Unit III — State Executive"
       ]
     },

@@ -17,11 +17,11 @@ window.RVCE_DATA_2022 = {
       "bos": "CV",
       "isAudit": false,
       "units": [
-        "Unit I — 10 Hrs",
-        "Unit II — 08 Hrs",
-        "Unit III — 08 Hrs",
-        "Unit IV — Introduction to Environmental Economics, Environmental Audit, Development, GDP, Sustaina",
-        "Unit V — 08 Hrs"
+        "Unit I",
+        "Unit II",
+        "Unit III",
+        "Unit IV — Environmental Economics, Audit & Sustainability",
+        "Unit V"
       ]
     },
     "ME232TB": {
@@ -38,10 +38,10 @@ window.RVCE_DATA_2022 = {
       "bos": "ME",
       "isAudit": false,
       "units": [
-        "Unit I — 06 Hrs",
-        "Unit II — 10 Hrs",
-        "Unit III — 10 Hrs",
-        "Unit IV — 07 Hrs",
+        "Unit I",
+        "Unit II",
+        "Unit III",
+        "Unit IV",
         "Unit V — Nanomaterials"
       ]
     },
@@ -80,11 +80,11 @@ window.RVCE_DATA_2022 = {
       "bos": "CV",
       "isAudit": false,
       "units": [
-        "Unit I — 10 Hrs",
-        "Unit II — 08 Hrs",
-        "Unit III — 08 Hrs",
-        "Unit IV — Introduction to Environmental Economics, Environmental Audit, Development, GDP, Sustaina",
-        "Unit V — 08 Hrs"
+        "Unit I",
+        "Unit II",
+        "Unit III",
+        "Unit IV — Environmental Economics, Audit & Sustainability",
+        "Unit V"
       ]
     },
     "ME242TB": {
@@ -101,10 +101,10 @@ window.RVCE_DATA_2022 = {
       "bos": "ME",
       "isAudit": false,
       "units": [
-        "Unit I — 06 Hrs",
-        "Unit II — 10 Hrs",
-        "Unit III — 10 Hrs",
-        "Unit IV — 07 Hrs",
+        "Unit I",
+        "Unit II",
+        "Unit III",
+        "Unit IV",
         "Unit V — Nanomaterials"
       ]
     },
@@ -521,11 +521,11 @@ window.RVCE_DATA_2022 = {
       "bos": "AI",
       "isAudit": false,
       "units": [
-        "Unit I — 9 Hrs.",
-        "Unit II — 9 Hrs.",
-        "Unit III — 9 Hrs.",
-        "Unit IV — 9 Hrs.",
-        "Unit V — 9 Hrs."
+        "Unit I",
+        "Unit II",
+        "Unit III",
+        "Unit IV",
+        "Unit V"
       ]
     },
     "CS355TBB": {
@@ -566,8 +566,8 @@ window.RVCE_DATA_2022 = {
         "Unit I — Matrix Computations",
         "Unit II — Dimensionality Reduction Techniques",
         "Unit III — Statistical Techniques",
-        "Unit IV — Vector Calculus and Matrix Differentiation - Partial derivatives and Gradients, Directio",
-        "Unit V — Optimization - Maxima, Minima, Notion of objective/cost functions, Least Squares solutio"
+        "Unit IV — Vector Calculus & Matrix Differentiation",
+        "Unit V — Optimization & Least Squares"
       ]
     },
     "AI255TBD": {
@@ -584,11 +584,11 @@ window.RVCE_DATA_2022 = {
       "bos": "AI",
       "isAudit": false,
       "units": [
-        "Unit I — 9 Hrs",
-        "Unit II — 9 Hrs",
-        "Unit III — 9 Hrs",
-        "Unit IV — 9 Hrs",
-        "Unit V — 9 Hrs"
+        "Unit I",
+        "Unit II",
+        "Unit III",
+        "Unit IV",
+        "Unit V"
       ]
     },
     "AI365TDA": {
@@ -605,11 +605,11 @@ window.RVCE_DATA_2022 = {
       "bos": "AI",
       "isAudit": false,
       "units": [
-        "Unit I — Introduction to information retrieval and architecture of a search engine-Search Engines",
-        "Unit II — Crawls and Feeds- Deciding what to search, Crawling the Web, Crawling Documents and Emai",
-        "Unit III — Ranking with Indexes - Overview, Abstract Model of Ranking, Inverted indexes, Compressio",
-        "Unit IV — Queries and Interfaces- Information Needs and Queries, Query Transformation and Refineme",
-        "Unit V — Retrieval Models - Overview of Retrieval Models , Probabilistic Models, Ranking Based on"
+        "Unit I — Information Retrieval & Search Engine Architecture",
+        "Unit II — Crawls, Feeds & Web Crawling",
+        "Unit III — Ranking, Inverted Indexes & Compression",
+        "Unit IV — Queries, Transformation & Interfaces",
+        "Unit V — Probabilistic & Retrieval Models"
       ]
     },
     "AI365TDB": {
@@ -626,11 +626,11 @@ window.RVCE_DATA_2022 = {
       "bos": "AI",
       "isAudit": false,
       "units": [
-        "Unit I — 8 Hrs.",
-        "Unit II — 8 Hrs.",
-        "Unit III — 10 Hrs.",
-        "Unit IV — 9 Hrs.",
-        "Unit V — 10 Hrs."
+        "Unit I",
+        "Unit II",
+        "Unit III",
+        "Unit IV",
+        "Unit V"
       ]
     },
     "AI365TDC": {
@@ -647,8 +647,8 @@ window.RVCE_DATA_2022 = {
       "bos": "AI",
       "isAudit": false,
       "units": [
-        "Unit I — 09 Hrs",
-        "Unit II — 09 Hrs",
+        "Unit I",
+        "Unit II",
         "Unit III — Swarm Intelligence",
         "Unit IV — Immuno computing",
         "Unit V — Computing With New Natural Materials"
@@ -668,10 +668,10 @@ window.RVCE_DATA_2022 = {
       "bos": "AI",
       "isAudit": false,
       "units": [
-        "Unit I — Introduction to Generative Deep Learning, Generative Modeling What Is Generative Modelin",
-        "Unit II — Variational Autoencoders Introduction, Autoencoders, The Autoencoder Architecture the En",
-        "Unit III — Generative Adversarial Networks Introduction to GAN (GAN), The Discriminator, The Genera",
-        "Unit IV — Diffusion Models Introduction Denoising Diffusion Models (DDM), The Flowers Dataset, The",
+        "Unit I — Introduction to Generative Deep Learning",
+        "Unit II — Variational Autoencoders (VAE)",
+        "Unit III — Generative Adversarial Networks (GAN)",
+        "Unit IV — Denoising Diffusion Models",
         "Unit V — Bias and Fairness in Generative AI"
       ]
     },
@@ -689,10 +689,10 @@ window.RVCE_DATA_2022 = {
       "bos": "AI",
       "isAudit": false,
       "units": [
-        "Unit I — 09 Hrs.",
-        "Unit II — 09 Hrs.",
-        "Unit III — 09 Hrs.",
-        "Unit IV — 09 Hrs.",
+        "Unit I",
+        "Unit II",
+        "Unit III",
+        "Unit IV",
         "Unit V — Cloud Platform for Autonomous Driving"
       ]
     },
@@ -712,7 +712,7 @@ window.RVCE_DATA_2022 = {
       "units": [
         "Unit I — Introduction Explainable AI",
         "Unit II — Explainability for Tabular Data",
-        "Unit III — 9 Hrs",
+        "Unit III",
         "Unit IV — Explainability for Text Data",
         "Unit V — Research Directions and Future Trends"
       ]
@@ -842,11 +842,11 @@ window.RVCE_DATA_2022 = {
       "bos": "BT",
       "isAudit": false,
       "units": [
-        "Unit I — 09 Hrs",
-        "Unit II — 09 Hrs",
-        "Unit III — 09 Hrs",
-        "Unit IV — 09 Hrs",
-        "Unit V — 09 Hrs"
+        "Unit I",
+        "Unit II",
+        "Unit III",
+        "Unit IV",
+        "Unit V"
       ]
     },
     "CH266TEC": {
@@ -863,11 +863,11 @@ window.RVCE_DATA_2022 = {
       "bos": "CH",
       "isAudit": false,
       "units": [
-        "Unit I — 08 Hrs",
-        "Unit II — 08 Hrs",
-        "Unit III — 08 Hrs",
-        "Unit IV — 08 Hrs",
-        "Unit V — 08 Hrs"
+        "Unit I",
+        "Unit II",
+        "Unit III",
+        "Unit IV",
+        "Unit V"
       ]
     },
     "CS266TED": {
@@ -905,11 +905,11 @@ window.RVCE_DATA_2022 = {
       "bos": "CV",
       "isAudit": false,
       "units": [
-        "Unit I — 08 Hrs",
-        "Unit II — 08 Hrs",
-        "Unit III — 08 Hrs",
-        "Unit IV — 08 Hrs",
-        "Unit V — 08 Hrs"
+        "Unit I",
+        "Unit II",
+        "Unit III",
+        "Unit IV",
+        "Unit V"
       ]
     },
     "CV266TEF": {
@@ -926,11 +926,11 @@ window.RVCE_DATA_2022 = {
       "bos": "CV",
       "isAudit": false,
       "units": [
-        "Unit I — 08 Hrs",
-        "Unit II — 08 Hrs",
-        "Unit III — 08 Hrs",
-        "Unit IV — 08 Hrs",
-        "Unit V — 08 Hrs"
+        "Unit I",
+        "Unit II",
+        "Unit III",
+        "Unit IV",
+        "Unit V"
       ]
     },
     "CM266TEG": {
@@ -1135,11 +1135,11 @@ window.RVCE_DATA_2022 = {
       "bos": "ME",
       "isAudit": false,
       "units": [
-        "Unit I — 09 Hrs",
-        "Unit II — 10 Hrs",
-        "Unit III — 10 Hrs",
-        "Unit IV — 09 Hrs",
-        "Unit V — 07 Hrs"
+        "Unit I",
+        "Unit II",
+        "Unit III",
+        "Unit IV",
+        "Unit V"
       ]
     },
     "MA266TEU": {
@@ -1198,11 +1198,11 @@ window.RVCE_DATA_2022 = {
       "bos": "HS",
       "isAudit": false,
       "units": [
-        "Unit I — 08 Hrs",
-        "Unit II — 08 Hrs",
-        "Unit III — 10 Hrs",
-        "Unit IV — 10 Hrs",
-        "Unit V — 09 Hrs"
+        "Unit I",
+        "Unit II",
+        "Unit III",
+        "Unit IV",
+        "Unit V"
       ]
     },
     "HS266TEY": {
@@ -1219,10 +1219,10 @@ window.RVCE_DATA_2022 = {
       "bos": "HS",
       "isAudit": false,
       "units": [
-        "Unit I — Introduction-Basic Human Aspiration, its fulfillment through All-encompassing Resolution",
-        "Unit II — Right Understanding (Knowing)- Knower, Known & the Process. The domain of right understa",
-        "Unit III — Understanding Existence (including Nature). A comprehensive understanding (knowledge) ab",
-        "Unit IV — Understanding Human Being. Understanding the human being comprehensively is the first st",
+        "Unit I — Basic Human Aspiration & Resolution",
+        "Unit II — Right Understanding (Knowing)",
+        "Unit III — Understanding Existence & Nature",
+        "Unit IV — Understanding Human Being",
         "Unit V — Understanding"
       ]
     },
@@ -1303,11 +1303,11 @@ window.RVCE_DATA_2022 = {
       "bos": "CH",
       "isAudit": false,
       "units": [
-        "Unit I — 09 Hrs",
-        "Unit II — 09 Hrs",
-        "Unit III — 09 Hrs",
-        "Unit IV — 09 Hrs",
-        "Unit V — 09 Hrs"
+        "Unit I",
+        "Unit II",
+        "Unit III",
+        "Unit IV",
+        "Unit V"
       ]
     },
     "CM375TGE": {
@@ -1366,11 +1366,11 @@ window.RVCE_DATA_2022 = {
       "bos": "CV",
       "isAudit": false,
       "units": [
-        "Unit I — 10 Hrs",
-        "Unit II — 08 Hrs",
-        "Unit III — 08 Hrs",
-        "Unit IV — 08 Hrs",
-        "Unit V — 08 Hrs"
+        "Unit I",
+        "Unit II",
+        "Unit III",
+        "Unit IV",
+        "Unit V"
       ]
     },
     "CV375TGH": {
@@ -1387,11 +1387,11 @@ window.RVCE_DATA_2022 = {
       "bos": "CV",
       "isAudit": false,
       "units": [
-        "Unit I — 08 Hrs",
-        "Unit II — 09 Hrs",
-        "Unit III — 08 Hrs",
-        "Unit IV — 09 Hrs",
-        "Unit V — 08 Hrs"
+        "Unit I",
+        "Unit II",
+        "Unit III",
+        "Unit IV",
+        "Unit V"
       ]
     },
     "EC375TGI": {
@@ -1408,11 +1408,11 @@ window.RVCE_DATA_2022 = {
       "bos": "EC",
       "isAudit": false,
       "units": [
-        "Unit I — 09 Hrs",
-        "Unit II — 09 Hrs",
-        "Unit III — 09 Hrs",
-        "Unit IV — 09 Hrs",
-        "Unit V — 09 Hrs"
+        "Unit I",
+        "Unit II",
+        "Unit III",
+        "Unit IV",
+        "Unit V"
       ]
     },
     "EE375TGJ": {
@@ -1429,11 +1429,11 @@ window.RVCE_DATA_2022 = {
       "bos": "EE",
       "isAudit": false,
       "units": [
-        "Unit I — 09 Hrs",
-        "Unit II — 09 Hrs",
-        "Unit III — 09 Hrs",
-        "Unit IV — 09 Hrs",
-        "Unit V — 09 Hrs"
+        "Unit I",
+        "Unit II",
+        "Unit III",
+        "Unit IV",
+        "Unit V"
       ]
     },
     "EI375TGK": {
@@ -1450,11 +1450,11 @@ window.RVCE_DATA_2022 = {
       "bos": "EI",
       "isAudit": false,
       "units": [
-        "Unit I — Cardiovascular System (CVS) - Functioning of CVS, Generation of Bio-Potentials of CVS, C",
-        "Unit II — Respiratory System (RS) - Functioning of RS, Common ailments in RS, Lung volume and capa",
-        "Unit III — Renal System - Functioning of Renal System, Common diseases of Renal System, Diagnostics",
-        "Unit IV — Central Nervous System (CNS) - Basics of CNS functioning, Common ailments, Diagnostics m",
-        "Unit V — Introduction to Artificial Intelligence (AI) in Healthcare - Overview of AI, Machine Lea"
+        "Unit I — Cardiovascular System (CVS)",
+        "Unit II — Respiratory System (RS)",
+        "Unit III — Renal System & Diagnostics",
+        "Unit IV — Central Nervous System (CNS)",
+        "Unit V — AI & Machine Learning in Healthcare"
       ]
     },
     "ET375TGL": {
@@ -1576,11 +1576,11 @@ window.RVCE_DATA_2022 = {
       "bos": "PY",
       "isAudit": false,
       "units": [
-        "Unit I — 08 Hrs",
-        "Unit II — 09 Hrs",
-        "Unit III — 08 Hrs",
-        "Unit IV — 09 Hrs",
-        "Unit V — 08 Hrs"
+        "Unit I",
+        "Unit II",
+        "Unit III",
+        "Unit IV",
+        "Unit V"
       ]
     },
     "MA375TGR": {
@@ -1597,11 +1597,11 @@ window.RVCE_DATA_2022 = {
       "bos": "MA",
       "isAudit": false,
       "units": [
-        "Unit I — 09 Hrs",
-        "Unit II — 09 Hrs",
-        "Unit III — 09 Hrs",
-        "Unit IV — 09 Hrs",
-        "Unit V — 09 Hrs"
+        "Unit I",
+        "Unit II",
+        "Unit III",
+        "Unit IV",
+        "Unit V"
       ]
     },
     "HS375TGS": {
@@ -1639,11 +1639,11 @@ window.RVCE_DATA_2022 = {
       "bos": "HS",
       "isAudit": false,
       "units": [
-        "Unit I — Introduction - Origin and meaning of Cyberspace; Introduction to Indian Cyber Law, Disti",
+        "Unit I — Cyberspace & Indian Cyber Law",
         "Unit II — Information Technology Act",
-        "Unit III — Data Protection and Privacy Concerns in Cyberspace - Need to protect data in cyberspace,",
+        "Unit III — Data Protection & Privacy in Cyberspace",
         "Unit IV — IP Protection Issues in Cyberspace",
-        "Unit V — Digital Forensics- Computer Forensics, Mobile Forensics, Forensic Tools, Anti-Forensics"
+        "Unit V — Digital Forensics"
       ]
     },
     "MA231ET": {
@@ -1674,10 +1674,10 @@ window.RVCE_DATA_2022 = {
       "isAudit": false,
       "shape": "TL150",
       "units": [
-        "Unit I — 09 Hrs.",
-        "Unit II — 09 Hrs.",
-        "Unit III — 09 Hrs.",
-        "Unit IV — 09 Hrs."
+        "Unit I",
+        "Unit II",
+        "Unit III",
+        "Unit IV"
       ]
     },
     "AI234AI": {
@@ -1694,10 +1694,10 @@ window.RVCE_DATA_2022 = {
       "isAudit": false,
       "shape": "TL150",
       "units": [
-        "Unit I — 9Hrs.",
-        "Unit II — 9Hrs.",
-        "Unit III — 9Hrs.",
-        "Unit IV — 9Hrs.",
+        "Unit I",
+        "Unit II",
+        "Unit III",
+        "Unit IV",
         "Unit V — Actuators"
       ]
     },
@@ -1715,11 +1715,11 @@ window.RVCE_DATA_2022 = {
       "isAudit": false,
       "shape": "T100",
       "units": [
-        "Unit I — Descriptive Statistics - Describing data sets - Frequency tables and graphs, relative fr",
-        "Unit II — Sampling and Sampling Distributions - Types of sampling, Sample Mean, Sample Variance, S",
+        "Unit I — Descriptive Statistics",
+        "Unit II — Sampling & Sampling Distributions",
         "Unit III — Correlation, Covariance and Independent Random Variables",
-        "Unit IV — Large Sample Estimation – Statistical Inference, Types of Estimators, Point estimation -",
-        "Unit V — Hypothesis Testing - Testing of hypothesis about population parameters, Statistical Test"
+        "Unit IV — Large Sample Estimation",
+        "Unit V — Hypothesis Testing"
       ]
     },
     "AI237DL": {
@@ -1814,11 +1814,11 @@ window.RVCE_DATA_2022 = {
       "isAudit": false,
       "shape": "TL150",
       "units": [
-        "Unit I — 09Hrs.",
-        "Unit II — 09Hrs.",
-        "Unit III — 09Hrs.",
-        "Unit IV — 09 Hrs.",
-        "Unit V — Unsupervised Learning- Overview, What Is Cluster Analysis, Different Types of Clustering"
+        "Unit I",
+        "Unit II",
+        "Unit III",
+        "Unit IV",
+        "Unit V — Unsupervised Learning & Clustering"
       ]
     },
     "CY245AT": {
@@ -1857,7 +1857,7 @@ window.RVCE_DATA_2022 = {
       "shape": "T50",
       "units": [
         "Unit I — Course Introduction - Need, Basic Guidelines, Content and Process for Value Education",
-        "Unit II — Understanding Harmony in the Family and Society- Harmony in Human Human Relationship",
+        "Unit II — Understanding Harmony in Family & Society",
         "Unit III — Understanding Harmony in the Nature and Existence - Whole existence as Coexistence"
       ]
     },
@@ -1916,9 +1916,9 @@ window.RVCE_DATA_2022 = {
       "shape": "TL150",
       "units": [
         "Unit I — Introduction to Database Systems -Databases and Database users",
-        "Unit II — Refining the ER Design for the COMPANY Database; ER Diagrams, Naming Conventions and Des",
-        "Unit III — Introduction to SQL- SQL Data Definition, Specifying Constraints in SQL, Basic Queries i",
-        "Unit IV — Transaction Processing Concepts- Introduction to transaction processing, Transaction sta",
+        "Unit II — Refining ER Diagrams & Database Design",
+        "Unit III — SQL Data Definition & Queries",
+        "Unit IV — Transaction Processing Concepts",
         "Unit V — Introduction to NoSQL"
       ]
     },
@@ -1936,10 +1936,10 @@ window.RVCE_DATA_2022 = {
       "isAudit": false,
       "shape": "TL150",
       "units": [
-        "Unit I — 9Hrs.",
-        "Unit II — 9Hrs.",
-        "Unit III — 9Hrs.",
-        "Unit IV — 9Hrs.",
+        "Unit I",
+        "Unit II",
+        "Unit III",
+        "Unit IV",
         "Unit V — Advanced Topics in Deep Learning"
       ]
     },
@@ -1957,11 +1957,11 @@ window.RVCE_DATA_2022 = {
       "isAudit": false,
       "shape": "T100",
       "units": [
-        "Unit I — 9Hrs.",
-        "Unit II — 9Hrs.",
-        "Unit III — 9Hrs.",
+        "Unit I",
+        "Unit II",
+        "Unit III",
         "Unit IV — Deploying to Production",
-        "Unit V — Model Governance – Who decides what governance organization needs – Matching governance "
+        "Unit V — Model Governance"
       ]
     },
     "HS361TA": {
@@ -1978,11 +1978,11 @@ window.RVCE_DATA_2022 = {
       "isAudit": false,
       "shape": "T100",
       "units": [
-        "Unit I — 08 Hrs",
+        "Unit I",
         "Unit II — Entrepreneurial Opportunity Evaluation",
-        "Unit III — 08 Hrs",
-        "Unit IV — 09 Hrs",
-        "Unit V — 09 Hrs"
+        "Unit III",
+        "Unit IV",
+        "Unit V"
       ]
     },
     "AI362IA": {
@@ -2033,11 +2033,11 @@ window.RVCE_DATA_2022 = {
       "isAudit": false,
       "shape": "T100",
       "units": [
-        "Unit I — 8 Hrs.",
-        "Unit II — 8 Hrs.",
-        "Unit III — 8 Hrs.",
-        "Unit IV — 10 Hrs.",
-        "Unit V — 9 Hrs."
+        "Unit I",
+        "Unit II",
+        "Unit III",
+        "Unit IV",
+        "Unit V"
       ]
     },
     "AI365TDX": {
@@ -2082,11 +2082,11 @@ window.RVCE_DATA_2022 = {
       "isAudit": false,
       "shape": "T100",
       "units": [
-        "Unit I — 09 Hrs",
-        "Unit II — 09 Hrs",
-        "Unit III — 09 Hrs",
-        "Unit IV — 09 Hrs",
-        "Unit V — 09 Hrs"
+        "Unit I",
+        "Unit II",
+        "Unit III",
+        "Unit IV",
+        "Unit V"
       ]
     },
     "AI372IA": {
@@ -2103,11 +2103,11 @@ window.RVCE_DATA_2022 = {
       "isAudit": false,
       "shape": "TL150",
       "units": [
-        "Unit I — 9Hrs.",
-        "Unit II — 9Hrs.",
-        "Unit III — 9Hrs.",
-        "Unit IV — 9Hrs.",
-        "Unit V — Building Data Pipe lines – When to use pipe lines – when to use kafka connect vs produce"
+        "Unit I",
+        "Unit II",
+        "Unit III",
+        "Unit IV",
+        "Unit V — Building Data Pipelines & Kafka Connect"
       ]
     },
     "AI373TA": {
@@ -2124,11 +2124,11 @@ window.RVCE_DATA_2022 = {
       "isAudit": false,
       "shape": "T100",
       "units": [
-        "Unit I — 09 Hrs",
-        "Unit II — 09 Hrs",
-        "Unit III — 09 Hrs",
-        "Unit IV — 09 Hrs",
-        "Unit V — 09 Hrs"
+        "Unit I",
+        "Unit II",
+        "Unit III",
+        "Unit IV",
+        "Unit V"
       ]
     },
     "AI374TFX": {
@@ -2307,7 +2307,7 @@ window.RVCE_DATA_2022 = {
       "isAudit": false,
       "units": [
         "Unit I — Introduction to NLP",
-        "Unit II — Accessing Text Corpora Accessing Text Corpora, Brown Corpus, Loading your own corpus, An",
+        "Unit II — Accessing Text Corpora",
         "Unit III — Analyzing Sentence Structure",
         "Unit IV — Transformers Basics",
         "Unit V — NLP Applications"
@@ -2455,7 +2455,7 @@ window.RVCE_DATA_2022 = {
         "Unit I — Different Types of Data and Storage for Data",
         "Unit II — Parallel and Distributed Processing",
         "Unit III — Hadoop",
-        "Unit IV — Distributed Architecture and Computing-HPCC Systems HPCC System functions, Data Lake Arc",
+        "Unit IV — Distributed Architecture, HPCC Systems & Data Lakes",
         "Unit V — Spark"
       ]
     },
@@ -2494,7 +2494,7 @@ window.RVCE_DATA_2022 = {
       "bos": "CS",
       "isAudit": false,
       "units": [
-        "Unit I — 10Hrs",
+        "Unit I",
         "Unit II — Convolutional Networks",
         "Unit III — Sequence Modeling",
         "Unit IV — Autoencoders",
@@ -2515,7 +2515,7 @@ window.RVCE_DATA_2022 = {
       "bos": "CS",
       "isAudit": false,
       "units": [
-        "Unit I — 8 Hrs",
+        "Unit I",
         "Unit II — Industrial Network Protocols",
         "Unit III — Addressing Cybersecurity in the Age of Industry 4.0",
         "Unit IV — Cloud and Edge Computing Security in Industry 4.0",
@@ -2536,8 +2536,8 @@ window.RVCE_DATA_2022 = {
       "bos": "CS",
       "isAudit": false,
       "units": [
-        "Unit I — 9 Hrs",
-        "Unit II — SSL protocol details, SSL offloading and acceleration, Deployment models for Enterprise ",
+        "Unit I",
+        "Unit II — SSL Protocol, Offloading & Enterprise Deployment",
         "Unit III — Traffic Management",
         "Unit IV — Virtualization and Cloud",
         "Unit V — Micro services and Containers"
@@ -2560,7 +2560,7 @@ window.RVCE_DATA_2022 = {
         "Unit I — Introduction",
         "Unit II — Data Protection, Intelligent Storage system",
         "Unit III — Direct-Attached Storage, SCSI, and Storage Area Networks",
-        "Unit IV — Backup Purpose, Backup Considerations, Backup Granularity, Recovery Considerations, Back",
+        "Unit IV — Backup & Recovery Considerations",
         "Unit V — Securing the Storage Infrastructure, Managing the Storage Infrastructure"
       ]
     },
@@ -2579,9 +2579,9 @@ window.RVCE_DATA_2022 = {
       "isAudit": false,
       "units": [
         "Unit I — The Genesis of SDN",
-        "Unit II — The OpenFlow Specification - OpenFlow Overview, OpenFlow 1.0 and OpenFlow Basics,",
+        "Unit II — The OpenFlow Specification",
         "Unit III — Alternative Definition of SDN",
-        "Unit IV — SDN in the Data Center- Data Center Definition, Data Center Demands, Tunneling Technolog",
+        "Unit IV — SDN in the Data Center",
         "Unit V — Intelligent Software Defined Network"
       ]
     },
@@ -2776,7 +2776,7 @@ window.RVCE_DATA_2022 = {
       "shape": "TL150",
       "units": [
         "Unit I — Introduction to Embedded Systems and Applications",
-        "Unit II — Embedded System Design using ARM Micro-controllerLPC 2148",
+        "Unit II — Embedded System Design using ARM (LPC2148)",
         "Unit III — Timers, PWM, Interrupts & Embedded Serial protocols",
         "Unit IV — Internet Of Things – Introduction, Concepts and Use-Cases",
         "Unit V — Design and Deployment of Internet of Things (IOT)Applications"
@@ -2818,8 +2818,8 @@ window.RVCE_DATA_2022 = {
         "Unit I — Introduction",
         "Unit II — Informed (Heuristic) Search Strategies",
         "Unit III — Supervised Learning",
-        "Unit IV — Nearest Neighbor Classifiers-Characteristics of Nearest Neighbor Classifiers",
-        "Unit V — Unsupervised Learning- Overview, What Is Cluster Analysis, Different Types of Clustering"
+        "Unit IV — Nearest Neighbor Classifiers",
+        "Unit V — Unsupervised Learning & Clustering"
       ]
     },
     "CS354TA": {
@@ -2836,11 +2836,11 @@ window.RVCE_DATA_2022 = {
       "isAudit": false,
       "shape": "T100",
       "units": [
-        "Unit I — Regular Languages and Regular Expressions, Memory Required to Recognize a Language,",
-        "Unit II — Pumping Lemma for Regular Languages, Closure properties of Regular Languages, Decision",
+        "Unit I — Regular Languages & Regular Expressions",
+        "Unit II — Pumping Lemma & Closure Properties",
         "Unit III — Push Down Automata (PDA)",
-        "Unit IV — Context Sensitive Languages (CSL) and Linear Bounded Automata (LBA), Turing Machines (TM",
-        "Unit V — Recursively Enumerable Languages (REL) and Recursive Languages. Properties of REL and"
+        "Unit IV — Context-Sensitive Languages, LBA & Turing Machines",
+        "Unit V — Recursively Enumerable & Recursive Languages"
       ]
     },
     "CS362IA": {
@@ -2899,9 +2899,9 @@ window.RVCE_DATA_2022 = {
       "isAudit": false,
       "shape": "T100",
       "units": [
-        "Unit I — 08 Hrs",
-        "Unit II — 08 Hrs",
-        "Unit III — 08 Hrs",
+        "Unit I",
+        "Unit II",
+        "Unit III",
         "Unit IV — Project Management",
         "Unit V — Agile Software Development"
       ]
@@ -2962,7 +2962,7 @@ window.RVCE_DATA_2022 = {
       "isAudit": false,
       "shape": "TL150",
       "units": [
-        "Unit I — 9 Hrs",
+        "Unit I",
         "Unit II — Multiprocessors and Thread level parallelism",
         "Unit III — Data-Level Parallelism in Vector, SIMD, and GPU Architectures",
         "Unit IV — Introduction to Parallel Programming",
@@ -3091,7 +3091,7 @@ window.RVCE_DATA_2022 = {
         "Unit I — Introduction",
         "Unit II — Electronic sources for network analysis",
         "Unit III — Modelling and aggregating social network data",
-        "Unit IV — Evaluation of web-based social networ extraction and Ontologies are us",
+        "Unit IV — Social Network Extraction & Ontologies",
         "Unit V — Predicting Human Behavior And Privacy Issues"
       ]
     },
@@ -3154,7 +3154,7 @@ window.RVCE_DATA_2022 = {
         "Unit I — Different Types of Data and Storage for Data",
         "Unit II — Parallel and Distributed Processing",
         "Unit III — Hadoop",
-        "Unit IV — Distributed Architecture and Computing-HPCC Systems HPCC System functions, Data Lake Arc",
+        "Unit IV — Distributed Architecture, HPCC Systems & Data Lakes",
         "Unit V — Spark"
       ]
     },
@@ -3503,7 +3503,7 @@ window.RVCE_DATA_2022 = {
         "Unit I — Differential Amplifiers",
         "Unit II — Operational Amplifiers",
         "Unit III — Stability and Frequency Compensation",
-        "Unit IV — 08 Hrs",
+        "Unit IV",
         "Unit V — DAC Architectures"
       ]
     },
@@ -3543,10 +3543,10 @@ window.RVCE_DATA_2022 = {
       "isAudit": false,
       "units": [
         "Unit I — Introduction to Data Science",
-        "Unit II — 08 Hrs",
-        "Unit III — 08 Hrs",
-        "Unit IV — 08 Hrs",
-        "Unit V — 08 Hrs"
+        "Unit II",
+        "Unit III",
+        "Unit IV",
+        "Unit V"
       ]
     },
     "EC355TBD": {
@@ -3563,10 +3563,10 @@ window.RVCE_DATA_2022 = {
       "bos": "EC",
       "isAudit": false,
       "units": [
-        "Unit I — 08 Hrs",
-        "Unit II — 08 Hrs",
-        "Unit III — 08 Hrs",
-        "Unit IV — 08 Hrs",
+        "Unit I",
+        "Unit II",
+        "Unit III",
+        "Unit IV",
         "Unit V — Radiation Pattern Measurements"
       ]
     },
@@ -3584,11 +3584,11 @@ window.RVCE_DATA_2022 = {
       "bos": "EC",
       "isAudit": false,
       "units": [
-        "Unit I — 08 Hrs",
-        "Unit II — 08 Hrs",
-        "Unit III — 08 Hrs",
+        "Unit I",
+        "Unit II",
+        "Unit III",
         "Unit IV — Image-based Rendering",
-        "Unit V — 08 Hrs"
+        "Unit V"
       ]
     },
     "EC355TBF": {
@@ -3605,11 +3605,11 @@ window.RVCE_DATA_2022 = {
       "bos": "EC",
       "isAudit": false,
       "units": [
-        "Unit I — 08 Hrs",
+        "Unit I",
         "Unit II — Instruction Level Parallelism - Superscalar, Out-of-Order",
-        "Unit III — 08 Hrs",
-        "Unit IV — 08 Hrs",
-        "Unit V — 08 Hrs"
+        "Unit III",
+        "Unit IV",
+        "Unit V"
       ]
     },
     "EC256TCA": {
@@ -3738,11 +3738,11 @@ window.RVCE_DATA_2022 = {
       "bos": "EC",
       "isAudit": false,
       "units": [
-        "Unit I — 08 Hrs",
-        "Unit II — 08 Hrs",
-        "Unit III — 08 Hrs",
-        "Unit IV — 08 Hrs",
-        "Unit V — 08 Hrs"
+        "Unit I",
+        "Unit II",
+        "Unit III",
+        "Unit IV",
+        "Unit V"
       ]
     },
     "EC365TDD": {
@@ -3759,11 +3759,11 @@ window.RVCE_DATA_2022 = {
       "bos": "EC",
       "isAudit": false,
       "units": [
-        "Unit I — 08 Hrs",
-        "Unit II — 08 Hrs",
-        "Unit III — 08 Hrs",
-        "Unit IV — 08 Hrs",
-        "Unit V — 08 Hrs"
+        "Unit I",
+        "Unit II",
+        "Unit III",
+        "Unit IV",
+        "Unit V"
       ]
     },
     "EC365TDE": {
@@ -3801,11 +3801,11 @@ window.RVCE_DATA_2022 = {
       "bos": "EC",
       "isAudit": false,
       "units": [
-        "Unit I — 08 Hrs",
-        "Unit II — 08 Hrs",
-        "Unit III — 08 Hrs",
-        "Unit IV — 08 Hrs",
-        "Unit V — 08 Hrs"
+        "Unit I",
+        "Unit II",
+        "Unit III",
+        "Unit IV",
+        "Unit V"
       ]
     },
     "MA231AT": {
@@ -3964,7 +3964,7 @@ window.RVCE_DATA_2022 = {
       "units": [
         "Unit I — Transmission Lines",
         "Unit II — The Smith Chart",
-        "Unit III — Electric Potential, Relation between E and V, Applications (Field and potential due to L",
+        "Unit III — Electric Potential & Field Applications",
         "Unit IV — Review of Biot -Savart Law.",
         "Unit V — Time Varying Fields"
       ]
@@ -4019,11 +4019,11 @@ window.RVCE_DATA_2022 = {
       "isAudit": false,
       "shape": "TL150",
       "units": [
-        "Unit I — 08 Hrs",
+        "Unit I",
         "Unit II — Delay",
-        "Unit III — 08 Hrs",
-        "Unit IV — 08 Hrs",
-        "Unit V — 08 Hrs"
+        "Unit III",
+        "Unit IV",
+        "Unit V"
       ]
     },
     "EC353IA": {
@@ -4040,11 +4040,11 @@ window.RVCE_DATA_2022 = {
       "isAudit": false,
       "shape": "TL150",
       "units": [
-        "Unit I — 08 Hrs",
-        "Unit II — 08 Hrs",
+        "Unit I",
+        "Unit II",
         "Unit III — Principles of Spread Spectrum (SS)",
-        "Unit IV — 08 Hrs",
-        "Unit V — 08 Hrs"
+        "Unit IV",
+        "Unit V"
       ]
     },
     "EC354TA": {
@@ -4061,11 +4061,11 @@ window.RVCE_DATA_2022 = {
       "isAudit": false,
       "shape": "T100",
       "units": [
-        "Unit I — 08 Hrs",
-        "Unit II — 08 Hrs",
+        "Unit I",
+        "Unit II",
         "Unit III — Designing Embedded System Hardware –II",
-        "Unit IV — 08 Hrs",
-        "Unit V — 08 Hrs"
+        "Unit IV",
+        "Unit V"
       ]
     },
     "HS261TA": {
@@ -4117,11 +4117,11 @@ window.RVCE_DATA_2022 = {
       "isAudit": false,
       "shape": "TL150",
       "units": [
-        "Unit I — 08 Hrs",
-        "Unit II — 08 Hrs",
+        "Unit I",
+        "Unit II",
         "Unit III — Network Layer-Logical Addressing& Internet Protocol",
-        "Unit IV — 08 Hrs",
-        "Unit V — 08 Hrs"
+        "Unit IV",
+        "Unit V"
       ]
     },
     "EC364TA": {
@@ -4138,11 +4138,11 @@ window.RVCE_DATA_2022 = {
       "isAudit": false,
       "shape": "T100",
       "units": [
-        "Unit I — 08 Hrs",
-        "Unit II — 08 Hrs",
-        "Unit III — 08 Hrs",
-        "Unit IV — 08 Hrs",
-        "Unit V — 08 Hrs"
+        "Unit I",
+        "Unit II",
+        "Unit III",
+        "Unit IV",
+        "Unit V"
       ]
     },
     "EC367P": {
@@ -4338,7 +4338,7 @@ window.RVCE_DATA_2022 = {
         "Unit I — Classical Encryption Techniques",
         "Unit II — Block Ciphers and the DES",
         "Unit III — Public Key Cryptography and RSA",
-        "Unit IV — 08 Hrs",
+        "Unit IV",
         "Unit V — User Authentication"
       ]
     },
