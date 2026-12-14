@@ -422,6 +422,68 @@
     .modal pre { background: var(--surface-high); border: 1px solid var(--border); border-radius: var(--r-sm); padding: 14px; font-family: var(--font-mono); font-size: 11.5px; white-space: pre-wrap; word-break: break-word; margin: 12px 0 16px; color: var(--ink); }
     .cheat-table-wrap { overflow-x: auto; margin: 12px 0 16px; border: 1px solid var(--border); border-radius: var(--r-md); background: var(--surface-high); }
 
+    /* Progress Report PDF Importer */
+    .import-dropzone {
+      border: 1.5px dashed var(--border-strong); border-radius: var(--r-md); background: var(--surface-high);
+      padding: 18px 16px; text-align: center; cursor: pointer; margin: 12px 0 10px;
+      display: flex; flex-direction: column; align-items: center; gap: 5px;
+      transition: border-color 0.18s ease, background 0.18s ease, padding 0.18s ease;
+    }
+    .import-dropzone.is-compact { flex-direction: row; justify-content: center; gap: 10px; padding: 10px 14px; text-align: left; }
+    .import-dropzone.is-compact .import-drop-sub { display: none; }
+    .import-dropzone:hover, .import-dropzone.is-drag { border-color: var(--primary); background: var(--primary-container); }
+    .import-drop-title { font-size: 13.5px; font-weight: 600; color: var(--ink); }
+    .import-drop-sub { font-size: 12px; color: var(--ink-muted); }
+    .file-chip-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .file-chip {
+      display: inline-flex; align-items: center; gap: 7px; padding: 4px 10px; border-radius: var(--r-pill);
+      background: var(--primary-container); border: 1px solid var(--primary-border); color: var(--ink); font-size: 12px;
+      max-width: 100%; flex-wrap: wrap;
+    }
+    .file-chip-meta { font-family: var(--font-mono); font-size: 10.5px; color: var(--primary); }
+    .file-chip-rm {
+      appearance: none; border: none; background: transparent; color: var(--ink-muted); cursor: pointer;
+      padding: 0 2px; font-size: 14px; line-height: 1; border-radius: 50%;
+    }
+    .file-chip-rm:hover { color: var(--danger); }
+    .imp-meta-bar {
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+      padding: 9px 12px; border-radius: var(--r-sm); background: var(--surface-high); border: 1px solid var(--border);
+      font-size: 12px; color: var(--ink-secondary); margin-bottom: 10px;
+    }
+    .imp-sem-select, .map-select {
+      appearance: none; background: var(--surface-solid); color: var(--ink); border: 1px solid var(--border-strong);
+      border-radius: 8px; padding: 3px 22px 3px 8px; font-family: var(--font-sans); font-size: 11.5px; font-weight: 500; cursor: pointer;
+      background-image: linear-gradient(45deg, transparent 50%, var(--ink-secondary) 50%), linear-gradient(135deg, var(--ink-secondary) 50%, transparent 50%);
+      background-position: calc(100% - 11px) 50%, calc(100% - 7px) 50%; background-size: 4px 4px; background-repeat: no-repeat;
+    }
+    .map-pills-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .map-pill {
+      display: inline-flex; align-items: center; gap: 6px; padding: 4px 8px; border-radius: var(--r-sm);
+      background: var(--surface-high); border: 1px solid var(--border); font-size: 11.5px;
+    }
+    .map-pill-src { font-family: var(--font-mono); font-weight: 600; color: var(--ink-secondary); }
+    .imp-check { accent-color: var(--primary); width: 15px; height: 15px; cursor: pointer; }
+    .imp-diff-old { color: var(--ink-muted); font-size: 11px; }
+    .imp-diff-new { color: var(--safe); font-weight: 600; }
+    .imp-diff-warn { color: var(--warn); font-weight: 600; }
+    .imp-scale-tag { font-size: 10px; color: var(--primary); margin-left: 3px; }
+    .page-drop-overlay {
+      position: fixed; inset: 14px; border-radius: var(--r-lg); border: 2px dashed var(--primary);
+      background: rgba(13, 15, 19, 0.78); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+      z-index: 65; display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 8px;
+      color: var(--ink); font-size: 16px; font-weight: 600; opacity: 0; pointer-events: none; transition: opacity 0.16s ease;
+    }
+    [data-theme="light"] .page-drop-overlay { background: rgba(243, 244, 246, 0.85); }
+    .page-drop-overlay.show { opacity: 1; }
+    .toast { display: inline-flex; align-items: center; gap: 10px; }
+    .toast-undo {
+      appearance: none; border: 1px solid var(--primary-border); background: var(--primary-container); color: var(--primary);
+      font-family: var(--font-sans); font-size: 11.5px; font-weight: 600; padding: 3px 10px; border-radius: var(--r-pill); cursor: pointer;
+    }
+    .toast-undo:hover { background: var(--primary); color: var(--on-primary); }
+    .toast.show.has-action { pointer-events: auto; }
+
     .cmd-modal { padding: 12px; max-width: 480px; }
     .cmd-input { width: 100%; padding: 10px 13px; border-radius: var(--r-sm); border: 1px solid var(--border); background: var(--surface-high); color: var(--ink); font-family: var(--font-sans); font-size: 14px; outline: none; margin-bottom: 10px; }
     .cmd-input:focus { border-color: var(--primary-border); }
@@ -475,7 +537,7 @@
 
     @media print {
       body { background: #fff !important; color: #111 !important; }
-      .nav-shell, .mobile-bar, .toast, #app, #export-modal, #rules-modal, #cmd-modal { display: none !important; }
+      .nav-shell, .mobile-bar, .toast, #app, #export-modal, #rules-modal, #cmd-modal, #import-modal, #page-drop-overlay { display: none !important; }
       #cheatsheet-modal { position: static !important; opacity: 1 !important; background: none !important; backdrop-filter: none !important; padding: 0 !important; display: block !important; }
       #cheatsheet-modal .modal { max-width: 100% !important; max-height: none !important; border: none !important; background: #fff !important; color: #111 !important; transform: none !important; padding: 0 !important; }
       .no-print { display: none !important; }
@@ -610,6 +672,48 @@
     </div>
   </div>
 
+  <!-- Progress Report PDF Import Modal -->
+  <div id="import-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="import-title">
+    <div class="modal modal-wide">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+        <div>
+          <h2 id="import-title" style="margin:0;font-size:17px;font-weight:600;">Import Progress Report PDFs</h2>
+          <div style="font-size:12px;color:var(--ink-muted);margin-top:2px;">Drop one or more RVCE ERP reports — blanks and 0/0 attendance are skipped safely.</div>
+        </div>
+        <button class="btn btn-ghost" id="btn-close-import">Close</button>
+      </div>
+      <div id="imp-dropzone" class="import-dropzone" tabindex="0" role="button" aria-label="Choose or drop progress report PDFs">
+        <span class="ico ico-lg" style="color:var(--primary);" data-icon="upload"></span>
+        <span class="import-drop-title">Drop progress report PDFs here or click to browse</span>
+        <span class="import-drop-sub">Supports multiple Quiz / Test / Attendance reports stacked together · 100% local in browser</span>
+        <input type="file" id="imp-file-input" accept="application/pdf,.pdf" multiple style="display:none;">
+      </div>
+      <div id="imp-files" class="file-chip-row"></div>
+      <div id="imp-status" style="display:none;font-size:12.5px;margin-bottom:10px;padding:9px 12px;border-radius:var(--r-sm);"></div>
+      <div id="imp-review" style="display:none;">
+        <div id="imp-meta" class="imp-meta-bar"></div>
+        <div id="imp-col-map" class="map-pills-row"></div>
+        <div class="cheat-table-wrap" id="imp-table-wrap"></div>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-top:8px;">
+        <label class="m3-toggle" style="font-size:12px;">
+          <input type="checkbox" id="imp-auto-rubric" checked><span class="m3-track"></span>
+          <span>Auto-enable CIE Rubric on updated courses</span>
+        </label>
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-ghost" id="btn-clear-import" style="display:none;">Clear</button>
+          <button class="btn" id="btn-cancel-import">Cancel</button>
+          <button class="btn btn-primary" id="btn-apply-import" disabled>Apply Marks</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="page-drop-overlay" class="page-drop-overlay">
+    <span class="ico ico-lg" style="color:var(--primary);" data-icon="upload"></span>
+    <span>Drop RVCE Progress Report PDF to import</span>
+  </div>
+
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <script>
@@ -640,7 +744,8 @@
       network: `<svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8.5" fill="currentColor" opacity="0.16" stroke="currentColor" stroke-width="1.75"/><ellipse cx="12" cy="12" rx="3.8" ry="8.5" stroke="currentColor" stroke-width="1.65"/><path d="M4 12H20" stroke="currentColor" stroke-width="1.65"/></svg>`,
       spark: `<svg viewBox="0 0 24 24" fill="none"><path d="M12 3L14.4 9.6L21 12L14.4 14.4L12 21L9.6 14.4L3 12L9.6 9.6L12 3Z" fill="currentColor" opacity="0.24" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/></svg>`,
       check: `<svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8.5" fill="currentColor" opacity="0.2" stroke="currentColor" stroke-width="1.75"/><path d="M8.5 12.2L10.8 14.5L15.8 9.5" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
-      alert: `<svg viewBox="0 0 24 24" fill="none"><path d="M12 3.5L21 19.5H3L12 3.5Z" fill="currentColor" opacity="0.2" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/><path d="M12 9.5V13.5M12 16.5H12.01" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>`
+      alert: `<svg viewBox="0 0 24 24" fill="none"><path d="M12 3.5L21 19.5H3L12 3.5Z" fill="currentColor" opacity="0.2" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/><path d="M12 9.5V13.5M12 16.5H12.01" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>`,
+      upload: `<svg viewBox="0 0 24 24" fill="none"><rect x="3.5" y="4" width="17" height="16" rx="3.5" fill="currentColor" opacity="0.14" stroke="currentColor" stroke-width="1.75"/><path d="M12 15.5V8.5M12 8.5L9 11.5M12 8.5L15 11.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`
     };
     const icon = (name, size = '') => `<span class="ico ${size}">${DUOTONE_ICONS[name] || ''}</span>`;
     document.getElementById('brand-icon').innerHTML = icon('grad', 'ico-lg');
@@ -1165,11 +1270,24 @@
       _rollFrames.set(el, requestAnimationFrame(step));
     }
 
-    function showToast(msg) {
+    function showToast(msg, undoFn = null) {
       const t = document.getElementById('toast');
-      t.textContent = msg; t.classList.add('show');
+      t.innerHTML = '';
+      t.classList.remove('has-action');
+      const span = document.createElement('span');
+      span.textContent = msg;
+      t.appendChild(span);
+      if (typeof undoFn === 'function') {
+        t.classList.add('has-action');
+        const btn = document.createElement('button');
+        btn.className = 'toast-undo';
+        btn.textContent = 'Undo';
+        btn.addEventListener('click', () => { t.classList.remove('show', 'has-action'); undoFn(); });
+        t.appendChild(btn);
+      }
+      t.classList.add('show');
       clearTimeout(showToast._t);
-      showToast._t = setTimeout(() => t.classList.remove('show'), 2300);
+      showToast._t = setTimeout(() => t.classList.remove('show', 'has-action'), undoFn ? 5200 : 2300);
     }
 
     function renderApp(animate = false) {
@@ -1203,7 +1321,8 @@
             </div>
           </div>
           <div class="preset-row">
-            <span class="preset-label">SEE Preset</span>
+            <button class="btn" data-action="open-import" title="Auto-fill CIE &amp; attendance from ERP Progress Report PDFs" style="border-color:var(--primary-border);background:var(--primary-container);color:var(--primary);">${icon('upload', 'ico-sm')}<span>Import PDF</span></button>
+            <span class="preset-label" style="margin-left:4px;">SEE Preset</span>
             <button class="btn" data-preset="safe">Safe</button>
             <button class="btn" data-preset="realistic">Realistic</button>
             <button class="btn" data-preset="stretch">Stretch</button>
@@ -1861,6 +1980,7 @@
 
       if (e.target.closest('[data-action="open-rules"]')) { rulesModal.classList.add('open'); return; }
       if (e.target.closest('[data-action="open-cheatsheet"]')) { openCheatSheet(); return; }
+      if (e.target.closest('[data-action="open-import"]')) { openImportModal(); return; }
 
       if (e.target.closest('[data-action="undo-auto-plan"]') && undoAutoPlanSnapshot && undoAutoPlanSnapshot.semKey === state.view) {
         const snap = undoAutoPlanSnapshot.scores, entries = state.semesters[state.view].entries;
@@ -2056,6 +2176,7 @@
       { label: 'Switch to Semester IV', hint: 'View', run: () => { state.view = 'sem4'; saveState(); renderApp(true); } },
       { label: 'Open CGPA Bridge', hint: 'View', run: () => { state.view = 'bridge'; saveState(); renderApp(true); } },
       { label: 'Open Exam-Week SEE Cheat Sheet', hint: 'Print / Copy', run: openCheatSheet },
+      { label: 'Import Progress Report PDF', hint: 'Auto-fill', run: openImportModal },
       { label: 'Auto-fill Minimum SEE for Target SGPA', hint: 'Action', run: () => { const b = document.querySelector('[data-action="auto-plan-sgpa"]'); if (b) b.click(); else showToast('Switch to Sem III or IV first'); } },
       { label: state.bridge.isLateralEntry ? 'Switch to Regular Entry (1st Year)' : 'Switch to Lateral Entry (2nd Year)', hint: 'Mode', run: () => { state.bridge.isLateralEntry = !state.bridge.isLateralEntry; saveState(); renderApp(); showToast(state.bridge.isLateralEntry ? 'Lateral Entry on' : 'Regular mode on'); } },
       { label: 'Open RVCE 2025 Scale & Syllabus Rules', hint: 'Reference', run: () => rulesModal.classList.add('open') },
@@ -2092,7 +2213,663 @@
     });
     document.addEventListener('keydown', e => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); cmdModal.classList.contains('open') ? closeCmd() : openCmd(); }
-      else if (e.key === 'Escape') { closeCmd(); exportModal.classList.remove('open'); rulesModal.classList.remove('open'); cheatModal.classList.remove('open'); }
+      else if (e.key === 'Escape') { closeCmd(); exportModal.classList.remove('open'); rulesModal.classList.remove('open'); cheatModal.classList.remove('open'); importModal.classList.remove('open'); }
+    });
+
+    // 8. ADAPTIVE PROGRESS REPORT PDF IMPORTER (CLIENT-SIDE PDF.JS)
+    const importModal = document.getElementById('import-modal');
+    const impDropzone = document.getElementById('imp-dropzone');
+    const impFileInput = document.getElementById('imp-file-input');
+    const impFilesEl = document.getElementById('imp-files');
+    const impStatusEl = document.getElementById('imp-status');
+    const impReviewEl = document.getElementById('imp-review');
+    const impMetaEl = document.getElementById('imp-meta');
+    const impColMapEl = document.getElementById('imp-col-map');
+    const impTableWrap = document.getElementById('imp-table-wrap');
+    const impApplyBtn = document.getElementById('btn-apply-import');
+    const impClearBtn = document.getElementById('btn-clear-import');
+    const pageDropOverlay = document.getElementById('page-drop-overlay');
+
+    const PDFJS_CDN = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
+    const PDFJS_WORKER = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    const ERP_CODE_ALIASES = { MAT139BT: 'MAT149AT', MAT139AT: 'MAT149AT', MAT149BT: 'MAT149AT', CS139BT: 'CS139AT' };
+    const SLOT_DEFS = [
+      { key: 'q1', label: 'Quiz 1', max: 10 },
+      { key: 'q2', label: 'Quiz 2', max: 10 },
+      { key: 'reQuiz', label: 'Makeup Quiz', max: 10 },
+      { key: 't1', label: 'Test 1 (CIE 1)', max: 50, auditMax: 30 },
+      { key: 't2', label: 'Test 2 (CIE 2)', max: 50, auditMax: 30 },
+      { key: 'imp', label: 'CIE 3 Improvement', max: 50 },
+      { key: 'el1', label: 'EL Phase I', max: 20 },
+      { key: 'el2', label: 'EL Phase II', max: 20 },
+      { key: 'labEx', label: 'Lab Record', max: 30 },
+      { key: 'labTest', label: 'Lab Test', max: 10 },
+      { key: 'labPbl', label: 'Lab PBL', max: 10 },
+      { key: 'attendance', label: 'Attendance %', max: 100 },
+      { key: 'ignore', label: 'Ignore', max: 0 }
+    ];
+
+    const escHtml = s => String(s ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+    const normTitle = s => String(s || '').toUpperCase().replace(/[^A-Z0-9\s]/g, ' ').replace(/\b(PRINCIPLES|OF|AND|THE|FOR|IN|BRIDGE|COURSE|LAB)\b/g, ' ').replace(/\s+/g, ' ').trim();
+    const roundHalf = n => Math.round(n * 2) / 2;
+
+    function buildCourseCatalog() {
+      const entries = [];
+      ['sem3', 'sem4'].forEach(semKey => {
+        const sem = SCHEME[semKey];
+        sem.courses.forEach(c => {
+          if (c.options) {
+            c.options.forEach(opt => entries.push({ semKey, courseId: c.id, selectedCode: opt.code, code: opt.code, title: opt.title, isAudit: false, courseType: c.type }));
+          } else {
+            entries.push({ semKey, courseId: c.id, selectedCode: c.code, code: c.code, title: c.title, isAudit: false, courseType: c.type });
+          }
+        });
+        entries.push({ semKey, courseId: sem.audit.id, selectedCode: sem.audit.code, code: sem.audit.code, title: sem.audit.title, isAudit: true, courseType: 'audit' });
+      });
+      return entries;
+    }
+    const COURSE_CATALOG = buildCourseCatalog();
+
+    function matchErpCourse(rawCode, rawTitle, preferredSem = null) {
+      const codeUp = String(rawCode || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+      const canonical = ERP_CODE_ALIASES[codeUp] || codeUp;
+      const pool = preferredSem ? [...COURSE_CATALOG.filter(e => e.semKey === preferredSem), ...COURSE_CATALOG.filter(e => e.semKey !== preferredSem)] : COURSE_CATALOG;
+      if (canonical) {
+        const exact = pool.find(e => e.code === canonical);
+        if (exact) return exact;
+      }
+      const nt = normTitle(rawTitle);
+      if (!nt) return null;
+      const ntCompact = nt.replace(/\s+/g, '');
+      let best = null, bestScore = 0;
+      pool.forEach(e => {
+        const et = normTitle(e.title), etCompact = et.replace(/\s+/g, '');
+        let score = 0;
+        if (etCompact === ntCompact) score = 1;
+        else if (ntCompact.length >= 12 && etCompact.startsWith(ntCompact)) score = 0.92;
+        else if (etCompact.length >= 12 && ntCompact.startsWith(etCompact)) score = 0.9;
+        else {
+          const w1 = new Set(nt.split(' ').filter(Boolean)), w2 = new Set(et.split(' ').filter(Boolean));
+          let hits = 0;
+          w1.forEach(w => { if (w2.has(w) || [...w2].some(x => w.length >= 5 && x.startsWith(w))) hits++; });
+          score = hits / Math.max(1, Math.max(w1.size, w2.size));
+        }
+        if (preferredSem && e.semKey === preferredSem) score += 0.03;
+        if (score > bestScore && score >= 0.62) { bestScore = score; best = e; }
+      });
+      return best;
+    }
+
+    let _pdfJsPromise = null;
+    function loadPdfJs() {
+      if (window.pdfjsLib) {
+        if (!window.pdfjsLib.GlobalWorkerOptions.workerSrc) window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS_WORKER;
+        return Promise.resolve(window.pdfjsLib);
+      }
+      if (_pdfJsPromise) return _pdfJsPromise;
+      _pdfJsPromise = new Promise((resolve, reject) => {
+        const s = document.createElement('script');
+        s.src = PDFJS_CDN;
+        s.async = true;
+        s.onload = () => {
+          if (window.pdfjsLib) {
+            window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS_WORKER;
+            resolve(window.pdfjsLib);
+          } else reject(new Error('PDF.js loaded without pdfjsLib'));
+        };
+        s.onerror = () => { _pdfJsPromise = null; reject(new Error('Could not load PDF.js from CDN')); };
+        document.head.appendChild(s);
+      });
+      return _pdfJsPromise;
+    }
+
+    function guessAssessmentSlot(label) {
+      const s = String(label || '').toUpperCase().replace(/[_-]+/g, ' ').trim();
+      if (/ATTN|ATTENDANCE/.test(s)) return 'attendance';
+      if (/RE\s*QUIZ|MAKEUP\s*QUIZ|QUIZ\s*3|\bQ\s*3\b/.test(s)) return 'reQuiz';
+      if (/QUIZ\s*(2|II)\b|\bQ\s*2\b/.test(s)) return 'q2';
+      if (/QUIZ\s*(1|I)\b|\bQ\s*1\b|\bQUIZ\b/.test(s)) return 'q1';
+      if (/IMP|RETEST|MAKEUP\s*TEST|(TEST|CIE|IA)\s*(3|III)\b|\bT\s*3\b/.test(s)) return 'imp';
+      if (/(TEST|CIE|IA)\s*(2|II)\b|\bT\s*2\b/.test(s)) return 't2';
+      if (/(TEST|CIE|IA)\s*(1|I)\b|\bT\s*1\b|\bTEST\b|\bCIE\b/.test(s)) return 't1';
+      if (/EL\s*(2|II)|PHASE\s*(2|II)|MATLAB/.test(s)) return 'el2';
+      if (/EL\s*(1|I)|PHASE\s*(1|I)|\bEL\b/.test(s)) return 'el1';
+      if (/LAB\s*TEST/.test(s)) return 'labTest';
+      if (/PBL/.test(s)) return 'labPbl';
+      if (/LAB|RECORD/.test(s)) return 'labEx';
+      return 'ignore';
+    }
+
+    function mergeHorizontalTokens(items, yTol = 3.5, xGap = 5) {
+      const sorted = [...items].sort((a, b) => a.y - b.y || a.x - b.x);
+      const out = [];
+      sorted.forEach(tok => {
+        const last = out[out.length - 1];
+        if (last && Math.abs(tok.y - last.y) <= yTol && (tok.x - last.x2) <= xGap && (tok.x - last.x2) >= -6) {
+          last.str = `${last.str} ${tok.str}`.replace(/\s+/g, ' ').trim();
+          last.x2 = Math.max(last.x2, tok.x2);
+          last.w = last.x2 - last.x;
+          last.xc = (last.x + last.x2) / 2;
+          last.y = (last.y + tok.y) / 2;
+        } else {
+          out.push({ ...tok });
+        }
+      });
+      return out;
+    }
+
+    function stackHeaderTokens(tokens) {
+      const sorted = [...tokens].sort((a, b) => a.x - b.x || a.y - b.y);
+      const cols = [];
+      sorted.forEach(tok => {
+        const match = cols.find(c => {
+          const ov = Math.min(c.x2, tok.x2) - Math.max(c.x, tok.x);
+          const minW = Math.max(1, Math.min(c.w, tok.w));
+          const sameX = Math.abs(tok.xc - c.xc) <= 15 || (ov / minW) >= 0.32;
+          return sameX && c.items.every(prev => Math.abs(prev.y - tok.y) > 2.2);
+        });
+        if (match) {
+          match.items.push(tok);
+          match.x = Math.min(match.x, tok.x);
+          match.x2 = Math.max(match.x2, tok.x2);
+          match.w = match.x2 - match.x;
+          match.xc = (match.x + match.x2) / 2;
+        } else {
+          cols.push({ x: tok.x, x2: tok.x2, w: tok.w, xc: tok.xc, items: [tok] });
+        }
+      });
+      cols.sort((a, b) => a.xc - b.xc);
+      cols.forEach(c => {
+        c.items.sort((a, b) => a.y - b.y);
+        c.label = c.items.map(i => i.str).join(' ').replace(/\s+/g, ' ').trim();
+      });
+      return cols;
+    }
+
+    function parseNumCell(str) {
+      if (!str) return null;
+      const m = String(str).replace(/%/g, '').trim().match(/^-?\d+(?:\.\d+)?$/);
+      return m ? Number(m[0]) : null;
+    }
+
+    function parseReportPage(rawItems, pageW, pageH) {
+      const tokens = rawItems
+        .filter(it => it.str && it.str.trim())
+        .map(it => {
+          const x = it.transform[4], y = pageH - it.transform[5];
+          const w = Math.max(2, it.width || it.str.length * 4.5);
+          return { str: it.str.trim(), x, y, w, x2: x + w, xc: x + w / 2 };
+        });
+      const merged = mergeHorizontalTokens(tokens);
+
+      // Extract student USN if present above table
+      const fullTopText = merged.slice(0, 60).map(t => t.str).join(' ');
+      const usnMatch = fullTopText.match(/\b(?:RVCE|1RV)\d{2}[A-Z]{2,4}\d{2,4}\b/i);
+      const usn = usnMatch ? usnMatch[0].toUpperCase() : null;
+
+      // Locate table header anchor
+      const anchorTok = merged.find(t => /COURSE\s*CODE/i.test(t.str))
+        || merged.find(t => /\bSL\.?\s*NO\b/i.test(t.str))
+        || merged.find(t => /COURSE\s*TITLE/i.test(t.str));
+      if (!anchorTok) return { usn, columns: [], rows: [] };
+
+      const codeRegex = /^[A-Z]{2,4}\d{2,4}[A-Z0-9]{0,4}$/;
+      const firstRowTok = merged.find(t => t.y > anchorTok.y + 8 && codeRegex.test(t.str.replace(/\s+/g, '')) && t.x < pageW * 0.45);
+      const dataStartY = firstRowTok ? firstRowTok.y - 10 : anchorTok.y + 28;
+      const headerAnchorToks = merged.filter(t => t.y >= anchorTok.y - 24 && t.y <= anchorTok.y + 8 && /^(SL\.?\s*NO|COURSE|QUIZ|TEST|CIE|IA|RE-?QUIZ|MAKEUP|IMP|IMPROVEMENT|RETEST|EXPERIENTIAL|\bEL\b|\bLAB\b|ATTENDANCE|ATTN)\b/i.test(t.str));
+      const headerTopY = (headerAnchorToks.length ? Math.min(...headerAnchorToks.map(t => t.y)) : anchorTok.y - 14) - 3;
+
+      const hdrTokens = merged.filter(t => t.y >= headerTopY && t.y < dataStartY && t.w < pageW * 0.65);
+      const isGroupTok = t => /^(QUIZ|TEST|CIE|IA|RE-?QUIZ|MAKEUP|IMP|IMPROVEMENT|RETEST|EXPERIENTIAL|\bEL\b|\bLAB\b|ATTENDANCE|ATTN)\b/i.test(t.str)
+        && !/\b(max|obtained|held|attended|date)\b|%/i.test(t.str);
+
+      const groupToks = hdrTokens.filter(isGroupTok).sort((a, b) => a.xc - b.xc);
+      const leafTokens = hdrTokens.filter(t => !isGroupTok(t));
+      let leafCols = stackHeaderTokens(leafTokens);
+
+      // Single-row fallback when assessment columns have no subheaders
+      const hasSubAssess = leafCols.some(c => /\b(max|obtained|scored|marks)\b/i.test(c.label));
+      if (!hasSubAssess && groupToks.length > 0) {
+        groupToks.forEach(gt => {
+          if (!/ATTENDANCE|ATTN/i.test(gt.str)) {
+            leafCols.push({ x: gt.x, x2: gt.x2, w: gt.w, xc: gt.xc, label: gt.str, directGroup: gt.str });
+          }
+        });
+        leafCols.sort((a, b) => a.xc - b.xc);
+      }
+      if (!leafCols.length) return { usn, columns: [], rows: [] };
+
+      // Classify leaf column roles
+      leafCols.forEach(c => {
+        const l = c.label;
+        if (/sl\.?\s*no/i.test(l)) c.role = 'slno';
+        else if (/course\s*code|^code$/i.test(l)) c.role = 'code';
+        else if (/course\s*title|subject|course\s*name/i.test(l)) c.role = 'title';
+        else if (/\bheld\b/i.test(l)) c.role = 'held';
+        else if (/\battended\b/i.test(l)) c.role = 'attended';
+        else if (/%|pct|attn/i.test(l)) c.role = 'attPct';
+        else if (/date|as\s*on/i.test(l)) c.role = 'date';
+        else if (/\bmax\b/i.test(l)) c.role = 'max';
+        else if (c.directGroup || /obtained|scored|awarded|secured|total|marks|score/i.test(l)) c.role = 'obtained';
+        else c.role = 'other';
+      });
+
+      // Group assessment columns (max + obtained pairs or standalone obtained) and pair with group headers
+      const assessSlots = [];
+      const assessLeafs = leafCols.filter(c => c.role === 'max' || c.role === 'obtained');
+      for (let i = 0; i < assessLeafs.length; i++) {
+        const cur = assessLeafs[i], nxt = assessLeafs[i + 1];
+        if (cur.role === 'max' && nxt && nxt.role === 'obtained') {
+          assessSlots.push({ maxCol: cur, obtCol: nxt, xc: (cur.xc + nxt.xc) / 2 });
+          i++;
+        } else if (cur.role === 'obtained') {
+          assessSlots.push({ maxCol: null, obtCol: cur, xc: cur.xc });
+        }
+      }
+      const assessGroups = groupToks.filter(g => !/ATTENDANCE|ATTN/i.test(g.str));
+      const columns = [];
+      assessSlots.forEach((slot, idx) => {
+        let gLabel = slot.obtCol.directGroup || '';
+        if (!gLabel && assessGroups.length === assessSlots.length) gLabel = assessGroups[idx].str;
+        else if (!gLabel && assessGroups.length > 0) {
+          gLabel = [...assessGroups].sort((a, b) => Math.abs(a.xc - slot.xc) - Math.abs(b.xc - slot.xc))[0].str;
+        }
+        const label = gLabel || slot.obtCol.label || `Assessment ${idx + 1}`;
+        const colId = `col_${idx}_${label.replace(/\W+/g, '_')}`;
+        slot.colId = colId;
+        columns.push({ id: colId, label, kind: 'assessment', guessedSlot: guessAssessmentSlot(label) });
+      });
+
+      const hasAtt = leafCols.some(c => ['held', 'attended', 'attPct'].includes(c.role));
+      if (hasAtt) {
+        const attGrp = groupToks.find(g => /ATTENDANCE|ATTN/i.test(g.str));
+        columns.push({ id: 'col_att', label: attGrp ? attGrp.str : 'ATTENDANCE', kind: 'attendance', guessedSlot: 'attendance' });
+      }
+
+      // Compute midpoint X-bounds for every leaf column
+      const bounds = leafCols.map((c, idx) => ({
+        col: c,
+        left: idx === 0 ? 0 : (leafCols[idx - 1].x2 + c.x) / 2,
+        right: idx === leafCols.length - 1 ? pageW : (c.x2 + leafCols[idx + 1].x) / 2
+      }));
+
+      const footerTok = merged.find(t => t.y > dataStartY && /^(guide\s*lines|guidelines|acknowledgement|cut\s*here|counselor|head\s*of)/i.test(t.str));
+      const footerY = footerTok ? footerTok.y - 4 : pageH;
+      const codeColBound = bounds.find(b => b.col.role === 'code');
+
+      const anchors = merged.filter(t => {
+        if (t.y < dataStartY || t.y >= footerY) return false;
+        const clean = t.str.replace(/\s+/g, '');
+        if (!codeRegex.test(clean)) return false;
+        return codeColBound ? (t.xc >= codeColBound.left - 12 && t.xc <= codeColBound.right + 12) : t.x < pageW * 0.35;
+      }).sort((a, b) => a.y - b.y);
+
+      const rows = anchors.map((anc, idx) => {
+        const yTop = idx === 0 ? dataStartY - 3 : (anchors[idx - 1].y + anc.y) / 2;
+        const yBot = idx === anchors.length - 1 ? footerY : (anc.y + anchors[idx + 1].y) / 2;
+        const cellToks = merged.filter(t => t.y >= yTop && t.y < yBot);
+        const byCol = new Map();
+        cellToks.forEach(t => {
+          const b = bounds.find(x => t.xc >= x.left && t.xc <= x.right)
+            || [...bounds].sort((a, c) => Math.abs(t.xc - a.col.xc) - Math.abs(t.xc - c.col.xc))[0];
+          if (!byCol.has(b.col)) byCol.set(b.col, []);
+          byCol.get(b.col).push(t);
+        });
+        const getStr = role => {
+          const col = leafCols.find(c => c.role === role);
+          if (!col || !byCol.has(col)) return '';
+          return byCol.get(col).sort((a, b) => a.y - b.y || a.x - b.x).map(t => t.str).join(' ').trim();
+        };
+        const getNum = col => {
+          if (!col || !byCol.has(col)) return null;
+          return parseNumCell(byCol.get(col).map(t => t.str).join(' '));
+        };
+
+        const values = {};
+        assessSlots.forEach(sl => {
+          const obt = getNum(sl.obtCol);
+          const max = sl.maxCol ? getNum(sl.maxCol) : null;
+          if (obt !== null) values[sl.colId] = { obtained: obt, max };
+        });
+
+        if (hasAtt) {
+          const held = getNum(leafCols.find(c => c.role === 'held'));
+          const attended = getNum(leafCols.find(c => c.role === 'attended'));
+          const pct = getNum(leafCols.find(c => c.role === 'attPct'));
+          const asOnDate = getStr('date');
+          let attVal = null;
+          if (held !== null && held > 0 && attended !== null) attVal = Math.round((attended / held) * 100);
+          else if (pct !== null && pct > 0 && !(held === 0 && attended === 0)) attVal = Math.round(pct);
+          if (attVal !== null) values.col_att = { obtained: clamp(attVal, 0, 100), max: 100, asOnDate };
+        }
+
+        return { code: anc.str.replace(/\s+/g, '').toUpperCase(), title: getStr('title'), values };
+      });
+
+      return { usn, columns, rows };
+    }
+
+    async function parseProgressReportFile(file) {
+      const lib = await loadPdfJs();
+      const data = new Uint8Array(await file.arrayBuffer());
+      let doc;
+      try {
+        doc = await lib.getDocument({ data, disableWorker: location.protocol === 'file:' }).promise;
+      } catch {
+        doc = await lib.getDocument({ data, disableWorker: true }).promise;
+      }
+      const columns = [], rows = [];
+      let usn = null, latestDateMs = 0;
+      for (let p = 1; p <= doc.numPages; p++) {
+        const page = await doc.getPage(p);
+        const vp = page.getViewport({ scale: 1 });
+        const tc = await page.getTextContent();
+        const parsed = parseReportPage(tc.items, vp.width, vp.height);
+        if (!usn && parsed.usn) usn = parsed.usn;
+        parsed.columns.forEach(c => { if (!columns.some(x => x.id === c.id)) columns.push(c); });
+        parsed.rows.forEach(r => {
+          const dt = parseDateMs(r.values?.col_att?.asOnDate);
+          if (dt > latestDateMs) latestDateMs = dt;
+        });
+        rows.push(...parsed.rows);
+      }
+      return { id: `${file.name}_${file.size}_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`, name: file.name, usn, latestDateMs, columns, rows };
+    }
+
+    const importSession = { files: [], targetSem: null, overrides: {}, excludedCourses: new Set() };
+
+    function detectTargetSemester(files) {
+      const votes = { sem3: 0, sem4: 0 };
+      files.forEach(f => f.rows.forEach(r => {
+        const m3 = matchErpCourse(r.code, r.title, 'sem3');
+        const m4 = matchErpCourse(r.code, r.title, 'sem4');
+        if (m3 && m3.semKey === 'sem3') votes.sem3++;
+        if (m4 && m4.semKey === 'sem4') votes.sem4++;
+      }));
+      if (votes.sem3 === 0 && votes.sem4 === 0) return state.view === 'sem4' ? 'sem4' : 'sem3';
+      return votes.sem4 > votes.sem3 ? 'sem4' : 'sem3';
+    }
+
+    function parseDateMs(str) {
+      const m = String(str || '').match(/(\d{1,2})[-/](\d{1,2})[-/](\d{2,4})/);
+      if (!m) return 0;
+      const d = Number(m[1]), mo = Number(m[2]) - 1, y = Number(m[3].length === 2 ? `20${m[3]}` : m[3]);
+      return Date.UTC(y, mo, d) || 0;
+    }
+
+    function buildImportPlan() {
+      const files = [...importSession.files].sort((a, b) => (a.latestDateMs || 0) - (b.latestDateMs || 0));
+      if (!files.length) return null;
+      const semKey = importSession.targetSem || detectTargetSemester(files);
+      const semSchema = SCHEME[semKey], semState = state.semesters[semKey];
+      const slotMap = new Map(); // slotKey -> { slotKey, srcLabels: [] }
+      const courseChanges = new Map(); // courseId -> { match, slots: { slotKey: { oldVal, newVal, rawVal, pdfMax, targetMax, scaled } } }
+
+      const colKeyOf = col => col.label.trim().toUpperCase();
+      files.forEach(file => {
+        file.columns.forEach(col => {
+          const mapKey = colKeyOf(col);
+          const targetSlot = importSession.overrides[mapKey] || col.guessedSlot;
+          if (!targetSlot || targetSlot === 'ignore') return;
+          if (!slotMap.has(targetSlot)) slotMap.set(targetSlot, { slotKey: targetSlot, srcLabels: new Set() });
+          slotMap.get(targetSlot).srcLabels.add(col.label);
+        });
+
+        file.rows.forEach(row => {
+          const match = matchErpCourse(row.code, row.title, semKey);
+          if (!match || match.semKey !== semKey) return;
+          if (!courseChanges.has(match.courseId)) {
+            courseChanges.set(match.courseId, { match, rawCode: row.code, slots: {} });
+          }
+          const rec = courseChanges.get(match.courseId);
+
+          file.columns.forEach(col => {
+            const valObj = row.values[col.id];
+            if (!valObj || valObj.obtained === null) return;
+            const targetSlot = importSession.overrides[colKeyOf(col)] || col.guessedSlot;
+            if (!targetSlot || targetSlot === 'ignore') return;
+
+            const def = SLOT_DEFS.find(s => s.key === targetSlot);
+            if (!def) return;
+            if (match.isAudit && !['q1', 'q2', 't1', 't2'].includes(targetSlot)) return;
+            if (!match.isAudit && match.courseType === 'lab' && targetSlot !== 'attendance') return;
+
+            const targetMax = match.isAudit ? (def.auditMax || def.max) : def.max;
+            const pdfMax = valObj.max && valObj.max > 0 ? valObj.max : targetMax;
+            const scaled = pdfMax !== targetMax;
+            const newVal = targetSlot === 'attendance'
+              ? clamp(Math.round(valObj.obtained), 0, 100)
+              : clamp(roundHalf(scaled ? (valObj.obtained / pdfMax) * targetMax : valObj.obtained), 0, targetMax);
+
+            let oldVal = null;
+            if (match.isAudit) {
+              oldVal = semState.auditRubric ? semState.auditRubric[targetSlot] : null;
+            } else {
+              const ent = semState.entries[match.courseId];
+              oldVal = ent && ent.rubric ? ent.rubric[targetSlot] : null;
+            }
+            rec.slots[targetSlot] = { oldVal, newVal, rawVal: valObj.obtained, pdfMax, targetMax, scaled };
+          });
+        });
+      });
+
+      const usn = files.find(f => f.usn)?.usn || null;
+      return { semKey, semSchema, usn, activeSlots: [...slotMap.values()], rows: [...courseChanges.values()] };
+    }
+
+    function renderImportModal() {
+      impDropzone.classList.toggle('is-compact', importSession.files.length > 0);
+      impFilesEl.innerHTML = importSession.files.map(f => {
+        const tags = f.columns.map(c => c.label).slice(0, 3).join(', ') || 'No table found';
+        return `<span class="file-chip"><span>${escHtml(f.name)}</span><span class="file-chip-meta">${escHtml(tags)}</span><button class="file-chip-rm" data-imp-rm="${escHtml(f.id)}" title="Remove file">&times;</button></span>`;
+      }).join('');
+      impClearBtn.style.display = importSession.files.length ? '' : 'none';
+
+      const plan = buildImportPlan();
+      if (!plan || !plan.rows.length) {
+        impReviewEl.style.display = 'none';
+        impApplyBtn.disabled = true;
+        if (importSession.files.length) {
+          impStatusEl.style.display = '';
+          impStatusEl.style.background = 'var(--warn-bg)';
+          impStatusEl.style.color = 'var(--warn)';
+          impStatusEl.textContent = 'Could not detect an RVCE progress report table in the selected PDF(s).';
+        } else {
+          impStatusEl.style.display = 'none';
+        }
+        return;
+      }
+
+      impStatusEl.style.display = 'none';
+      impReviewEl.style.display = '';
+
+      impMetaEl.innerHTML = `
+        <span>${plan.usn ? `<strong class="mono" style="color:var(--primary);">${escHtml(plan.usn)}</strong> · ` : ''}<strong>${plan.rows.length}</strong> course${plan.rows.length > 1 ? 's' : ''} matched</span>
+        <label style="display:inline-flex;align-items:center;gap:6px;">Target:
+          <select id="imp-sem-select" class="imp-sem-select">
+            <option value="sem3" ${plan.semKey === 'sem3' ? 'selected' : ''}>Semester III</option>
+            <option value="sem4" ${plan.semKey === 'sem4' ? 'selected' : ''}>Semester IV</option>
+          </select>
+        </label>`;
+
+      const uniqueCols = new Map();
+      importSession.files.forEach(file => {
+        file.columns.forEach(col => {
+          const mapKey = col.label.trim().toUpperCase();
+          if (!uniqueCols.has(mapKey)) uniqueCols.set(mapKey, col);
+        });
+      });
+      const colPills = [];
+      uniqueCols.forEach((col, mapKey) => {
+        const cur = importSession.overrides[mapKey] || col.guessedSlot;
+        colPills.push(`
+          <div class="map-pill">
+            <span class="map-pill-src">${escHtml(col.label)}</span>
+            <span style="color:var(--ink-muted);">→</span>
+            <select class="map-select" data-imp-map="${escHtml(mapKey)}">
+              ${SLOT_DEFS.map(s => `<option value="${s.key}" ${s.key === cur ? 'selected' : ''}>${escHtml(s.label)}${s.max ? ` (/${s.max})` : ''}</option>`).join('')}
+            </select>
+          </div>`);
+      });
+      impColMapEl.innerHTML = colPills.join('');
+
+      const cols = plan.activeSlots;
+      const headCols = cols.map(s => `<th>${escHtml(SLOT_DEFS.find(d => d.key === s.slotKey)?.label || s.slotKey)}</th>`).join('');
+      let applyableCount = 0;
+      const bodyHtml = plan.rows.map(r => {
+        const hasValues = Object.keys(r.slots).length > 0;
+        const checked = hasValues && !importSession.excludedCourses.has(r.match.courseId);
+        if (checked) applyableCount++;
+        const aliasNote = r.rawCode !== r.match.code ? ` <span class="mono" style="font-size:10.5px;color:var(--primary);">→ ${escHtml(r.match.code)}</span>` : '';
+        const cells = cols.map(s => {
+          const ch = r.slots[s.slotKey];
+          if (!ch) return `<td class="mono" style="color:var(--ink-muted);">—</td>`;
+          const changed = ch.oldVal !== ch.newVal;
+          const cls = changed ? 'imp-diff-new' : '';
+          const scaleTag = ch.scaled ? `<span class="imp-scale-tag" title="Scaled from ${ch.rawVal}/${ch.pdfMax}">(${ch.rawVal}/${ch.pdfMax})</span>` : '';
+          return `<td class="mono" style="white-space:nowrap;">${changed && ch.oldVal !== null ? `<span class="imp-diff-old">${ch.oldVal} → </span>` : ''}<span class="${cls}">${ch.newVal}</span>${scaleTag}</td>`;
+        }).join('');
+        return `
+          <tr>
+            <td><input type="checkbox" class="imp-check" data-imp-course="${escHtml(r.match.courseId)}" ${checked ? 'checked' : ''} ${hasValues ? '' : 'disabled'}></td>
+            <td><strong class="mono">${escHtml(r.rawCode)}</strong>${aliasNote}<div style="font-size:11px;color:var(--ink-muted);">${escHtml(r.match.title)}</div></td>
+            ${cells}
+          </tr>`;
+      }).join('');
+
+      impTableWrap.innerHTML = `<table class="matrix-table"><thead><tr><th style="width:32px;"></th><th>Course</th>${headCols}</tr></thead><tbody>${bodyHtml}</tbody></table>`;
+      impApplyBtn.disabled = applyableCount === 0;
+      impApplyBtn.textContent = applyableCount > 0 ? `Apply (${applyableCount})` : 'Apply Marks';
+    }
+
+    async function handlePdfFiles(fileList) {
+      const pdfs = [...fileList].filter(f => f.type === 'application/pdf' || /\.pdf$/i.test(f.name));
+      if (!pdfs.length) { showToast('Please choose PDF progress report files'); return; }
+      impStatusEl.style.display = '';
+      impStatusEl.style.background = 'var(--primary-container)';
+      impStatusEl.style.color = 'var(--primary)';
+      impStatusEl.textContent = `Reading ${pdfs.length} PDF${pdfs.length > 1 ? 's' : ''} locally…`;
+      try {
+        for (const f of pdfs) {
+          const parsed = await parseProgressReportFile(f);
+          importSession.files.push(parsed);
+        }
+        importSession.targetSem = detectTargetSemester(importSession.files);
+        renderImportModal();
+      } catch (err) {
+        impStatusEl.style.display = '';
+        impStatusEl.style.background = 'var(--danger-bg)';
+        impStatusEl.style.color = 'var(--danger)';
+        impStatusEl.textContent = `Failed to parse PDF: ${err.message || err}`;
+      }
+    }
+
+    function applyImportPlan() {
+      const plan = buildImportPlan();
+      if (!plan) return;
+      const semKey = plan.semKey, semState = state.semesters[semKey];
+      const autoRubric = document.getElementById('imp-auto-rubric').checked;
+      const prevSemJson = JSON.stringify(semState);
+      const prevView = state.view;
+      let updatedCount = 0;
+
+      plan.rows.forEach(r => {
+        const slotKeys = Object.keys(r.slots);
+        if (!slotKeys.length || importSession.excludedCourses.has(r.match.courseId)) return;
+        updatedCount++;
+        if (r.match.isAudit) {
+          semState.showAudit = true;
+          semState.auditRubric = semState.auditRubric || { useRubric: false, q1: 8, q2: 8, t1: 22, t2: 22 };
+          slotKeys.forEach(k => { semState.auditRubric[k] = r.slots[k].newVal; });
+          if (autoRubric) {
+            semState.auditRubric.useRubric = true;
+            semState.auditCie = computeAuditCie(semState);
+          }
+          return;
+        }
+        const course = SCHEME[semKey].courses.find(c => c.id === r.match.courseId);
+        const ent = semState.entries[r.match.courseId];
+        if (!course || !ent) return;
+        if (course.options && r.match.selectedCode) ent.selectedCode = r.match.selectedCode;
+        slotKeys.forEach(k => {
+          ent.rubric[k] = r.slots[k].newVal;
+          if (k === 'imp') ent.rubric.useImp = true;
+          if (k === 'reQuiz') ent.rubric.useReQuiz = true;
+        });
+        if (autoRubric) {
+          ent.rubric.useRubric = true;
+          const calc = computeRubricTotals(course, ent);
+          ent.cieT = calc.cieT;
+          ent.cieL = calc.cieL;
+        }
+      });
+
+      if (!updatedCount) return;
+      state.view = semKey;
+      saveState();
+      importModal.classList.remove('open');
+      renderApp(true);
+      showToast(`Imported ${updatedCount} course${updatedCount > 1 ? 's' : ''} into ${SCHEME[semKey].title}`, () => {
+        state.semesters[semKey] = JSON.parse(prevSemJson);
+        state.view = prevView;
+        saveState();
+        renderApp();
+        showToast('Reverted PDF import');
+      });
+    }
+
+    function openImportModal() {
+      document.getElementById('toast').classList.remove('show', 'has-action');
+      renderImportModal();
+      importModal.classList.add('open');
+    }
+
+    ['btn-close-import', 'btn-cancel-import'].forEach(id => document.getElementById(id).addEventListener('click', () => importModal.classList.remove('open')));
+    importModal.addEventListener('click', e => { if (e.target === importModal) importModal.classList.remove('open'); });
+    impDropzone.addEventListener('click', () => impFileInput.click());
+    impDropzone.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); impFileInput.click(); } });
+    impFileInput.addEventListener('change', e => { if (e.target.files?.length) handlePdfFiles(e.target.files); impFileInput.value = ''; });
+    impDropzone.addEventListener('dragover', e => { e.preventDefault(); impDropzone.classList.add('is-drag'); });
+    impDropzone.addEventListener('dragleave', () => impDropzone.classList.remove('is-drag'));
+    impDropzone.addEventListener('drop', e => { e.preventDefault(); impDropzone.classList.remove('is-drag'); if (e.dataTransfer?.files?.length) handlePdfFiles(e.dataTransfer.files); });
+    document.getElementById('btn-apply-import').addEventListener('click', applyImportPlan);
+    impClearBtn.addEventListener('click', () => {
+      importSession.files = []; importSession.overrides = {}; importSession.excludedCourses.clear(); importSession.targetSem = null;
+      renderImportModal();
+    });
+    importModal.addEventListener('click', e => {
+      const rm = e.target.closest('[data-imp-rm]');
+      if (rm) { importSession.files = importSession.files.filter(f => f.id !== rm.dataset.impRm); renderImportModal(); }
+    });
+    importModal.addEventListener('change', e => {
+      const t = e.target;
+      if (t.id === 'imp-sem-select') { importSession.targetSem = t.value; renderImportModal(); }
+      else if (t.dataset.impMap) { importSession.overrides[t.dataset.impMap] = t.value; renderImportModal(); }
+      else if (t.dataset.impCourse) {
+        if (t.checked) importSession.excludedCourses.delete(t.dataset.impCourse);
+        else importSession.excludedCourses.add(t.dataset.impCourse);
+        renderImportModal();
+      }
+    });
+
+    let _dragDepth = 0;
+    window.addEventListener('dragenter', e => {
+      if ([...(e.dataTransfer?.types || [])].includes('Files')) { _dragDepth++; pageDropOverlay.classList.add('show'); }
+    });
+    window.addEventListener('dragleave', () => {
+      _dragDepth = Math.max(0, _dragDepth - 1);
+      if (_dragDepth === 0) pageDropOverlay.classList.remove('show');
+    });
+    window.addEventListener('dragover', e => { if ([...(e.dataTransfer?.types || [])].includes('Files')) e.preventDefault(); });
+    window.addEventListener('drop', e => {
+      _dragDepth = 0; pageDropOverlay.classList.remove('show');
+      if (importModal.contains(e.target)) return;
+      const files = e.dataTransfer?.files;
+      if (files?.length && [...files].some(f => /\.pdf$/i.test(f.name) || f.type === 'application/pdf')) {
+        e.preventDefault();
+        openImportModal();
+        handlePdfFiles(files);
+      }
     });
 
     renderApp(true);
