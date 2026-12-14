@@ -522,12 +522,8 @@
     const m = computeDeckModel(ctx);
     const mosaicHtml = m.evaluations.map(ev => {
       const cr = Math.max(1, ev.course.credits || 1);
-      let tone = '';
-      if (ev.isDX || ev.status === 'F' || ev.status === 'X') tone = 'tone-danger';
-      else if (ev.attStatus === 'condonation') tone = 'tone-orange';
-      else if (ev.effectiveGp !== null && ev.effectiveGp !== undefined) tone = gradeToneClass(ev.effectiveGp);
-      const gradeShow = ev.displayGrade && ev.displayGrade !== '—' ? ev.displayGrade : (ev.entry.targetGrade ? `Goal ${ev.entry.targetGrade}` : 'Not set');
-      return `<button type="button" class="mosaic-seg ${tone}" style="flex:${cr}" data-jump-card="${esc(ev.course.slotId)}" title="${esc(ev.course.code)} · ${esc(ev.course.title)} (${ev.course.credits} cr) — ${esc(gradeShow)}" aria-label="${esc(ev.course.code)} ${esc(gradeShow)}"></button>`;
+      const segMeta = formatMosaicSegMeta(ev);
+      return `<button type="button" class="mosaic-seg ${segMeta.tone}" style="flex:${cr}" data-jump-card="${esc(ev.course.slotId)}" title="${esc(segMeta.tip)}" aria-label="${esc(ev.course.code)} ${esc(segMeta.label)}"></button>`;
     }).join('');
 
     return `
@@ -642,14 +638,10 @@
     m.evaluations.forEach(ev => {
       const seg = document.querySelector(`#credit-mosaic [data-jump-card="${CSS.escape(ev.course.slotId)}"]`);
       if (!seg) return;
-      let tone = '';
-      if (ev.isDX || ev.status === 'F' || ev.status === 'X') tone = 'tone-danger';
-      else if (ev.attStatus === 'condonation') tone = 'tone-orange';
-      else if (ev.effectiveGp !== null && ev.effectiveGp !== undefined) tone = gradeToneClass(ev.effectiveGp);
-      seg.className = `mosaic-seg ${tone}`;
-      const gradeShow = ev.displayGrade && ev.displayGrade !== '—' ? ev.displayGrade : (ev.entry.targetGrade ? `Goal ${ev.entry.targetGrade}` : 'Not set');
-      seg.title = `${ev.course.code} · ${ev.course.title} (${ev.course.credits} cr) — ${gradeShow}`;
-      seg.setAttribute('aria-label', `${ev.course.code} ${gradeShow}`);
+      const segMeta = formatMosaicSegMeta(ev);
+      seg.className = `mosaic-seg ${segMeta.tone}`;
+      seg.title = segMeta.tip;
+      seg.setAttribute('aria-label', `${ev.course.code} ${segMeta.label}`);
     });
 
     const clutchSlot = $('#hero-clutch-slot');
@@ -673,6 +665,19 @@
     animateKpiIfChanged();
   }
 
+  function formatMosaicSegMeta(ev) {
+    let tone = '';
+    if (ev.isDX || ev.status === 'F' || ev.status === 'X') tone = 'tone-danger';
+    else if (ev.attStatus === 'condonation') tone = 'tone-orange';
+    else if (ev.effectiveGp !== null && ev.effectiveGp !== undefined) tone = gradeToneClass(ev.effectiveGp);
+    const pills = formatCourseSummaryPills(ev);
+    const label = pills.rightText && pills.rightText !== 'Set goal'
+      ? pills.rightText
+      : (ev.displayGrade && ev.displayGrade !== '—' ? ev.displayGrade : 'Not set');
+    const tip = `${ev.course.code} · ${ev.course.title} (${ev.course.credits} cr) — ${label}`;
+    return { tone, label, tip };
+  }
+
   function formatCourseSummaryPills(ev) {
     const { rc, cieTotal, cieMax, cieMaxEntered } = ev;
     const cieText = cieTotal === null
@@ -680,25 +685,33 @@
       : (rc.mode === 'partial' && cieMaxEntered < cieMax ? `CIE ${cieTotal}/${cieMaxEntered}` : `CIE ${cieTotal}/${cieMax}`);
 
     let rightText = 'Set goal';
+    let rightTitle = '';
     let toneCls = '';
     if (ev.isAudit) {
       rightText = ev.displayGrade === '—' ? '0★ Audit' : `${ev.displayGrade} · Audit`;
       toneCls = ev.status === 'PP' ? 'tone-safe' : (ev.status === 'NP' ? 'tone-danger' : '');
     } else if (ev.status === 'DX') {
       rightText = 'DX'; toneCls = 'tone-danger';
+      rightTitle = ev.dxReasons.join(' · ');
     } else if (ev.status === 'ACTUAL') {
       rightText = `${ev.displayGrade} · ${Math.round(ev.pct)}%`;
       toneCls = gradeToneClass(ev.gp);
     } else if (ev.status === 'F' || ev.status === 'X') {
       rightText = ev.status === 'X' ? 'X* Make-up' : 'F'; toneCls = 'tone-danger';
+      rightTitle = ev.seeFailReasons.join(' · ');
     } else if (ev.activeTargetRow && ev.activeTargetRow.reqSee !== null) {
       const tr = ev.activeTargetRow;
       if (tr.reachable) {
         rightText = `${tr.grade} needs ${tr.reqSee}/${tr.maxSee}`;
         toneCls = gradeToneClass(tr.gp);
+        rightTitle = (rc.mode === 'partial' && tr.minSeeWithPotential < tr.reqSee)
+          ? `${tr.grade}: needs ${tr.reqSee}/${tr.maxSee} ${tr.unit} at current ${cieTotal} CIE (drops to ${tr.minSeeWithPotential}/${tr.maxSee} at max remaining CIE)`
+          : `${tr.grade}: needs ${tr.reqSee}/${tr.maxSee} ${tr.unit}`;
       } else if (rc.mode === 'partial' && tr.reachableWithPotential) {
-        rightText = `${tr.grade} ≥${tr.minSeeWithPotential}*`;
+        const extraCie = tr.minExtraCie ?? Math.max(1, Math.ceil((tr.minPct / 100) * ev.maxTotal - (cieTotal ?? 0) - tr.maxSee));
+        rightText = `${tr.grade} +${extraCie} CIE*`;
         toneCls = gradeToneClass(tr.gp);
+        rightTitle = `Stretch: needs ≥${extraCie} more CIE + ${tr.maxSee}/${tr.maxSee} ${tr.unit} (down to ${tr.minSeeWithPotential}/${tr.maxSee} ${tr.unit} at max remaining CIE)`;
       } else {
         rightText = `${tr.grade} out of reach`;
         toneCls = 'tone-danger';
@@ -713,7 +726,7 @@
         toneCls = gradeToneClass(topReach.gp);
       }
     }
-    return { cieText, rightText, toneCls };
+    return { cieText, rightText, rightTitle, toneCls };
   }
 
   function renderAssessGridHTML(ev) {
@@ -860,6 +873,37 @@
     return '';
   }
 
+  function formatRunwayNodeState(ev, m) {
+    const hasCie = ev.rc.mode !== 'empty';
+    const sel = ev.entry.targetGrade === m.grade;
+    const tone = gradeToneClass(m.gp);
+    const canPartial = ev.rc.mode === 'partial' && m.reachableWithPotential;
+    const canClick = !hasCie || m.reachable || canPartial;
+
+    let valText = 'Aim';
+    let tip = `Aim for ${m.grade} (${m.minPct}%+)`;
+    if (hasCie) {
+      if (ev.isDX) {
+        valText = '×';
+        tip = `${m.grade} (${m.minPct}%+) blocked — ${ev.dxReasons.join('; ') || 'DX'} `;
+      } else if (m.reachable) {
+        valText = `${m.reqSee}`;
+        tip = (ev.rc.mode === 'partial' && m.minSeeWithPotential < m.reqSee)
+          ? `${m.grade} (${m.minPct}%+): need ${m.reqSee}/${m.maxSee} ${m.unit} from current ${ev.cieTotal} CIE (drops to ${m.minSeeWithPotential}/${m.maxSee} at full CIE)`
+          : `${m.grade} (${m.minPct}%+): need ${m.reqSee}/${m.maxSee} ${m.unit}`;
+      } else if (canPartial) {
+        const extraCie = m.minExtraCie ?? Math.max(1, Math.ceil((m.minPct / 100) * ev.maxTotal - (ev.cieTotal ?? 0) - m.maxSee));
+        valText = `+${extraCie}*`;
+        tip = `${m.grade} (${m.minPct}%+): need +${extraCie} more CIE + ${m.maxSee}/${m.maxSee} ${m.unit} (or ${m.minSeeWithPotential}/${m.maxSee} ${m.unit} at full CIE)`;
+      } else {
+        valText = '×';
+        tip = `${m.grade} (${m.minPct}%+): out of reach with current CIE`;
+      }
+    }
+    const stretchCls = (!m.reachable && canPartial) ? 'is-stretch' : '';
+    return { sel, tone, canClick, valText, tip, stretchCls };
+  }
+
   function renderTargetStripHTML(ev) {
     if (ev.isAudit) return '';
     const { course, entry, matrix, rc, spec } = ev;
@@ -868,26 +912,18 @@
 
     // Ascending order P (40%) -> O (90%) so the runway reads naturally left-to-right
     const ascending = [...matrix].reverse();
-    const ciePctOfTotal = (ev.cieTotal !== null && ev.totalMax > 0)
-      ? Math.max(0, Math.min(100, (ev.cieTotal / ev.totalMax) * 100))
+    const ciePctOfTotal = (ev.cieTotal !== null && ev.maxTotal > 0)
+      ? Math.max(0, Math.min(100, (ev.cieTotal / ev.maxTotal) * 100))
       : 0;
     const railCls = ev.isDX ? 'is-danger' : (ev.isCieQualifiedNow ? 'is-safe' : '');
 
     const nodes = ascending.map(m => {
-      const sel = entry.targetGrade === m.grade;
-      const tone = gradeToneClass(m.gp);
-      const canPartial = rc.mode === 'partial' && m.reachableWithPotential;
-      const canClick = !hasCie || m.reachable || canPartial;
-      const valText = !hasCie ? 'Aim' : (m.reachable ? `${m.reqSee}` : (canPartial ? `≥${m.minSeeWithPotential}*` : '×'));
-      const dis = canClick ? '' : 'disabled';
-      const stretchCls = (!m.reachable && canPartial) ? 'is-stretch' : '';
-      const tip = !hasCie
-        ? `Aim for ${m.grade} (${m.minPct}%+)`
-        : (m.reachable ? `${m.grade} (${m.minPct}%+): need ${m.reqSee}/${m.maxSee} ${m.unit}` : (canPartial ? `Stretch: reachable if remaining CIE improves (min ${m.minSeeWithPotential}/${m.maxSee} ${m.unit})` : 'Out of reach with current CIE'));
+      const ui = formatRunwayNodeState(ev, m);
+      const dis = ui.canClick ? '' : 'disabled';
       return `
-        <button type="button" class="runway-node ${sel ? 'is-selected' : ''} ${tone} ${stretchCls}" data-target="${m.grade}" data-cid="${esc(cid)}" ${dis} title="${tip}">
+        <button type="button" class="runway-node ${ui.sel ? 'is-selected' : ''} ${ui.tone} ${ui.stretchCls}" data-target="${m.grade}" data-cid="${esc(cid)}" ${dis} title="${esc(ui.tip)}">
           <span class="rn-grade">${m.grade}</span>
-          <span class="rn-see">${valText}</span>
+          <span class="rn-see">${ui.valText}</span>
           <span class="rn-cut">${m.minPct}%</span>
         </button>`;
     }).join('');
@@ -1023,7 +1059,7 @@
           </div>
           <div class="card-summary-right">
             <span class="cie-pill-compact" data-cie-pill="${esc(cid)}">${esc(pills.cieText)}</span>
-            <span class="target-summary-pill ${pills.toneCls}" data-sum-pill="${esc(cid)}">${esc(pills.rightText)}</span>
+            <span class="target-summary-pill ${pills.toneCls}" data-sum-pill="${esc(cid)}" ${pills.rightTitle ? `title="${esc(pills.rightTitle)}"` : ''}>${esc(pills.rightText)}</span>
             <span class="chev" aria-hidden="true">▾</span>
           </div>
         </button>
@@ -1092,10 +1128,12 @@
     if (!tBox || ev.isAudit) return;
     const { entry, matrix, rc, spec } = ev;
     const hasCie = rc.mode !== 'empty';
-    const ciePctOfTotal = (ev.cieTotal !== null && ev.totalMax > 0)
-      ? Math.max(0, Math.min(100, (ev.cieTotal / ev.totalMax) * 100))
+    const ciePctOfTotal = (ev.cieTotal !== null && ev.maxTotal > 0)
+      ? Math.max(0, Math.min(100, (ev.cieTotal / ev.maxTotal) * 100))
       : 0;
     const railCls = ev.isDX ? 'is-danger' : (ev.isCieQualifiedNow ? 'is-safe' : '');
+    const railEl = tBox.querySelector('.runway-rail');
+    if (railEl) railEl.title = `Locked-in CIE contribution: ${Math.round(ciePctOfTotal)}% of total course marks`;
     const fillEl = tBox.querySelector('.runway-cie-fill');
     if (fillEl) {
       fillEl.style.width = `${ciePctOfTotal.toFixed(1)}%`;
@@ -1116,16 +1154,12 @@
     matrix.forEach(m => {
       const btn = tBox.querySelector(`.runway-node[data-target="${m.grade}"]`);
       if (!btn) return;
-      const sel = entry.targetGrade === m.grade;
-      const tone = gradeToneClass(m.gp);
-      const canPartial = rc.mode === 'partial' && m.reachableWithPotential;
-      const canClick = !hasCie || m.reachable || canPartial;
-      const valText = !hasCie ? 'Aim' : (m.reachable ? `${m.reqSee}` : (canPartial ? `≥${m.minSeeWithPotential}*` : '×'));
-      const stretchCls = (!m.reachable && canPartial) ? 'is-stretch' : '';
-      btn.className = `runway-node ${sel ? 'is-selected' : ''} ${tone} ${stretchCls}`;
-      btn.disabled = !canClick;
+      const ui = formatRunwayNodeState(ev, m);
+      btn.className = `runway-node ${ui.sel ? 'is-selected' : ''} ${ui.tone} ${ui.stretchCls}`;
+      btn.disabled = !ui.canClick;
+      btn.title = ui.tip;
       const seeEl = btn.querySelector('.rn-see');
-      if (seeEl) seeEl.textContent = valText;
+      if (seeEl) seeEl.textContent = ui.valText;
     });
   }
 
@@ -1145,6 +1179,8 @@
     if (sumPill) {
       sumPill.textContent = pills.rightText;
       sumPill.className = `target-summary-pill ${pills.toneCls}`;
+      if (pills.rightTitle) sumPill.title = pills.rightTitle;
+      else sumPill.removeAttribute('title');
     }
     const miniWrap = document.querySelector(`[data-mini-wrap="${CSS.escape(cid)}"]`);
     if (miniWrap) miniWrap.classList.toggle('is-empty', ev.cieTotal === null);
@@ -1555,16 +1591,25 @@
       const cols = G.TARGET_GRADES.map(g => {
         const m = ev.matrix.find(x => x.grade === g.grade);
         if (!hasCie) return `<td class="mono" style="color:var(--md-sys-color-muted)">—</td>`;
-        if (!m || !m.reachable) return `<td class="mono" style="color:var(--danger);opacity:.55">×</td>`;
-        return `<td class="mono"><strong>${m.reqSee}</strong><span style="font-size:10px;color:var(--md-sys-color-muted)">/${m.maxSee}</span></td>`;
+        const ui = m ? formatRunwayNodeState(ev, m) : null;
+        if (!m || (!m.reachable && !(ev.rc.mode === 'partial' && m.reachableWithPotential))) {
+          return `<td class="mono" style="color:var(--danger);opacity:.55" title="${ui ? esc(ui.tip) : ''}">×</td>`;
+        }
+        if (!m.reachable) {
+          return `<td class="mono" style="color:var(--warn)" title="${esc(ui.tip)}"><strong>${esc(ui.valText)}</strong></td>`;
+        }
+        return `<td class="mono" title="${esc(ui.tip)}"><strong>${m.reqSee}</strong><span style="font-size:10px;color:var(--md-sys-color-muted)">/${m.maxSee}</span></td>`;
       }).join('');
+      const cieCol = ev.cieTotal !== null
+        ? (ev.rc.mode === 'partial' && ev.cieMaxEntered < ev.cieMax ? `${ev.cieTotal}/${ev.cieMaxEntered}` : `${ev.cieTotal}/${ev.cieMax}`)
+        : `—/${ev.cieMax}`;
       return `
         <tr>
           <td>
             <div class="meta-code">${esc(ev.course.code)}</div>
             <div style="font-size:12px;font-weight:600">${esc(ev.course.title)}</div>
           </td>
-          <td class="mono">${ev.cieTotal !== null ? `${ev.cieTotal}/${ev.cieMax}` : `—/${ev.cieMax}`}</td>
+          <td class="mono">${cieCol}</td>
           ${cols}
         </tr>`;
     }).join('');

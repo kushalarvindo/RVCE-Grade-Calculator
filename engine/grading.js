@@ -718,9 +718,10 @@
         const maxLabPotential = sc.seeL ?? spec.seeMaxL;
         const minSeeWithPotential = Math.max(spec.seeMinT, Math.ceil(reqAggregate - maxCiePotential - maxLabPotential));
         const reachableWithPotential = !labFail && (maxCiePotential + spec.seeMaxT + maxLabPotential) >= reqAggregate;
+        const minExtraCie = Math.max(0, Math.ceil(reqAggregate - baseCieForMatrix - spec.seeMaxT - maxLabPotential));
         return {
           grade: g.grade, gp: g.gp, minPct: g.min, reqSee: reqSeeT, maxSee: spec.seeMaxT,
-          reachable, reachableWithPotential, minSeeWithPotential,
+          reachable, reachableWithPotential, minSeeWithPotential, minExtraCie,
           assumingLabMin: sc.seeL === null, assumedLabSee: knownSeeL, unit: 'Th SEE',
         };
       }
@@ -729,9 +730,10 @@
       const reqSee = Math.max(minSeeFloor, Math.ceil(reqAggregate - baseCieForMatrix));
       const minSeeWithPotential = Math.max(minSeeFloor, Math.ceil(reqAggregate - maxCiePotential));
       const reachableWithPotential = (maxCiePotential + seeMax) >= reqAggregate;
+      const minExtraCie = Math.max(0, Math.ceil(reqAggregate - baseCieForMatrix - seeMax));
       return {
         grade: g.grade, gp: g.gp, minPct: g.min, reqSee, maxSee: seeMax,
-        reachable: reqSee <= seeMax, reachableWithPotential, minSeeWithPotential,
+        reachable: reqSee <= seeMax, reachableWithPotential, minSeeWithPotential, minExtraCie,
         splitNote: (spec.hasTheory && spec.hasLab) ? `Th ≥${spec.seeMinT} + Lab ≥${spec.seeMinL}` : null,
         unit: (spec.hasTheory && spec.hasLab) ? 'SEE' : (spec.hasLab ? 'Lab SEE' : 'SEE'),
       };
