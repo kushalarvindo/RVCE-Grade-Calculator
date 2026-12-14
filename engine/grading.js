@@ -1076,6 +1076,99 @@
     return next;
   }
 
+
+  /* Given a desired SGPA (e.g. 9.0), find the lowest-effort reachable grade mix
+     across all credit-bearing courses (respecting locked actual SEE or DX courses). */
+  function solveTargetSgpa(evaluations, goalSgpa) {
+    const goal = Number(goalSgpa);
+    const creditEvals = (evaluations || []).filter(e => !e.isAudit && (e.course.credits || 0) > 0);
+    if (!creditEvals.length || !Number.isFinite(goal)) {
+      return { achievable: false, projectedSgpa: null, maxPossibleSgpa: null, avgSeePct: null, plan: {} };
+    }
+
+    const totalCr = creditEvals.reduce((s, e) => s + (e.course.credits || 0), 0);
+    const items = creditEvals.map(ev => {
+      const cr = ev.course.credits || 0;
+      const locked = ev.isDX || ev.status === 'ACTUAL' || ev.status === 'F' || ev.status === 'X';
+      if (locked) {
+        const gp = ev.gp !== null && ev.gp !== undefined ? ev.gp : 0;
+        return { ev, cr, locked: true, options: [{ grade: ev.displayGrade, gp, reqSee: null, maxSee: ev.seeMax, effort: 0 }], idx: 0 };
+      }
+      const hasCie = ev.rc && ev.rc.mode !== 'empty';
+      // Matrix is ordered O (10) down to P (4); reverse so idx 0 is lowest reachable grade
+      const rev = [...ev.matrix].reverse().filter(m => !hasCie || m.reachable || (ev.rc.mode === 'partial' && m.reachableWithPotential));
+      if (!rev.length) {
+        return { ev, cr, locked: true, options: [{ grade: 'F', gp: 0, reqSee: null, maxSee: ev.seeMax, effort: 1 }], idx: 0 };
+      }
+      const options = rev.map(m => {
+        const req = m.reachable ? m.reqSee : (Number.isFinite(m.minSeeWithPotential) ? m.minSeeWithPotential : null);
+        const max = m.maxSee || ev.seeMax || 100;
+        const effort = hasCie && Number.isFinite(req) ? (req / max) : (m.gp / 10);
+        return { grade: m.grade, gp: m.gp, reqSee: req, maxSee: max, unit: m.unit, effort };
+      });
+      return { ev, cr, locked: false, options, idx: 0 };
+    });
+
+    const maxWeighted = items.reduce((s, it) => s + it.cr * it.options[it.options.length - 1].gp, 0);
+    const maxPossibleSgpa = Math.round((maxWeighted / totalCr) * 100) / 100;
+
+    let curWeighted = items.reduce((s, it) => s + it.cr * it.options[it.idx].gp, 0);
+    const targetWeighted = goal * totalCr - 1e-6;
+
+    // Greedy minimum-effort hill climb: each step bumps the course with lowest SEE effort per weighted GP gained
+    let guard = 0;
+    while (curWeighted < targetWeighted && guard < 200) {
+      guard++;
+      let bestItem = null;
+      let bestScore = Infinity;
+      for (const it of items) {
+        if (it.locked || it.idx >= it.options.length - 1) continue;
+        const cur = it.options[it.idx];
+        const nxt = it.options[it.idx + 1];
+        const gpGain = (nxt.gp - cur.gp) * it.cr;
+        if (gpGain <= 0) continue;
+        // Prefer lower absolute SEE% required, breaking ties by larger credit impact
+        const score = (nxt.effort * 100) - (gpGain * 1.2);
+        if (score < bestScore) {
+          bestScore = score;
+          bestItem = it;
+        }
+      }
+      if (!bestItem) break;
+      const before = bestItem.options[bestItem.idx].gp;
+      bestItem.idx++;
+      curWeighted += bestItem.cr * (bestItem.options[bestItem.idx].gp - before);
+    }
+
+    const projectedSgpa = Math.round((curWeighted / totalCr) * 100) / 100;
+    const plan = {};
+    let seePctSum = 0, seePctCount = 0;
+    items.forEach(it => {
+      if (it.locked) return;
+      const pick = it.options[it.idx];
+      plan[it.ev.course.slotId] = {
+        code: it.ev.course.code,
+        grade: pick.grade,
+        gp: pick.gp,
+        reqSee: pick.reqSee,
+        maxSee: pick.maxSee,
+        unit: pick.unit,
+      };
+      if (Number.isFinite(pick.reqSee) && pick.maxSee > 0) {
+        seePctSum += (pick.reqSee / pick.maxSee) * 100;
+        seePctCount++;
+      }
+    });
+
+    return {
+      achievable: projectedSgpa + 0.005 >= goal,
+      projectedSgpa,
+      maxPossibleSgpa,
+      avgSeePct: seePctCount > 0 ? Math.round(seePctSum / seePctCount) : null,
+      plan,
+    };
+  }
+
   function loadState() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
@@ -1133,6 +1226,7 @@
     calculateSemesterSummary,
     calculateCgpaSummary,
     findEasiestClutch,
+    solveTargetSgpa,
     makeSampleEntriesForCourses,
     defaultState,
     loadState,

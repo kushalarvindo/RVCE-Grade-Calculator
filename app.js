@@ -88,10 +88,14 @@
   let state = G.loadState();
   if (!SEEDS.includes(state.seed)) state.seed = 'blue';
   if (!BG_MODES.some(m => m.key === state.bgMode)) state.bgMode = 'dots';
+  const hasSavedMarks = Object.values(state.semesters || {}).some(s => s && s.entries && Object.keys(s.entries).length > 0);
+  if (state.onboarded === undefined) state.onboarded = hasSavedMarks;
+  const onboardDraft = { scheme: state.scheme || '2025', entryType: state.entryType || 'regular', branch: state.branch || 'CS', sem: Number(state.sem) || 3, cycleOrder: state.cycleOrder || 'chem_first' };
 
   const expandedCards = new Set();
   const expandedPaperCards = new Set();
   let autoExpandedOnce = false;
+  let goalSgpa = 9.0;
   let undoSnapshot = null;
   let toastTimer = null;
   let activeTransition = null;
@@ -103,6 +107,36 @@
   const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   const icon = (name, cls = '') => `<span class="ico ${cls}">${ICONS[name] || ICONS.book}</span>`;
   const roundHalf = n => Math.round(n * 2) / 2;
+  let lastKpiNum = null;
+  let kpiAnimId = null;
+
+  function animateKpiIfChanged() {
+    const el = $('#kpi-val');
+    if (!el) return;
+    const targetNum = parseFloat(el.textContent);
+    if (!Number.isFinite(targetNum)) { lastKpiNum = null; return; }
+    const reduced = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    if (lastKpiNum === null || Math.abs(targetNum - lastKpiNum) < 0.005 || reduced) {
+      lastKpiNum = targetNum;
+      return;
+    }
+    const from = lastKpiNum;
+    lastKpiNum = targetNum;
+    if (kpiAnimId) cancelAnimationFrame(kpiAnimId);
+    const startTs = performance.now();
+    const dur = 240;
+    el.classList.remove('is-pop');
+    void el.offsetWidth;
+    el.classList.add('is-pop');
+    function tick(now) {
+      const t = Math.min(1, (now - startTs) / dur);
+      const eased = 1 - Math.pow(1 - t, 3);
+      el.textContent = (from + (targetNum - from) * eased).toFixed(2);
+      if (t < 1) kpiAnimId = requestAnimationFrame(tick);
+      else { el.textContent = targetNum.toFixed(2); kpiAnimId = null; }
+    }
+    kpiAnimId = requestAnimationFrame(tick);
+  }
 
   function findFamilyByBranchCode(code, scheme) {
     for (const cat of BRANCH_CATEGORIES) {
@@ -285,11 +319,101 @@
           ${semBtns}
         </div>
         ${canAddSem ? `<button type="button" class="chip-btn" id="btn-add-sem">+ Sem</button>` : ''}
+        ${ctx.evaluations.length > 1 ? `<button type="button" class="chip-btn" id="btn-toggle-all-cards">${expandedCards.size >= ctx.evaluations.length ? 'Collapse all' : 'Expand all'}</button>` : ''}
       </div>
     `;
   }
 
-  function renderRailHTML(ctx) {
+  function renderGoalSummaryHTML(ctx) {
+    const solved = G.solveTargetSgpa ? G.solveTargetSgpa(ctx.evaluations, goalSgpa) : null;
+    if (!solved || solved.projectedSgpa === null) {
+      return `<span>Add courses to plan a target SGPA</span>`;
+    }
+    const avgTxt = solved.avgSeePct !== null ? ` · ~${solved.avgSeePct}% avg SEE` : '';
+    if (solved.achievable) {
+      return `
+        <span><strong>${solved.projectedSgpa.toFixed(2)} SGPA</strong> is reachable${avgTxt}</span>
+        <button type="button" class="btn btn-primary btn-sm" id="btn-apply-goal-plan">Apply targets</button>`;
+    }
+    return `
+      <span>Max reachable now is <strong>${solved.maxPossibleSgpa.toFixed(2)}</strong>${avgTxt}</span>
+      <button type="button" class="btn btn-sm" id="btn-apply-goal-plan">Set max</button>`;
+  }
+
+  function renderOnboardingHTML() {
+    const bundle = G.getSchemeBundle(onboardDraft.scheme);
+    const branches = bundle ? Object.values(bundle.branches) : [];
+    if (!branches.some(b => b.code === onboardDraft.branch) && branches.length) {
+      onboardDraft.branch = branches[0].code;
+    }
+    const availSems = G.getAvailableSemesters(onboardDraft.scheme, onboardDraft.branch, onboardDraft.entryType, state);
+    if (!availSems.includes(Number(onboardDraft.sem))) {
+      onboardDraft.sem = availSems[0] || 3;
+    }
+
+    return `
+      <section class="onboard-stage" aria-label="Setup your semester">
+        <div class="onboard-hero">
+          <span class="onboard-eyebrow">${icon('clover', 'ico-sm')} RVCE · 2025 &amp; 2022 Schemes · 100% On-Device</span>
+          <h1 class="onboard-title">Know your SEE target in 10 seconds.</h1>
+          <p class="onboard-sub">Drop your RVCE ERP progress report PDF to auto-fill Quiz, Test, and Attendance marks — or pick your branch and semester below.</p>
+        </div>
+
+        <button type="button" class="onboard-drop" id="ob-drop-pdf">
+          <div class="onboard-drop-lead">
+            <div class="onboard-drop-ico">${icon('upload', 'ico-lg')}</div>
+            <div>
+              <div class="onboard-drop-title">Import RVCE ERP Progress Report PDF(s)</div>
+              <div class="onboard-drop-sub">Auto-detects your scheme, branch &amp; semester · merges Quiz 1 + Quiz 2 reports</div>
+            </div>
+          </div>
+          <span class="btn btn-primary btn-sm">Choose PDF</span>
+        </button>
+
+        <div class="onboard-divider">or set up manually</div>
+
+        <div class="onboard-card">
+          <div class="onboard-row-grid">
+            <div class="onboard-row">
+              <span class="onboard-label">Scheme</span>
+              <div class="pill-grid">
+                <button type="button" class="pick-pill ${onboardDraft.scheme === '2025' ? 'active' : ''}" data-ob-scheme="2025">2025 Scheme</button>
+                <button type="button" class="pick-pill ${onboardDraft.scheme === '2022' ? 'active' : ''}" data-ob-scheme="2022">2022 Scheme</button>
+              </div>
+            </div>
+            <div class="onboard-row">
+              <span class="onboard-label">Admission</span>
+              <div class="pill-grid">
+                <button type="button" class="pick-pill ${onboardDraft.entryType === 'regular' ? 'active' : ''}" data-ob-entry="regular">Regular (160 cr)</button>
+                <button type="button" class="pick-pill ${onboardDraft.entryType === 'lateral' ? 'active' : ''}" data-ob-entry="lateral">Lateral (120 cr)</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="onboard-row">
+            <span class="onboard-label">Branch</span>
+            <div class="pill-grid">
+              ${branches.map(b => `<button type="button" class="pick-pill ${b.code === onboardDraft.branch ? 'active' : ''}" data-ob-branch="${esc(b.code)}" title="${esc(b.name)}">${esc(b.short || b.code)}</button>`).join('')}
+            </div>
+          </div>
+
+          <div class="onboard-row">
+            <span class="onboard-label">Semester</span>
+            <div class="pill-grid">
+              ${availSems.map(s => `<button type="button" class="pick-pill ${Number(s) === Number(onboardDraft.sem) ? 'active' : ''}" data-ob-sem="${s}">Sem ${ROMAN_SEM[s] || s}</button>`).join('')}
+            </div>
+          </div>
+
+          <div class="onboard-foot">
+            <button type="button" class="link-btn" id="ob-try-sample">${icon('spark', 'ico-sm')} Preview with sample Sem ${ROMAN_SEM[onboardDraft.sem] || onboardDraft.sem} marks</button>
+            <button type="button" class="btn btn-primary" id="ob-start-btn">Open my ledger <span class="cta-arrow" aria-hidden="true">→</span></button>
+          </div>
+        </div>
+      </section>
+    `;
+  }
+
+  function renderCommandDeckHTML(ctx) {
     const { evaluations, auditEval, semSummary, cgpaSummary, clutch } = ctx;
     const isCgpa = state.mode === 'cgpa';
     const sgpaVal = semSummary.projectedSgpa;
@@ -303,123 +427,129 @@
     let metaTop, metaBot;
     if (isCgpa) {
       metaTop = `<strong>${cgpaSummary.totalTrackedCredits}</strong> / ${cgpaSummary.degreeTotalCredits} cr tracked`;
-      if (!cgpaSummary.priorConfigured && state.sem > 1 && !(state.entryType === 'lateral' && state.sem === 3)) {
-        metaBot = 'Add past CGPA below to blend';
-      } else {
-        metaBot = cgpaSummary.isLateral ? 'Lateral · Sem III–VIII' : `Regular · ${cgpaSummary.priorCredits} prior cr`;
-      }
+      metaBot = (!cgpaSummary.priorConfigured && state.sem > 1 && !(state.entryType === 'lateral' && state.sem === 3))
+        ? 'Add past CGPA to blend'
+        : (cgpaSummary.isLateral ? 'Lateral · Sem III–VIII' : `Regular · ${cgpaSummary.priorCredits} prior cr`);
     } else {
       const cov = semSummary.projectedCredits;
       const tot = semSummary.totalCredits;
-      if (cov === 0) {
-        metaTop = `0 / ${tot} cr set`;
-        metaBot = 'Drop ERP PDF or tap a subject';
-      } else {
-        metaTop = `<strong>${cov}</strong> / ${tot} cr ${cov === tot ? 'covered' : 'so far'}`;
-        metaBot = semSummary.actualSgpa !== null && semSummary.actualCredits > 0
+      metaTop = cov === 0 ? `0 / ${tot} cr set` : `<strong>${cov}</strong> / ${tot} cr ${cov === tot ? 'covered' : 'so far'}`;
+      metaBot = cov === 0
+        ? 'Drop an ERP PDF or slide your goal'
+        : (semSummary.actualSgpa !== null && semSummary.actualCredits > 0
           ? `Actual SEE: ${semSummary.actualSgpa.toFixed(2)} (${semSummary.actualCredits} cr)`
-          : 'Based on your grade targets';
-      }
+          : 'Based on your SEE runway targets');
     }
 
-    const dashHtml = evaluations.map(ev => {
-      let cls = 'seg-dash';
-      if (ev.isDX || ev.status === 'F' || ev.status === 'X') cls += ' is-danger';
-      else if (ev.attStatus === 'condonation' || ev.status === 'CIE_PARTIAL') cls += ' is-warn';
-      else if (ev.cieTotal !== null || ev.projectionKind !== 'none') cls += ' is-filled';
-      return `<div class="${cls}" title="${esc(ev.course.code)}: ${esc(ev.displayGrade)}"></div>`;
+    const mosaicHtml = evaluations.map(ev => {
+      const cr = Math.max(1, ev.course.credits || 1);
+      let tone = '';
+      if (ev.isDX || ev.status === 'F' || ev.status === 'X') tone = 'tone-danger';
+      else if (ev.attStatus === 'condonation') tone = 'tone-warn';
+      else if (ev.effectiveGp >= 9) tone = 'tone-safe';
+      else if (ev.effectiveGp >= 7) tone = 'tone-accent';
+      else if (ev.effectiveGp >= 4) tone = 'tone-warn';
+      const shortCode = (ev.course.code || '').replace(/^([A-Z]+)(\d+).*$/, '$1$2');
+      const gTxt = ev.displayGrade && ev.displayGrade !== '—' ? ev.displayGrade : `${ev.course.credits}c`;
+      return `<button type="button" class="mosaic-seg ${tone}" style="flex:${cr}" data-jump-card="${esc(ev.course.slotId)}" title="${esc(ev.course.code)} (${ev.course.credits} cr) — ${esc(ev.displayGrade)}. Click to open.">
+        <span>${esc(shortCode)}</span>
+        <span class="mosaic-seg-grade">${esc(gTxt)}</span>
+      </button>`;
     }).join('');
 
-    const distBins = { ok: 0, info: 0, warn: 0, danger: 0 };
-    evaluations.forEach(ev => {
-      const cr = ev.course.credits || 0;
-      if (ev.isDX || ev.status === 'F' || ev.status === 'X') distBins.danger += cr;
-      else if (ev.effectiveGp >= 9) distBins.ok += cr;
-      else if (ev.effectiveGp >= 7) distBins.info += cr;
-      else if (ev.effectiveGp >= 4) distBins.warn += cr;
-    });
-    const totCr = Math.max(1, semSummary.totalCredits);
-
-    let gateCls = 'gate-banner', gateMsg = 'Drop an ERP progress report or tap any subject to see where you stand.';
+    let statusCls = 'hero-status-line', statusMsg = 'Drop an ERP progress report or tap any subject to map your SEE runway.';
     if (semSummary.dxCount > 0 || semSummary.failCount > 0) {
-      gateCls += ' is-danger';
-      gateMsg = `${semSummary.dxCount + semSummary.failCount} subject${semSummary.dxCount + semSummary.failCount === 1 ? '' : 's'} below the passing cut (DX / F).`;
+      statusCls += ' is-danger';
+      statusMsg = `${semSummary.dxCount + semSummary.failCount} subject${semSummary.dxCount + semSummary.failCount === 1 ? '' : 's'} below passing cut (DX / F).`;
     } else if (semSummary.condonationCount > 0) {
-      gateCls += ' is-warn';
-      gateMsg = `${semSummary.condonationCount} subject${semSummary.condonationCount === 1 ? '' : 's'} in the 75–84% attendance condonation band.`;
+      statusCls += ' is-warn';
+      statusMsg = `${semSummary.condonationCount} subject${semSummary.condonationCount === 1 ? '' : 's'} in 75–84% attendance condonation zone.`;
     } else if (auditEval && auditEval.isDX) {
-      gateCls += ' is-danger';
-      gateMsg = `Bridge audit (${auditEval.course.code}) is below 40% (NP) — needs a pass.`;
+      statusCls += ' is-danger';
+      statusMsg = `Bridge audit (${auditEval.course.code}) is below 40% (NP).`;
     } else if (semSummary.cieReadyCredits === semSummary.totalCredits && semSummary.totalCredits > 0) {
-      gateCls += ' is-safe';
-      gateMsg = `All ${semSummary.totalCredits} credits cleared CIE — you're good for SEE.`;
+      statusCls += ' is-safe';
+      statusMsg = `All ${semSummary.totalCredits} credits cleared CIE — ready for SEE.`;
     } else if (semSummary.cieReadyCredits > 0 || semSummary.projectedCredits > 0) {
       const entered = evaluations.filter(e => e.cieTotal !== null).length;
-      gateMsg = `${entered} of ${evaluations.length} subjects have CIE entered.`;
+      statusMsg = `${entered} of ${evaluations.length} subjects have CIE entered.`;
     }
 
     const clutchHtml = clutch && clutch.sgpaGain > 0 ? `
-      <div class="clutch-card">
+      <div class="clutch-card" style="margin-bottom:0">
         <span>Easiest bump: push <strong>${esc(clutch.code)}</strong> to <strong>${esc(clutch.toGrade)}</strong> (needs ${clutch.reqSee}/${clutch.maxSee} ${esc(clutch.unit)} → <strong>+${clutch.sgpaGain.toFixed(2)} SGPA</strong>)</span>
         <button type="button" class="btn btn-sm" data-apply-clutch="${esc(clutch.slotId)}" data-clutch-grade="${esc(clutch.toGrade)}">Set</button>
       </div>` : '';
 
     const hasAnyInput = evaluations.some(ev => ev.cieTotal !== null || ev.seeTotal !== null || ev.entry.targetGrade);
+    const solved = G.solveTargetSgpa ? G.solveTargetSgpa(evaluations, goalSgpa) : null;
+    const goalWarnCls = solved && !solved.achievable ? 'is-warn' : '';
 
     return `
-      <div class="rail-card" style="--i:0">
-        <div class="rail-head">
-          <div class="segmented" role="tablist" aria-label="SGPA or CGPA">
-            <button type="button" class="seg-btn ${state.mode === 'sgpa' ? 'active' : ''}" data-mode="sgpa">SGPA</button>
-            <button type="button" class="seg-btn ${state.mode === 'cgpa' ? 'active' : ''}" data-mode="cgpa">CGPA</button>
+      <div class="hero-deck">
+        <div class="hero-main-row">
+          <div class="hero-score-col">
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+              <div class="segmented" role="tablist" aria-label="SGPA or CGPA">
+                <button type="button" class="seg-btn ${state.mode === 'sgpa' ? 'active' : ''}" data-mode="sgpa">SGPA</button>
+                <button type="button" class="seg-btn ${state.mode === 'cgpa' ? 'active' : ''}" data-mode="cgpa">CGPA</button>
+              </div>
+              <button type="button" class="chip-btn" id="btn-open-prior">
+                ${icon('sliders', 'ico-sm')} ${cgpaSummary.priorConfigured ? `Prior ${cgpaSummary.priorCgpa.toFixed(2)} (${cgpaSummary.priorCredits} cr)` : (state.entryType === 'lateral' ? 'Lateral · 120 cr' : 'Past Semesters')}
+              </button>
+            </div>
+
+            <div class="hero-score-line">
+              <div class="kpi-badge-wrap">
+                <span class="kpi-scallop" aria-hidden="true">${ICONS.scallop}</span>
+                <div class="${kpiClass}" id="kpi-val">${kpiNum}</div>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:2px">
+                <span class="kpi-sub">${metaTop}</span>
+                <span class="kpi-sub">${metaBot}</span>
+              </div>
+            </div>
           </div>
-          <span class="rail-progress">${evaluations.length} subjects</span>
-        </div>
 
-        <div class="kpi-hero">
-          <div class="kpi-badge-wrap">
-            <span class="kpi-scallop" aria-hidden="true">${ICONS.scallop}</span>
-            <div class="${kpiClass}" id="kpi-val">${kpiNum}</div>
+          <div class="goal-box">
+            <div class="goal-top">
+              <span class="goal-label">${icon('target', 'ico-sm')} Aim for SGPA <span class="goal-val-pill" id="goal-val-pill">${goalSgpa.toFixed(1)}</span></span>
+              <div class="goal-presets" role="group" aria-label="Quick SGPA goals">
+                ${[8.5, 9.0, 9.5].map(v => `<button type="button" class="goal-preset ${Math.abs(goalSgpa - v) < 0.05 ? 'active' : ''}" data-goal-preset="${v}">${v.toFixed(1)}</button>`).join('')}
+              </div>
+            </div>
+            <div class="goal-slider-row">
+              <input type="range" class="goal-slider" id="goal-sgpa-slider" min="6.0" max="10.0" step="0.1" value="${goalSgpa.toFixed(1)}" aria-label="Goal SGPA">
+            </div>
+            <div class="goal-foot ${goalWarnCls}" id="goal-summary-row">
+              ${renderGoalSummaryHTML(ctx)}
+            </div>
           </div>
-          <div class="kpi-meta">
-            <span class="kpi-sub">${metaTop}</span>
-            <span class="kpi-sub">${metaBot}</span>
+        </div>
+
+        ${evaluations.length ? `
+        <div class="mosaic-wrap">
+          <div class="mosaic-head">
+            <span>Credit Mosaic · tap a subject to jump</span>
+            <span class="mono">${semSummary.totalCredits} cr</span>
           </div>
-        </div>
-
-        ${evaluations.length ? `<div class="seg-progress" style="grid-template-columns:repeat(${evaluations.length},1fr)">${dashHtml}</div>` : ''}
-
-        <div class="dist-bar" aria-label="Credit grade spread">
-          <div style="width:${(distBins.ok / totCr) * 100}%;background:var(--safe)"></div>
-          <div style="width:${(distBins.info / totCr) * 100}%;background:var(--md-sys-color-primary)"></div>
-          <div style="width:${(distBins.warn / totCr) * 100}%;background:var(--warn)"></div>
-          <div style="width:${(distBins.danger / totCr) * 100}%;background:var(--danger)"></div>
-        </div>
-
-        <div class="${gateCls}">
-          ${icon(semSummary.dxCount || semSummary.failCount ? 'alert' : 'check', 'ico-sm')}
-          <span>${esc(gateMsg)}</span>
-        </div>
+          <div class="credit-mosaic">${mosaicHtml}</div>
+        </div>` : ''}
 
         ${clutchHtml}
 
-        <button type="button" class="prior-row" id="btn-open-prior">
-          <span>
-            <strong>${state.entryType === 'lateral' ? 'Lateral Entry · 120 cr' : 'Past Semesters'}</strong>
-            <div style="font-size:11.5px;color:var(--md-sys-color-muted)">
-              ${cgpaSummary.priorConfigured ? `${cgpaSummary.priorCgpa.toFixed(2)} across ${cgpaSummary.priorCredits} cr` : 'Add your prior CGPA'}
-              ${cgpaSummary.otherSavedCredits > 0 ? ` + ${cgpaSummary.otherSavedCredits} cr saved` : ''}
-            </div>
+        <div class="hero-footer-bar">
+          <span class="${statusCls}">
+            ${icon(semSummary.dxCount || semSummary.failCount ? 'alert' : 'check', 'ico-sm')}
+            <span>${esc(statusMsg)}</span>
           </span>
-          ${icon('sliders', 'ico-sm')}
-        </button>
-
-        <div class="rail-quick">
-          <button type="button" class="chip-btn" id="rail-btn-import">${icon('upload', 'ico-sm')} Import PDF</button>
-          <button type="button" class="chip-btn" id="rail-btn-sheet">${icon('table', 'ico-sm')} Target Table</button>
-          ${!hasAnyInput
-            ? `<button type="button" class="chip-btn" id="rail-btn-sample">${icon('spark', 'ico-sm')} Load Sample</button>`
-            : `<button type="button" class="chip-btn" id="rail-btn-clear">${icon('undo', 'ico-sm')} Clear Sem</button>`}
+          <div style="display:flex;flex-wrap:wrap;gap:6px">
+            <button type="button" class="chip-btn" id="rail-btn-import">${icon('upload', 'ico-sm')} Import PDF</button>
+            <button type="button" class="chip-btn" id="rail-btn-sheet">${icon('table', 'ico-sm')} Target Table</button>
+            ${!hasAnyInput
+              ? `<button type="button" class="chip-btn" id="rail-btn-sample">${icon('spark', 'ico-sm')} Load Sample</button>`
+              : `<button type="button" class="chip-btn" id="rail-btn-clear">${icon('undo', 'ico-sm')} Clear Sem</button>`}
+          </div>
         </div>
       </div>
     `;
@@ -618,31 +748,40 @@
     const cid = course.slotId;
     const hasCie = rc.mode !== 'empty';
 
-    const chips = matrix.map(m => {
+    // Ascending order P (40%) -> O (90%) so the runway reads naturally left-to-right
+    const ascending = [...matrix].reverse();
+    const ciePctOfTotal = (ev.cieTotal !== null && ev.totalMax > 0)
+      ? Math.max(0, Math.min(100, (ev.cieTotal / ev.totalMax) * 100))
+      : 0;
+    const railCls = ev.isDX ? 'is-danger' : (ev.isCieQualifiedNow ? 'is-safe' : '');
+
+    const nodes = ascending.map(m => {
       const sel = entry.targetGrade === m.grade;
       const tone = m.gp >= 9 ? 'tone-safe' : (m.gp < 7 ? 'tone-warn' : '');
       const canPartial = rc.mode === 'partial' && m.reachableWithPotential;
       const canClick = !hasCie || m.reachable || canPartial;
-      const valText = !hasCie ? 'Set' : (m.reachable ? `${m.reqSee}` : (canPartial ? `≥${m.minSeeWithPotential}*` : '×'));
+      const valText = !hasCie ? 'Aim' : (m.reachable ? `${m.reqSee}` : (canPartial ? `≥${m.minSeeWithPotential}*` : '×'));
       const dis = canClick ? '' : 'disabled';
+      const stretchCls = (!m.reachable && canPartial) ? 'is-stretch' : '';
       const tip = !hasCie
-        ? `Aim for ${m.grade}`
-        : (m.reachable ? `Need ${m.reqSee}/${m.maxSee} ${m.unit}` : (canPartial ? `Reachable if you score higher in remaining CIE (min ${m.minSeeWithPotential}/${m.maxSee} ${m.unit})` : 'Out of reach with current CIE'));
+        ? `Aim for ${m.grade} (${m.minPct}%+)`
+        : (m.reachable ? `${m.grade} (${m.minPct}%+): need ${m.reqSee}/${m.maxSee} ${m.unit}` : (canPartial ? `Stretch: reachable if remaining CIE improves (min ${m.minSeeWithPotential}/${m.maxSee} ${m.unit})` : 'Out of reach with current CIE'));
       return `
-        <button type="button" class="target-chip ${sel ? 'is-selected' : ''} ${tone}" data-target="${m.grade}" data-cid="${esc(cid)}" ${dis} title="${tip}">
-          <span class="tc-grade">${m.grade}</span>
-          <span class="tc-see">${valText}</span>
+        <button type="button" class="runway-node ${sel ? 'is-selected' : ''} ${tone} ${stretchCls}" data-target="${m.grade}" data-cid="${esc(cid)}" ${dis} title="${tip}">
+          <span class="rn-grade">${m.grade}</span>
+          <span class="rn-see">${valText}</span>
+          <span class="rn-cut">${m.minPct}%</span>
         </button>`;
     }).join('');
 
     let headHint = hasCie
-      ? `SEE needed out of ${ev.seeMax}${spec.hasTheory && spec.hasLab && !entry.splitSee ? ` (Th ≥${spec.seeMinT} + Lab ≥${spec.seeMinL})` : ''}`
-      : 'Pick a target grade — enter CIE below to see exact SEE needed';
+      ? `SEE Runway · locked ${ev.cieTotal}/${ev.cieMax} CIE → pick a milestone (SEE /${ev.seeMax})`
+      : 'SEE Runway · pick a target milestone, then enter CIE below';
 
     if (spec.hasTheory && spec.hasLab && entry.splitSee) {
       headHint = ev.sc.seeL !== null
-        ? `Theory SEE needed (/100) with ${ev.sc.seeL}/${spec.seeMaxL} Lab SEE`
-        : `Theory SEE needed (/100) assuming min pass (${spec.seeMinL}/${spec.seeMaxL}) Lab SEE`;
+        ? `SEE Runway · Theory SEE (/100) with ${ev.sc.seeL}/${spec.seeMaxL} Lab SEE`
+        : `SEE Runway · Theory SEE (/100) assuming min pass (${spec.seeMinL}/${spec.seeMaxL}) Lab SEE`;
     }
 
     return `
@@ -656,7 +795,12 @@
               <span>Split Lab SEE</span>
             </label>` : ''}
         </div>
-        <div class="target-strip">${chips}</div>
+        <div class="runway-wrap">
+          <div class="runway-rail" title="Locked-in CIE contribution: ${Math.round(ciePctOfTotal)}% of total course marks">
+            <div class="runway-cie-fill ${railCls}" style="width:${ciePctOfTotal.toFixed(1)}%"></div>
+          </div>
+          <div class="runway-nodes">${nodes}</div>
+        </div>
       </div>`;
   }
 
@@ -765,6 +909,9 @@
             <span class="chev" aria-hidden="true">▾</span>
           </div>
         </button>
+        <div class="mini-runway" aria-hidden="true">
+          <div class="mini-runway-fill ${ev.isDX || ev.status === 'F' ? 'tone-danger' : (ev.isCieQualifiedNow ? 'tone-safe' : (ev.cieTotal !== null ? '' : ''))}" data-mini-runway="${esc(cid)}" style="width:${ev.cieTotal !== null && ev.cieMax > 0 ? Math.min(100, Math.round((ev.cieTotal / ev.cieMax) * 100)) : 0}%"></div>
+        </div>
         <div class="card-body">
           <div class="card-body-inner">
             <div class="card-content" data-card-content="${esc(cid)}">
@@ -777,20 +924,25 @@
 
   function renderWorkspace(animate = false) {
     const ctx = getActiveContext();
+    updateNavPill(ctx);
+    const app = $('#app');
+    app.className = animate ? 'workspace view-enter' : 'workspace';
+
+    if (!state.onboarded) {
+      app.innerHTML = renderOnboardingHTML();
+      return;
+    }
     if (!autoExpandedOnce && ctx.evaluations.length > 0 && expandedCards.size === 0) {
       expandedCards.add(ctx.evaluations[0].course.slotId);
       autoExpandedOnce = true;
     }
-
-    updateNavPill(ctx);
-    const app = $('#app');
-    app.className = animate ? 'workspace view-enter' : 'workspace';
 
     const allCards = [...ctx.evaluations];
     if (ctx.auditEval) allCards.push(ctx.auditEval);
 
     app.innerHTML = `
       <div class="sem-strip" id="sem-strip">${renderSemStripHTML(ctx)}</div>
+      <section class="command-deck" id="rail-slot" aria-label="SGPA Command Deck">${renderCommandDeckHTML(ctx)}</section>
       <section class="subject-list" aria-label="Semester subjects">
         ${allCards.map((ev, i) => renderCardHTML(ev, i)).join('')}
         <div class="add-course-card">
@@ -798,8 +950,8 @@
           <button type="button" class="btn btn-sm" id="btn-add-custom">+ Add Course</button>
         </div>
       </section>
-      <aside class="rail" id="rail-slot">${renderRailHTML(ctx)}</aside>
     `;
+    animateKpiIfChanged();
   }
 
   function rerenderCardOnly(cid) {
@@ -816,7 +968,7 @@
     const ctx = getActiveContext();
     updateNavPill(ctx);
     const rail = $('#rail-slot');
-    if (rail) rail.innerHTML = renderRailHTML(ctx);
+    if (rail) { rail.innerHTML = renderCommandDeckHTML(ctx); animateKpiIfChanged(); }
     const semStrip = $('#sem-strip');
     if (semStrip) semStrip.innerHTML = renderSemStripHTML(ctx);
 
@@ -831,6 +983,12 @@
     if (sumPill) {
       sumPill.textContent = pills.rightText;
       sumPill.className = `target-summary-pill ${pills.toneCls}`;
+    }
+    const miniBar = document.querySelector(`[data-mini-runway="${CSS.escape(cid)}"]`);
+    if (miniBar) {
+      const pct = ev.cieTotal !== null && ev.cieMax > 0 ? Math.min(100, Math.round((ev.cieTotal / ev.cieMax) * 100)) : 0;
+      miniBar.style.width = `${pct}%`;
+      miniBar.className = `mini-runway-fill ${ev.isDX || ev.status === 'F' ? 'tone-danger' : (ev.isCieQualifiedNow ? 'tone-safe' : '')}`;
     }
     const cardEl = document.querySelector(`[data-card="${CSS.escape(cid)}"]`);
     if (cardEl) {
@@ -1219,6 +1377,7 @@
       updatedSubjects++;
     });
 
+    state.onboarded = true;
     persist();
     closeAllModals();
     renderWorkspace(true);
@@ -1480,6 +1639,10 @@
     $('#ico-btn-studio').innerHTML = ICONS.brush;
     $('#ico-drop-overlay').innerHTML = ICONS.upload;
 
+    $('#brand-home').onclick = e => {
+      e.preventDefault();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
     $('#btn-branch-switch').onclick = openBranchModal;
     $('#btn-import').onclick = openImportModal;
     $('#btn-cheatsheet').onclick = openCheatSheetModal;
@@ -1524,7 +1687,7 @@
         return;
       }
 
-      const seedEl = e.target.closest('[data-seed]');
+      const seedEl = e.target.closest('button[data-seed]');
       if (seedEl && SEEDS.includes(seedEl.dataset.seed)) {
         const nextSeed = seedEl.dataset.seed;
         runRadialTransition(seedEl, () => {
@@ -1587,6 +1750,113 @@
           persist(true);
           renderWorkspace(true);
         }
+        return;
+      }
+
+      /* Initial Onboarding Stage */
+      if (e.target.closest('#ob-drop-pdf')) {
+        openImportModal();
+        $('#pdf-file-input')?.click();
+        return;
+      }
+      const obSc = e.target.closest('[data-ob-scheme]');
+      if (obSc) { onboardDraft.scheme = obSc.dataset.obScheme; renderWorkspace(false); return; }
+      const obEn = e.target.closest('[data-ob-entry]');
+      if (obEn) { onboardDraft.entryType = obEn.dataset.obEntry; renderWorkspace(false); return; }
+      const obBr = e.target.closest('[data-ob-branch]');
+      if (obBr) {
+        onboardDraft.branch = obBr.dataset.obBranch;
+        onboardDraft.cycleOrder = G.getDefaultCycleOrder(onboardDraft.scheme, onboardDraft.branch);
+        renderWorkspace(false);
+        return;
+      }
+      const obSem = e.target.closest('[data-ob-sem]');
+      if (obSem) { onboardDraft.sem = Number(obSem.dataset.obSem); renderWorkspace(false); return; }
+      if (e.target.closest('#ob-start-btn')) {
+        state.scheme = onboardDraft.scheme;
+        state.entryType = onboardDraft.entryType;
+        state.branch = onboardDraft.branch;
+        state.sem = Number(onboardDraft.sem);
+        state.cycleOrder = onboardDraft.cycleOrder || G.getDefaultCycleOrder(state.scheme, state.branch);
+        state.onboarded = true;
+        expandedCards.clear();
+        autoExpandedOnce = false;
+        persist(true);
+        renderWorkspace(true);
+        return;
+      }
+      if (e.target.closest('#ob-try-sample')) {
+        state.scheme = onboardDraft.scheme;
+        state.entryType = onboardDraft.entryType;
+        state.branch = onboardDraft.branch;
+        state.sem = Number(onboardDraft.sem);
+        state.cycleOrder = onboardDraft.cycleOrder || G.getDefaultCycleOrder(state.scheme, state.branch);
+        state.onboarded = true;
+        const ctx = getActiveContext();
+        ctx.semEntries = G.makeSampleEntriesForCourses(ctx.resolved.courses, ctx.resolved.auditCourse);
+        state.semesters[ctx.ck].entries = ctx.semEntries;
+        expandedCards.clear();
+        autoExpandedOnce = false;
+        persist(true);
+        renderWorkspace(true);
+        showToast('Loaded sample marks — tweak anything or drop your own PDF.', null);
+        return;
+      }
+
+      /* Goal SGPA preset pills */
+      const goalPre = e.target.closest('[data-goal-preset]');
+      if (goalPre) {
+        goalSgpa = Number(goalPre.dataset.goalPreset) || 9.0;
+        const ctx = getActiveContext();
+        const rail = $('#rail-slot');
+        if (rail) rail.innerHTML = renderCommandDeckHTML(ctx);
+        return;
+      }
+
+      /* Apply optimal Goal SGPA target mix across all courses */
+      if (e.target.closest('#btn-apply-goal-plan')) {
+        const ctx = getActiveContext();
+        const solved = G.solveTargetSgpa ? G.solveTargetSgpa(ctx.evaluations, goalSgpa) : null;
+        if (solved && Object.keys(solved.plan).length) {
+          pushUndoSnapshot();
+          ctx.resolved.courses.forEach(c => {
+            const p = solved.plan[c.slotId];
+            if (!p) return;
+            const ent = ensureEntryObj(ctx, c);
+            ent.targetGrade = p.grade;
+          });
+          persist();
+          renderWorkspace(false);
+          showToast(`Set targets for ${solved.projectedSgpa.toFixed(2)} SGPA — tweak any subject or undo.`, true);
+        }
+        return;
+      }
+
+      /* Credit Mosaic segment click -> expand & scroll to that subject card */
+      const jumpSeg = e.target.closest('[data-jump-card]');
+      if (jumpSeg) {
+        const cid = jumpSeg.dataset.jumpCard;
+        expandedCards.add(cid);
+        const card = document.querySelector(`[data-card="${CSS.escape(cid)}"]`);
+        if (card) {
+          card.classList.add('is-expanded');
+          const trig = card.querySelector('.card-trigger');
+          if (trig) trig.setAttribute('aria-expanded', 'true');
+          card.classList.remove('is-spotlight');
+          void card.offsetWidth;
+          card.classList.add('is-spotlight');
+          setTimeout(() => card.classList.remove('is-spotlight'), 1150);
+          card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+        return;
+      }
+
+      if (e.target.closest('#btn-toggle-all-cards')) {
+        const ctx = getActiveContext();
+        const allIds = [...ctx.evaluations, ...(ctx.auditEval ? [ctx.auditEval] : [])].map(ev => ev.course.slotId);
+        if (expandedCards.size >= ctx.evaluations.length) expandedCards.clear();
+        else allIds.forEach(id => expandedCards.add(id));
+        renderWorkspace(false);
         return;
       }
 
@@ -1731,6 +2001,7 @@
         state.cycleOrder = branchDraft.scheme === '2025' ? branchDraft.cycleOrder : state.cycleOrder;
         const avail = G.getAvailableSemesters(state.scheme, state.branch, state.entryType, state);
         state.sem = avail.includes(Number(branchDraft.sem)) ? Number(branchDraft.sem) : (avail[0] || 3);
+        state.onboarded = true;
         expandedCards.clear();
         autoExpandedOnce = false;
         persist(true);
@@ -1840,6 +2111,7 @@
       if (e.target.closest('#btn-reset-all')) {
         pushUndoSnapshot();
         state = G.defaultState();
+        state.onboarded = false;
         persist(true);
         closeAllModals();
         applyAppearanceDOM();
@@ -1864,6 +2136,22 @@
 
     /* Live input delegation with over-max visual feedback */
     document.addEventListener('input', e => {
+      if (e.target && e.target.id === 'goal-sgpa-slider') {
+        goalSgpa = Number(e.target.value) || 9.0;
+        const pill = $('#goal-val-pill');
+        if (pill) pill.textContent = goalSgpa.toFixed(1);
+        document.querySelectorAll('.goal-preset').forEach(b => {
+          b.classList.toggle('active', Math.abs(Number(b.dataset.goalPreset) - goalSgpa) < 0.05);
+        });
+        const ctx = getActiveContext();
+        const row = $('#goal-summary-row');
+        if (row) {
+          const solved = G.solveTargetSgpa ? G.solveTargetSgpa(ctx.evaluations, goalSgpa) : null;
+          row.classList.toggle('is-warn', Boolean(solved && !solved.achievable));
+          row.innerHTML = renderGoalSummaryHTML(ctx);
+        }
+        return;
+      }
       const mi = e.target.closest('.mark-input[data-cid][data-field]');
       if (mi) {
         const cid = mi.dataset.cid, fieldKey = mi.dataset.field;
@@ -1997,6 +2285,7 @@
         if (obj && typeof obj === 'object' && obj.semesters) {
           pushUndoSnapshot();
           state = { ...G.defaultState(), ...obj };
+          state.onboarded = true;
           if (!SEEDS.includes(state.seed)) state.seed = 'blue';
           if (!BG_MODES.some(m => m.key === state.bgMode)) state.bgMode = 'dots';
           persist(true);
@@ -2048,7 +2337,7 @@
   function renderRailOnly() {
     const ctx = getActiveContext();
     const rail = $('#rail-slot');
-    if (rail) rail.innerHTML = renderRailHTML(ctx);
+    if (rail) { rail.innerHTML = renderCommandDeckHTML(ctx); animateKpiIfChanged(); }
   }
 
   /* Boot */

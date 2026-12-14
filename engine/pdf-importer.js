@@ -452,7 +452,10 @@
     const usn = files.find(f => f.usn)?.usn || '';
     const usnMatch = usn.match(/(\d{2})([A-Z]{2,4})\d+/);
     const usnSchemeHint = usnMatch ? (Number(usnMatch[1]) >= 25 ? '2025' : '2022') : null;
-    const usnBranchHint = usnMatch ? usnMatch[2] : null;
+    const rawBranchHint = usnMatch ? usnMatch[2] : null;
+    const usnBranchHint = (rawBranchHint && rawBranchHint.length === 3 && rawBranchHint.startsWith('B'))
+      ? rawBranchHint.slice(1)
+      : rawBranchHint;
 
     let best = null;
     ['2025', '2022'].forEach(scheme => {
@@ -465,16 +468,18 @@
           cycles.forEach(cyc => {
             const res = G.resolveSemesterCourses(scheme, br.code, sem, cyc, {}, []);
             if (!res.courses.length) return;
-            let matches = 0;
+            const matchedCodes = new Set();
             allRows.forEach(r => {
-              if (matchCourseInContext(r.code, r.title, res.courses, res.auditCourse)) matches++;
+              if (matchCourseInContext(r.code, r.title, res.courses, res.auditCourse)) matchedCodes.add(normCode(r.code));
             });
+            const matches = matchedCodes.size;
             let rank = matches * 10;
             if (scheme === usnSchemeHint) rank += 2;
             if (br.code === usnBranchHint) rank += 3;
             if (scheme === activeState.scheme && br.code === activeState.branch && Number(sem) === Number(activeState.sem)) rank += 1;
             if (!best || rank > best.rank) {
-              best = { scheme, branch: br.code, branchName: br.name, branchShort: br.short, sem, cycleOrder: cyc, matches, totalPdfRows: allRows.length, rank };
+              const uniquePdfCodes = new Set(allRows.map(r => normCode(r.code))).size;
+              best = { scheme, branch: br.code, branchName: br.name, branchShort: br.short, sem, cycleOrder: cyc, matches, totalPdfRows: uniquePdfCodes, rank };
             }
           });
         });
@@ -580,8 +585,6 @@
           let newVal;
           if (dest === 'attendance') {
             newVal = Math.max(0, Math.min(100, Math.round(valObj.obtained)));
-            if (newVal < 75) lowAttnNotices.push(`${c.code}: ${newVal}% (<75% NSAR risk)`);
-            else if (newVal < 85) lowAttnNotices.push(`${c.code}: ${newVal}% (75–84% condonation zone)`);
           } else {
             if (valObj.obtained > pdfMax) {
               outOfRangeWarnings.add(`${c.code} (${dest}): ${valObj.obtained} > max ${pdfMax}`);
@@ -616,8 +619,16 @@
     if (dateConflicts.length) {
       alerts.push({ level: 'info', code: 'DATE_MERGE', text: `Merged ${dateConflicts.length} overlapping mark(s) by latest date.` });
     }
+    courseChanges.forEach(rec => {
+      const attSlot = rec.slots.attendance;
+      if (!attSlot) return;
+      if (attSlot.newVal < 75) lowAttnNotices.push(`${rec.course.code}: ${attSlot.newVal}% (<75% NSAR risk)`);
+      else if (attSlot.newVal < 85) lowAttnNotices.push(`${rec.course.code}: ${attSlot.newVal}% (75–84% condonation)`);
+    });
     if (lowAttnNotices.length) {
-      alerts.push({ level: 'warn', code: 'LOW_ATTN', text: `Low attendance in PDF: ${lowAttnNotices.slice(0, 3).join(', ')}.` });
+      const shown = lowAttnNotices.slice(0, 4).join(', ');
+      const extra = lowAttnNotices.length > 4 ? ` (+${lowAttnNotices.length - 4} more)` : '';
+      alerts.push({ level: 'warn', code: 'LOW_ATTN', text: `Attendance watch: ${shown}${extra}.` });
     }
     if (unmatchedRows.length && courseChanges.size > 0) {
       alerts.push({ level: 'info', code: 'UNMATCHED', text: `${unmatchedRows.length} extra PDF course(s) not in ${state.branch} Sem ${state.sem}: ${unmatchedRows.map(u => u.code).slice(0, 4).join(', ')}.` });
