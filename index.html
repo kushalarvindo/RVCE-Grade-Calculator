@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>RVCE Grade Ledger — SGPA, CGPA &amp; SEE Planner</title>
-  <meta name="description" content="Chill, local-only RVCE SGPA & CGPA planner matched to the 2025 & 2022 syllabus PDFs. Drop your ERP progress report and see what you need in SEE.">
+  <title>RVCE Grade Ledger</title>
+  <meta name="description" content="Drop your RVCE ERP progress report and see what you need in SEE. Private, offline, 2025 & 2022 schemes.">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 3c3.5 0 5.5 2.8 5.5 6.2 3.4 0 6.2 2 6.2 5.5s-2.8 5.5-6.2 5.5c0 3.4-2 6.2-5.5 6.2s-5.5-2.8-5.5-6.2c-3.4 0-6.2-2-6.2-5.5s2.8-5.5 6.2-5.5C10.5 5.8 12.5 3 16 3z' fill='%234285F4'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -19,10 +19,7 @@
       <div class="brand-wrap">
         <a href="#top" class="brand" id="brand-home" aria-label="RVCE Grade Ledger">
           <div class="brand-mark" id="brand-icon" aria-hidden="true"></div>
-          <div class="brand-text">
-            <span class="brand-title">RVCE Grade Ledger</span>
-            <span class="brand-sub">stays on your device</span>
-          </div>
+          <span class="brand-title">RVCE Grade Ledger</span>
         </a>
         <button type="button" class="ctx-pill" id="btn-branch-switch" title="Switch branch, scheme, or semester">
           <span class="ctx-code" id="nav-ctx-code">CS</span>
@@ -32,41 +29,40 @@
       </div>
 
       <div class="top-actions">
-        <button type="button" class="btn btn-primary" id="btn-import" title="Drop or pick an RVCE ERP Progress Report PDF">
+        <button type="button" class="btn btn-primary" id="btn-import" title="Import RVCE ERP Progress Report PDF">
           <span class="ico ico-sm" id="ico-btn-import"></span>
           <span class="hide-xs">Import PDF</span>
         </button>
-        <button type="button" class="btn" id="btn-cheatsheet" title="Exam-week SEE target table">
+        <button type="button" class="btn btn-ghost" id="btn-cheatsheet" title="Exam-week SEE target table">
           <span class="ico ico-sm" id="ico-btn-sheet"></span>
           <span class="hide-sm">Targets</span>
         </button>
-        <button type="button" class="btn btn-ghost" id="btn-export" title="Copy summary or backup JSON">
+        <button type="button" class="btn btn-ghost" id="btn-export" title="Copy summary or JSON backup">
           <span class="ico ico-sm" id="ico-btn-export"></span>
           <span class="hide-md">Backup</span>
         </button>
-        <button type="button" class="btn btn-ghost" id="btn-rules" title="RVCE passing & grading rules">
+        <button type="button" class="btn btn-ghost" id="btn-rules" title="RVCE grading rules">
           <span class="ico ico-sm" id="ico-btn-rules"></span>
           <span class="hide-md">Rules</span>
         </button>
 
-        <!-- Collapsible Paintbrush Appearance Studio (GDG M3 Expressive pattern) -->
         <div class="studio-wrap" id="appearance-studio">
           <div class="studio-tray" id="studio-tray" aria-hidden="true">
-            <button type="button" class="studio-pill" id="btn-bg-mode" title="Cycle interactive background">
+            <button type="button" class="studio-pill" id="btn-bg-mode" title="Change background style">
               <span class="studio-dot-indicator"></span>
               <span id="bg-mode-label">Dots</span>
             </button>
-            <div class="seed-group" role="group" aria-label="Material You color seed">
-              <button type="button" class="seed-dot" data-seed="blue" style="--dot:#4285F4" title="Blue" aria-label="Blue theme"></button>
-              <button type="button" class="seed-dot" data-seed="green" style="--dot:#34A853" title="Green" aria-label="Green theme"></button>
-              <button type="button" class="seed-dot" data-seed="yellow" style="--dot:#FBBC05" title="Yellow" aria-label="Yellow theme"></button>
-              <button type="button" class="seed-dot" data-seed="red" style="--dot:#EA4335" title="Red" aria-label="Red theme"></button>
+            <div class="seed-group" role="group" aria-label="Accent color">
+              <button type="button" class="seed-dot" data-seed="blue" style="--dot:#4285F4" title="Blue" aria-label="Blue"></button>
+              <button type="button" class="seed-dot" data-seed="green" style="--dot:#34A853" title="Green" aria-label="Green"></button>
+              <button type="button" class="seed-dot" data-seed="yellow" style="--dot:#FBBC05" title="Yellow" aria-label="Yellow"></button>
+              <button type="button" class="seed-dot" data-seed="red" style="--dot:#EA4335" title="Red" aria-label="Red"></button>
             </div>
-            <button type="button" class="studio-icon-btn" id="btn-theme" title="Flip light / dark mode" aria-label="Toggle light or dark mode">
+            <button type="button" class="studio-icon-btn" id="btn-theme" title="Switch light / dark" aria-label="Switch light or dark">
               <span class="ico ico-sm" id="ico-btn-theme"></span>
             </button>
           </div>
-          <button type="button" class="studio-trigger" id="btn-studio-toggle" aria-expanded="false" aria-controls="studio-tray" title="Appearance: color seed, canvas & theme">
+          <button type="button" class="studio-trigger" id="btn-studio-toggle" aria-expanded="false" aria-controls="studio-tray" title="Colors &amp; theme">
             <span class="ico ico-sm" id="ico-btn-studio"></span>
           </button>
         </div>
@@ -77,48 +73,41 @@
   <main id="app" class="workspace"></main>
 
   <footer class="site-footer">
-    <span>Built for RVCE students · 2025 &amp; 2022 schemes · Zero backend, zero tracking</span>
-    <span class="footer-kbd">Press <kbd>⌘K</kbd> / <kbd>Ctrl+K</kbd> for quick actions · double-check finals against RVCE circulars</span>
+    <span>Private &amp; offline · everything stays in your browser</span>
+    <span class="footer-kbd">Press <kbd>⌘K</kbd> for quick actions · double-check final grades with RVCE circulars</span>
   </footer>
 
   <!-- Modals -->
   <div class="modal-backdrop" id="branch-modal" role="dialog" aria-modal="true" aria-labelledby="branch-modal-title">
     <div class="modal modal-wide" id="branch-modal-inner"></div>
   </div>
-
   <div class="modal-backdrop" id="import-modal" role="dialog" aria-modal="true" aria-labelledby="import-modal-title">
     <div class="modal modal-wide" id="import-modal-inner"></div>
   </div>
   <input type="file" id="pdf-file-input" accept=".pdf,application/pdf" multiple hidden>
-
   <div class="modal-backdrop" id="cheatsheet-modal" role="dialog" aria-modal="true" aria-labelledby="cheatsheet-modal-title">
     <div class="modal modal-wide" id="cheatsheet-modal-inner"></div>
   </div>
-
   <div class="modal-backdrop" id="export-modal" role="dialog" aria-modal="true" aria-labelledby="export-modal-title">
     <div class="modal" id="export-modal-inner"></div>
   </div>
   <input type="file" id="json-restore-input" accept=".json,application/json" hidden>
-
   <div class="modal-backdrop" id="prior-modal" role="dialog" aria-modal="true" aria-labelledby="prior-modal-title">
     <div class="modal" id="prior-modal-inner"></div>
   </div>
-
   <div class="modal-backdrop" id="custom-modal" role="dialog" aria-modal="true" aria-labelledby="custom-modal-title">
     <div class="modal" id="custom-modal-inner"></div>
   </div>
-
   <div class="modal-backdrop" id="rules-modal" role="dialog" aria-modal="true" aria-labelledby="rules-modal-title">
     <div class="modal" id="rules-modal-inner"></div>
   </div>
-
   <div class="modal-backdrop" id="palette-modal" role="dialog" aria-modal="true" aria-label="Quick Actions">
     <div class="modal" id="palette-modal-inner"></div>
   </div>
 
   <div class="page-drop-overlay" id="page-drop-overlay" aria-hidden="true">
     <span class="ico ico-lg" id="ico-drop-overlay"></span>
-    <span>Drop your ERP Progress Report PDF(s) anywhere</span>
+    <span>Drop your ERP PDF anywhere</span>
   </div>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -129,6 +118,7 @@
   <script src="engine/grading.js"></script>
   <script src="engine/pdf-importer.js"></script>
   <script src="engine/canvas-bg.js"></script>
+  <script src="engine/cursor.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

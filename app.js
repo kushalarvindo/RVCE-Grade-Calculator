@@ -109,6 +109,7 @@
   const roundHalf = n => Math.round(n * 2) / 2;
   let lastKpiNum = null;
   let kpiAnimId = null;
+  let scallopDeg = 0;
 
   function animateKpiIfChanged() {
     const el = $('#kpi-val');
@@ -128,6 +129,11 @@
     el.classList.remove('is-pop');
     void el.offsetWidth;
     el.classList.add('is-pop');
+    const sc = $('#kpi-scallop');
+    if (sc) {
+      scallopDeg = (scallopDeg + 24) % 360;
+      sc.style.transform = `rotate(${scallopDeg}deg)`;
+    }
     function tick(now) {
       const t = Math.min(1, (now - startTs) / dur);
       const eased = 1 - Math.pow(1 - t, 3);
@@ -293,9 +299,8 @@
 
   function renderSemStripHTML(ctx) {
     const brName = ctx.br ? ctx.br.short : state.branch;
-    const cycBadge = ctx.resolved.cycleName ? `<span class="pill pill-accent">${esc(ctx.resolved.cycleName)}</span>` : '';
-    const latBadge = state.entryType === 'lateral' ? '<span class="pill pill-accent">Lateral · 120 cr</span>' : '';
-    const emptyNotice = !ctx.resolved.courses.length ? '<span class="pill pill-warn">No syllabus template yet — add courses below</span>' : '';
+    const cycTag = ctx.resolved.cycleName ? ` · ${ctx.resolved.cycleName.replace(' Cycle', '')}` : '';
+    const emptyNotice = !ctx.resolved.courses.length ? '<span class="pill pill-warn">No syllabus template yet — add a course below</span>' : '';
 
     const semBtns = ctx.availSems.map(s =>
       `<button type="button" class="seg-btn ${Number(s) === Number(state.sem) ? 'active' : ''}" data-sem="${s}">Sem ${ROMAN_SEM[s] || s}</button>`
@@ -306,13 +311,12 @@
     return `
       <div class="sem-heading">
         <h1>${esc(brName)} · Sem ${ROMAN_SEM[state.sem] || state.sem}</h1>
-        <span class="pill">${esc(state.scheme)} Scheme</span>
-        <span class="pill mono">${ctx.resolved.officialCredits} cr</span>
-        ${cycBadge}${latBadge}${emptyNotice}
+        <span class="meta-line mono">${ctx.resolved.officialCredits} credits · ${esc(state.scheme)}${esc(cycTag)}</span>
+        ${emptyNotice}
       </div>
       <div class="sem-subactions">
         ${(state.scheme === '2025' && Number(state.sem) <= 2) ? `
-          <button type="button" class="chip-btn" id="btn-swap-cycle" title="Flip Physics / Chemistry cycle">
+          <button type="button" class="chip-btn" id="btn-swap-cycle" title="Switch Physics / Chemistry cycle">
             ${icon('sliders', 'ico-sm')} Swap Cycle
           </button>` : ''}
         <div class="segmented" role="tablist" aria-label="Semester">
@@ -327,18 +331,23 @@
   function renderGoalSummaryHTML(ctx) {
     const solved = G.solveTargetSgpa ? G.solveTargetSgpa(ctx.evaluations, goalSgpa) : null;
     if (!solved || solved.projectedSgpa === null) {
-      return `<span>Add courses to plan a target SGPA</span>`;
+      return `<span>Add a course to plan your SGPA</span>`;
     }
-    const avgTxt = solved.avgSeePct !== null ? ` · ~${solved.avgSeePct}% avg SEE` : '';
+    const hasAnyCie = ctx.evaluations.some(e => e.cieTotal !== null);
     if (solved.achievable) {
+      const msg = hasAnyCie && solved.avgSeePct !== null
+        ? `Needs <strong>~${solved.avgSeePct}% avg</strong> in SEE`
+        : `Balanced <strong>${solved.projectedSgpa.toFixed(2)}</strong> mix across ${ctx.evaluations.length} subjects`;
       return `
-        <span><strong>${solved.projectedSgpa.toFixed(2)} SGPA</strong> is reachable${avgTxt}</span>
-        <button type="button" class="btn btn-primary btn-sm" id="btn-apply-goal-plan">Apply targets</button>`;
+        <span>${msg}</span>
+        <button type="button" class="btn btn-primary btn-sm" id="btn-apply-goal-plan">Auto-fill</button>`;
     }
     return `
-      <span>Max reachable now is <strong>${solved.maxPossibleSgpa.toFixed(2)}</strong>${avgTxt}</span>
+      <span>Best possible right now is <strong>${solved.maxPossibleSgpa.toFixed(2)}</strong></span>
       <button type="button" class="btn btn-sm" id="btn-apply-goal-plan">Set max</button>`;
   }
+
+
 
   function renderOnboardingHTML() {
     const bundle = G.getSchemeBundle(onboardDraft.scheme);
@@ -354,38 +363,38 @@
     return `
       <section class="onboard-stage" aria-label="Setup your semester">
         <div class="onboard-hero">
-          <span class="onboard-eyebrow">${icon('clover', 'ico-sm')} RVCE · 2025 &amp; 2022 Schemes · 100% On-Device</span>
-          <h1 class="onboard-title">Know your SEE target in 10 seconds.</h1>
-          <p class="onboard-sub">Drop your RVCE ERP progress report PDF to auto-fill Quiz, Test, and Attendance marks — or pick your branch and semester below.</p>
+          <span class="onboard-eyebrow">${icon('clover', 'ico-sm')} RVCE · 2025 &amp; 2022 · Private &amp; Offline</span>
+          <h1 class="onboard-title">Drop your progress report.<br>See what you need in SEE.</h1>
+          <p class="onboard-sub">No sign-in, no tracking. Upload your ERP PDF to auto-fill everything, or pick your branch below.</p>
         </div>
 
         <button type="button" class="onboard-drop" id="ob-drop-pdf">
           <div class="onboard-drop-lead">
             <div class="onboard-drop-ico">${icon('upload', 'ico-lg')}</div>
             <div>
-              <div class="onboard-drop-title">Import RVCE ERP Progress Report PDF(s)</div>
-              <div class="onboard-drop-sub">Auto-detects your scheme, branch &amp; semester · merges Quiz 1 + Quiz 2 reports</div>
+              <div class="onboard-drop-title">Drop your RVCE ERP Progress Report PDF</div>
+              <div class="onboard-drop-sub">Finds your branch &amp; semester automatically · merges multiple reports</div>
             </div>
           </div>
           <span class="btn btn-primary btn-sm">Choose PDF</span>
         </button>
 
-        <div class="onboard-divider">or set up manually</div>
+        <div class="onboard-divider">or pick manually</div>
 
         <div class="onboard-card">
           <div class="onboard-row-grid">
             <div class="onboard-row">
               <span class="onboard-label">Scheme</span>
               <div class="pill-grid">
-                <button type="button" class="pick-pill ${onboardDraft.scheme === '2025' ? 'active' : ''}" data-ob-scheme="2025">2025 Scheme</button>
-                <button type="button" class="pick-pill ${onboardDraft.scheme === '2022' ? 'active' : ''}" data-ob-scheme="2022">2022 Scheme</button>
+                <button type="button" class="pick-pill ${onboardDraft.scheme === '2025' ? 'active' : ''}" data-ob-scheme="2025">2025</button>
+                <button type="button" class="pick-pill ${onboardDraft.scheme === '2022' ? 'active' : ''}" data-ob-scheme="2022">2022</button>
               </div>
             </div>
             <div class="onboard-row">
-              <span class="onboard-label">Admission</span>
+              <span class="onboard-label">Entry</span>
               <div class="pill-grid">
-                <button type="button" class="pick-pill ${onboardDraft.entryType === 'regular' ? 'active' : ''}" data-ob-entry="regular">Regular (160 cr)</button>
-                <button type="button" class="pick-pill ${onboardDraft.entryType === 'lateral' ? 'active' : ''}" data-ob-entry="lateral">Lateral (120 cr)</button>
+                <button type="button" class="pick-pill ${onboardDraft.entryType === 'regular' ? 'active' : ''}" data-ob-entry="regular">Regular</button>
+                <button type="button" class="pick-pill ${onboardDraft.entryType === 'lateral' ? 'active' : ''}" data-ob-entry="lateral">Lateral</button>
               </div>
             </div>
           </div>
@@ -405,7 +414,7 @@
           </div>
 
           <div class="onboard-foot">
-            <button type="button" class="link-btn" id="ob-try-sample">${icon('spark', 'ico-sm')} Preview with sample Sem ${ROMAN_SEM[onboardDraft.sem] || onboardDraft.sem} marks</button>
+            <button type="button" class="link-btn" id="ob-try-sample">${icon('spark', 'ico-sm')} Just browsing? Try sample marks</button>
             <button type="button" class="btn btn-primary" id="ob-start-btn">Open my ledger <span class="cta-arrow" aria-hidden="true">→</span></button>
           </div>
         </div>
@@ -413,155 +422,264 @@
     `;
   }
 
-  function renderCommandDeckHTML(ctx) {
+  function sgpaTierClass(val) {
+    if (val === null || val === undefined || !Number.isFinite(val)) return '';
+    if (val >= 9.0) return 'tier-green';
+    if (val >= 8.0) return 'tier-blue';
+    if (val >= 7.0) return 'tier-yellow';
+    if (val >= 6.0) return 'tier-orange';
+    return 'tier-red';
+  }
+
+  function gradeToneClass(gp) {
+    if (gp >= 9) return 'tone-safe';
+    if (gp >= 7) return 'tone-blue';
+    if (gp >= 5) return 'tone-warn';
+    if (gp >= 4) return 'tone-orange';
+    return 'tone-danger';
+  }
+
+  function computeDeckModel(ctx) {
     const { evaluations, auditEval, semSummary, cgpaSummary, clutch } = ctx;
     const isCgpa = state.mode === 'cgpa';
     const sgpaVal = semSummary.projectedSgpa;
     const cgpaVal = cgpaSummary.cgpa;
 
+    const cov = semSummary.projectedCredits;
+    const tot = semSummary.totalCredits;
+    const isPartial = !isCgpa && cov > 0 && cov < tot;
+    const setCount = evaluations.filter(e => e.effectiveGp !== null).length;
+
     const kpiNum = isCgpa
       ? (cgpaVal !== null ? cgpaVal.toFixed(2) : '—')
       : (sgpaVal !== null ? sgpaVal.toFixed(2) : '—');
-    const kpiClass = (isCgpa ? cgpaVal : sgpaVal) !== null ? 'kpi-val is-accent' : 'kpi-val is-muted';
+    const kpiClass = (isCgpa ? cgpaVal : sgpaVal) !== null
+      ? (isPartial ? 'kpi-val' : 'kpi-val is-accent')
+      : 'kpi-val is-muted';
+    const tierCls = !isPartial ? sgpaTierClass(isCgpa ? cgpaVal : sgpaVal) : '';
 
     let metaTop, metaBot;
     if (isCgpa) {
-      metaTop = `<strong>${cgpaSummary.totalTrackedCredits}</strong> / ${cgpaSummary.degreeTotalCredits} cr tracked`;
+      metaTop = `<strong>${cgpaSummary.totalTrackedCredits}</strong> / ${cgpaSummary.degreeTotalCredits} credits tracked`;
       metaBot = (!cgpaSummary.priorConfigured && state.sem > 1 && !(state.entryType === 'lateral' && state.sem === 3))
         ? 'Add past CGPA to blend'
-        : (cgpaSummary.isLateral ? 'Lateral · Sem III–VIII' : `Regular · ${cgpaSummary.priorCredits} prior cr`);
+        : (cgpaSummary.isLateral ? 'Lateral entry · Sem III–VIII' : `${cgpaSummary.priorCredits} prior credits`);
+    } else if (cov === 0) {
+      metaTop = `<strong>No targets yet</strong>`;
+      metaBot = 'Drop a PDF or tap any subject';
+    } else if (isPartial) {
+      metaTop = `<strong>Partial · ${setCount} of ${evaluations.length}</strong> subjects set`;
+      metaBot = 'Set the rest (or hit Auto-fill) for full SGPA';
     } else {
-      const cov = semSummary.projectedCredits;
-      const tot = semSummary.totalCredits;
-      metaTop = cov === 0 ? `0 / ${tot} cr set` : `<strong>${cov}</strong> / ${tot} cr ${cov === tot ? 'covered' : 'so far'}`;
-      metaBot = cov === 0
-        ? 'Drop an ERP PDF or slide your goal'
-        : (semSummary.actualSgpa !== null && semSummary.actualCredits > 0
-          ? `Actual SEE: ${semSummary.actualSgpa.toFixed(2)} (${semSummary.actualCredits} cr)`
-          : 'Based on your SEE runway targets');
+      metaTop = `<strong>All ${evaluations.length} subjects</strong> set (${tot} cr)`;
+      metaBot = semSummary.actualSgpa !== null && semSummary.actualCredits > 0
+        ? `Confirmed SEE: ${semSummary.actualSgpa.toFixed(2)}`
+        : 'Based on your targets';
     }
 
-    const mosaicHtml = evaluations.map(ev => {
-      const cr = Math.max(1, ev.course.credits || 1);
-      let tone = '';
-      if (ev.isDX || ev.status === 'F' || ev.status === 'X') tone = 'tone-danger';
-      else if (ev.attStatus === 'condonation') tone = 'tone-warn';
-      else if (ev.effectiveGp >= 9) tone = 'tone-safe';
-      else if (ev.effectiveGp >= 7) tone = 'tone-accent';
-      else if (ev.effectiveGp >= 4) tone = 'tone-warn';
-      const shortCode = (ev.course.code || '').replace(/^([A-Z]+)(\d+).*$/, '$1$2');
-      const gTxt = ev.displayGrade && ev.displayGrade !== '—' ? ev.displayGrade : `${ev.course.credits}c`;
-      return `<button type="button" class="mosaic-seg ${tone}" style="flex:${cr}" data-jump-card="${esc(ev.course.slotId)}" title="${esc(ev.course.code)} (${ev.course.credits} cr) — ${esc(ev.displayGrade)}. Click to open.">
-        <span>${esc(shortCode)}</span>
-        <span class="mosaic-seg-grade">${esc(gTxt)}</span>
-      </button>`;
-    }).join('');
-
-    let statusCls = 'hero-status-line', statusMsg = 'Drop an ERP progress report or tap any subject to map your SEE runway.';
+    let statusCls = 'hero-status-line', statusMsg = 'Drop your ERP PDF or tap any subject below to start.';
+    let statusIco = 'check';
     if (semSummary.dxCount > 0 || semSummary.failCount > 0) {
       statusCls += ' is-danger';
-      statusMsg = `${semSummary.dxCount + semSummary.failCount} subject${semSummary.dxCount + semSummary.failCount === 1 ? '' : 's'} below passing cut (DX / F).`;
+      statusIco = 'alert';
+      const n = semSummary.dxCount + semSummary.failCount;
+      statusMsg = `${n} subject${n === 1 ? '' : 's'} below the passing cut.`;
     } else if (semSummary.condonationCount > 0) {
-      statusCls += ' is-warn';
-      statusMsg = `${semSummary.condonationCount} subject${semSummary.condonationCount === 1 ? '' : 's'} in 75–84% attendance condonation zone.`;
+      statusCls += ' is-orange';
+      statusIco = 'alert';
+      const n = semSummary.condonationCount;
+      statusMsg = `${n} subject${n === 1 ? '' : 's'} between 75–84% attendance — watch your classes.`;
     } else if (auditEval && auditEval.isDX) {
       statusCls += ' is-danger';
-      statusMsg = `Bridge audit (${auditEval.course.code}) is below 40% (NP).`;
+      statusIco = 'alert';
+      statusMsg = `Bridge audit (${auditEval.course.code}) needs ≥40% to pass.`;
     } else if (semSummary.cieReadyCredits === semSummary.totalCredits && semSummary.totalCredits > 0) {
       statusCls += ' is-safe';
-      statusMsg = `All ${semSummary.totalCredits} credits cleared CIE — ready for SEE.`;
-    } else if (semSummary.cieReadyCredits > 0 || semSummary.projectedCredits > 0) {
+      statusMsg = `All clear — you're eligible for SEE across every subject.`;
+    } else {
       const entered = evaluations.filter(e => e.cieTotal !== null).length;
-      statusMsg = `${entered} of ${evaluations.length} subjects have CIE entered.`;
+      if (entered > 0) statusMsg = `${entered} of ${evaluations.length} subjects have CIE filled in.`;
     }
 
     const clutchHtml = clutch && clutch.sgpaGain > 0 ? `
       <div class="clutch-card" style="margin-bottom:0">
-        <span>Easiest bump: push <strong>${esc(clutch.code)}</strong> to <strong>${esc(clutch.toGrade)}</strong> (needs ${clutch.reqSee}/${clutch.maxSee} ${esc(clutch.unit)} → <strong>+${clutch.sgpaGain.toFixed(2)} SGPA</strong>)</span>
-        <button type="button" class="btn btn-sm" data-apply-clutch="${esc(clutch.slotId)}" data-clutch-grade="${esc(clutch.toGrade)}">Set</button>
+        <span>Easiest jump: push <strong>${esc(clutch.code)}</strong> to <strong>${esc(clutch.toGrade)}</strong> (${clutch.reqSee}/${clutch.maxSee} in SEE for <strong>+${clutch.sgpaGain.toFixed(2)} SGPA</strong>)</span>
+        <button type="button" class="btn btn-sm" data-apply-clutch="${esc(clutch.slotId)}" data-clutch-grade="${esc(clutch.toGrade)}">Apply</button>
       </div>` : '';
 
     const hasAnyInput = evaluations.some(ev => ev.cieTotal !== null || ev.seeTotal !== null || ev.entry.targetGrade);
     const solved = G.solveTargetSgpa ? G.solveTargetSgpa(evaluations, goalSgpa) : null;
     const goalWarnCls = solved && !solved.achievable ? 'is-warn' : '';
+    const fillPct = Math.max(0, Math.min(100, ((goalSgpa - 6.0) / 4.0) * 100));
+
+    return {
+      evaluations, cgpaSummary, kpiNum, kpiClass, tierCls, metaTop, metaBot,
+      statusCls, statusMsg, statusIco, clutchHtml, hasAnyInput, goalWarnCls, fillPct, setCount, tot,
+    };
+  }
+
+  function renderCommandDeckHTML(ctx) {
+    const m = computeDeckModel(ctx);
+    const mosaicHtml = m.evaluations.map(ev => {
+      const cr = Math.max(1, ev.course.credits || 1);
+      let tone = '';
+      if (ev.isDX || ev.status === 'F' || ev.status === 'X') tone = 'tone-danger';
+      else if (ev.attStatus === 'condonation') tone = 'tone-orange';
+      else if (ev.effectiveGp !== null && ev.effectiveGp !== undefined) tone = gradeToneClass(ev.effectiveGp);
+      const gradeShow = ev.displayGrade && ev.displayGrade !== '—' ? ev.displayGrade : (ev.entry.targetGrade ? `Goal ${ev.entry.targetGrade}` : 'Not set');
+      return `<button type="button" class="mosaic-seg ${tone}" style="flex:${cr}" data-jump-card="${esc(ev.course.slotId)}" title="${esc(ev.course.code)} · ${esc(ev.course.title)} (${ev.course.credits} cr) — ${esc(gradeShow)}" aria-label="${esc(ev.course.code)} ${esc(gradeShow)}"></button>`;
+    }).join('');
 
     return `
       <div class="hero-deck">
         <div class="hero-main-row">
           <div class="hero-score-col">
-            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
               <div class="segmented" role="tablist" aria-label="SGPA or CGPA">
                 <button type="button" class="seg-btn ${state.mode === 'sgpa' ? 'active' : ''}" data-mode="sgpa">SGPA</button>
                 <button type="button" class="seg-btn ${state.mode === 'cgpa' ? 'active' : ''}" data-mode="cgpa">CGPA</button>
               </div>
               <button type="button" class="chip-btn" id="btn-open-prior">
-                ${icon('sliders', 'ico-sm')} ${cgpaSummary.priorConfigured ? `Prior ${cgpaSummary.priorCgpa.toFixed(2)} (${cgpaSummary.priorCredits} cr)` : (state.entryType === 'lateral' ? 'Lateral · 120 cr' : 'Past Semesters')}
+                ${icon('sliders', 'ico-sm')} <span id="prior-btn-label">${m.cgpaSummary.priorConfigured ? `Prior ${m.cgpaSummary.priorCgpa.toFixed(2)}` : 'Past semesters'}</span>
               </button>
             </div>
 
             <div class="hero-score-line">
-              <div class="kpi-badge-wrap">
-                <span class="kpi-scallop" aria-hidden="true">${ICONS.scallop}</span>
-                <div class="${kpiClass}" id="kpi-val">${kpiNum}</div>
+              <div class="kpi-badge-wrap ${m.tierCls}" id="kpi-badge-wrap">
+                <span class="kpi-scallop" id="kpi-scallop" style="transform:rotate(${scallopDeg}deg)" aria-hidden="true">${ICONS.scallop}</span>
+                <div class="${m.kpiClass}" id="kpi-val">${m.kpiNum}</div>
               </div>
               <div style="display:flex;flex-direction:column;gap:2px">
-                <span class="kpi-sub">${metaTop}</span>
-                <span class="kpi-sub">${metaBot}</span>
+                <span class="kpi-sub" id="kpi-meta-top">${m.metaTop}</span>
+                <span class="kpi-sub" id="kpi-meta-bot">${m.metaBot}</span>
               </div>
             </div>
           </div>
 
           <div class="goal-box">
             <div class="goal-top">
-              <span class="goal-label">${icon('target', 'ico-sm')} Aim for SGPA <span class="goal-val-pill" id="goal-val-pill">${goalSgpa.toFixed(1)}</span></span>
-              <div class="goal-presets" role="group" aria-label="Quick SGPA goals">
+              <span class="goal-label">${icon('target', 'ico-sm')} Target SGPA <span class="goal-val-pill" id="goal-val-pill">${goalSgpa.toFixed(1)}</span></span>
+              <div class="goal-presets" role="group" aria-label="Quick goals">
                 ${[8.5, 9.0, 9.5].map(v => `<button type="button" class="goal-preset ${Math.abs(goalSgpa - v) < 0.05 ? 'active' : ''}" data-goal-preset="${v}">${v.toFixed(1)}</button>`).join('')}
               </div>
             </div>
             <div class="goal-slider-row">
-              <input type="range" class="goal-slider" id="goal-sgpa-slider" min="6.0" max="10.0" step="0.1" value="${goalSgpa.toFixed(1)}" aria-label="Goal SGPA">
+              <input type="range" class="goal-slider" id="goal-sgpa-slider" min="6.0" max="10.0" step="0.1" value="${goalSgpa.toFixed(1)}" style="--fill:${m.fillPct.toFixed(1)}%" aria-label="Target SGPA">
             </div>
-            <div class="goal-foot ${goalWarnCls}" id="goal-summary-row">
+            <div class="goal-foot ${m.goalWarnCls}" id="goal-summary-row">
               ${renderGoalSummaryHTML(ctx)}
             </div>
           </div>
         </div>
 
-        ${evaluations.length ? `
-        <div class="mosaic-wrap">
-          <div class="mosaic-head">
-            <span>Credit Mosaic · tap a subject to jump</span>
-            <span class="mono">${semSummary.totalCredits} cr</span>
-          </div>
-          <div class="credit-mosaic">${mosaicHtml}</div>
-        </div>` : ''}
+        ${m.evaluations.length ? `
+          <div class="mosaic-wrap">
+            <div class="mosaic-head">
+              <span>Semester overview</span>
+              <span class="mono" id="mosaic-count">${m.setCount}/${m.evaluations.length} set · tap a bar to jump</span>
+            </div>
+            <div class="credit-mosaic" id="credit-mosaic" aria-label="Semester progress">${mosaicHtml}</div>
+          </div>` : ''}
 
-        ${clutchHtml}
+        <div id="hero-clutch-slot">${m.clutchHtml}</div>
 
         <div class="hero-footer-bar">
-          <span class="${statusCls}">
-            ${icon(semSummary.dxCount || semSummary.failCount ? 'alert' : 'check', 'ico-sm')}
-            <span>${esc(statusMsg)}</span>
+          <span class="${m.statusCls}" id="hero-status-line">
+            ${icon(m.statusIco, 'ico-sm')}
+            <span>${esc(m.statusMsg)}</span>
           </span>
-          <div style="display:flex;flex-wrap:wrap;gap:6px">
-            <button type="button" class="chip-btn" id="rail-btn-import">${icon('upload', 'ico-sm')} Import PDF</button>
-            <button type="button" class="chip-btn" id="rail-btn-sheet">${icon('table', 'ico-sm')} Target Table</button>
-            ${!hasAnyInput
-              ? `<button type="button" class="chip-btn" id="rail-btn-sample">${icon('spark', 'ico-sm')} Load Sample</button>`
-              : `<button type="button" class="chip-btn" id="rail-btn-clear">${icon('undo', 'ico-sm')} Clear Sem</button>`}
+          <div style="display:flex;flex-wrap:wrap;gap:6px" id="hero-footer-action">
+            ${!m.hasAnyInput
+              ? `<button type="button" class="chip-btn" id="rail-btn-sample">${icon('spark', 'ico-sm')} Try sample</button>`
+              : `<button type="button" class="chip-btn" id="rail-btn-clear">${icon('undo', 'ico-sm')} Clear</button>`}
           </div>
         </div>
       </div>
     `;
   }
 
+  function patchCommandDeck(ctx) {
+    if (!$('#kpi-val')) {
+      const rail = $('#rail-slot');
+      if (rail) { rail.innerHTML = renderCommandDeckHTML(ctx); animateKpiIfChanged(); }
+      return;
+    }
+    const m = computeDeckModel(ctx);
+
+    document.querySelectorAll('#rail-slot [data-mode]').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.mode === state.mode);
+    });
+    const priorLbl = $('#prior-btn-label');
+    if (priorLbl) priorLbl.textContent = m.cgpaSummary.priorConfigured ? `Prior ${m.cgpaSummary.priorCgpa.toFixed(2)}` : 'Past semesters';
+
+    const badge = $('#kpi-badge-wrap');
+    if (badge) badge.className = `kpi-badge-wrap ${m.tierCls}`;
+    const kpiEl = $('#kpi-val');
+    if (kpiEl) {
+      kpiEl.className = m.kpiClass;
+      kpiEl.textContent = m.kpiNum;
+    }
+    const mt = $('#kpi-meta-top'); if (mt) mt.innerHTML = m.metaTop;
+    const mb = $('#kpi-meta-bot'); if (mb) mb.innerHTML = m.metaBot;
+
+    const pill = $('#goal-val-pill'); if (pill) pill.textContent = goalSgpa.toFixed(1);
+    const slider = $('#goal-sgpa-slider');
+    if (slider) {
+      if (Number(slider.value) !== goalSgpa) slider.value = goalSgpa.toFixed(1);
+      slider.style.setProperty('--fill', `${m.fillPct.toFixed(1)}%`);
+    }
+    document.querySelectorAll('.goal-preset').forEach(b => {
+      b.classList.toggle('active', Math.abs(Number(b.dataset.goalPreset) - goalSgpa) < 0.05);
+    });
+    const goalRow = $('#goal-summary-row');
+    if (goalRow) {
+      goalRow.className = `goal-foot ${m.goalWarnCls}`;
+      goalRow.innerHTML = renderGoalSummaryHTML(ctx);
+    }
+
+    const mc = $('#mosaic-count');
+    if (mc) mc.textContent = `${m.setCount}/${m.evaluations.length} set · tap a bar to jump`;
+    m.evaluations.forEach(ev => {
+      const seg = document.querySelector(`#credit-mosaic [data-jump-card="${CSS.escape(ev.course.slotId)}"]`);
+      if (!seg) return;
+      let tone = '';
+      if (ev.isDX || ev.status === 'F' || ev.status === 'X') tone = 'tone-danger';
+      else if (ev.attStatus === 'condonation') tone = 'tone-orange';
+      else if (ev.effectiveGp !== null && ev.effectiveGp !== undefined) tone = gradeToneClass(ev.effectiveGp);
+      seg.className = `mosaic-seg ${tone}`;
+      const gradeShow = ev.displayGrade && ev.displayGrade !== '—' ? ev.displayGrade : (ev.entry.targetGrade ? `Goal ${ev.entry.targetGrade}` : 'Not set');
+      seg.title = `${ev.course.code} · ${ev.course.title} (${ev.course.credits} cr) — ${gradeShow}`;
+      seg.setAttribute('aria-label', `${ev.course.code} ${gradeShow}`);
+    });
+
+    const clutchSlot = $('#hero-clutch-slot');
+    if (clutchSlot && clutchSlot.innerHTML !== m.clutchHtml) clutchSlot.innerHTML = m.clutchHtml;
+
+    const stEl = $('#hero-status-line');
+    if (stEl) {
+      stEl.className = m.statusCls;
+      stEl.innerHTML = `${icon(m.statusIco, 'ico-sm')}<span>${esc(m.statusMsg)}</span>`;
+    }
+    const actEl = $('#hero-footer-action');
+    if (actEl) {
+      const wantClear = m.hasAnyInput;
+      const hasClear = Boolean(actEl.querySelector('#rail-btn-clear'));
+      if (wantClear !== hasClear) {
+        actEl.innerHTML = !wantClear
+          ? `<button type="button" class="chip-btn" id="rail-btn-sample">${icon('spark', 'ico-sm')} Try sample</button>`
+          : `<button type="button" class="chip-btn" id="rail-btn-clear">${icon('undo', 'ico-sm')} Clear</button>`;
+      }
+    }
+    animateKpiIfChanged();
+  }
+
   function formatCourseSummaryPills(ev) {
     const { rc, cieTotal, cieMax, cieMaxEntered } = ev;
     const cieText = cieTotal === null
-      ? `CIE —/${cieMax}`
+      ? 'No CIE yet'
       : (rc.mode === 'partial' && cieMaxEntered < cieMax ? `CIE ${cieTotal}/${cieMaxEntered}` : `CIE ${cieTotal}/${cieMax}`);
 
-    let rightText = 'Pick target';
+    let rightText = 'Set goal';
     let toneCls = '';
     if (ev.isAudit) {
       rightText = ev.displayGrade === '—' ? '0★ Audit' : `${ev.displayGrade} · Audit`;
@@ -570,17 +688,17 @@
       rightText = 'DX'; toneCls = 'tone-danger';
     } else if (ev.status === 'ACTUAL') {
       rightText = `${ev.displayGrade} · ${Math.round(ev.pct)}%`;
-      toneCls = ev.gp >= 9 ? 'tone-safe' : (ev.gp >= 7 ? 'tone-accent' : 'tone-warn');
+      toneCls = gradeToneClass(ev.gp);
     } else if (ev.status === 'F' || ev.status === 'X') {
       rightText = ev.status === 'X' ? 'X* Make-up' : 'F'; toneCls = 'tone-danger';
     } else if (ev.activeTargetRow && ev.activeTargetRow.reqSee !== null) {
       const tr = ev.activeTargetRow;
       if (tr.reachable) {
         rightText = `${tr.grade} needs ${tr.reqSee}/${tr.maxSee}`;
-        toneCls = tr.gp >= 9 ? 'tone-safe' : 'tone-accent';
+        toneCls = gradeToneClass(tr.gp);
       } else if (rc.mode === 'partial' && tr.reachableWithPotential) {
         rightText = `${tr.grade} ≥${tr.minSeeWithPotential}*`;
-        toneCls = tr.gp >= 9 ? 'tone-safe' : 'tone-accent';
+        toneCls = gradeToneClass(tr.gp);
       } else {
         rightText = `${tr.grade} out of reach`;
         toneCls = 'tone-danger';
@@ -592,7 +710,7 @@
       const topReach = ev.matrix.find(m => m.reachable);
       if (topReach) {
         rightText = `${topReach.grade} at ≥${topReach.reqSee}`;
-        toneCls = topReach.gp >= 9 ? 'tone-safe' : 'tone-accent';
+        toneCls = gradeToneClass(topReach.gp);
       }
     }
     return { cieText, rightText, toneCls };
@@ -757,7 +875,7 @@
 
     const nodes = ascending.map(m => {
       const sel = entry.targetGrade === m.grade;
-      const tone = m.gp >= 9 ? 'tone-safe' : (m.gp < 7 ? 'tone-warn' : '');
+      const tone = gradeToneClass(m.gp);
       const canPartial = rc.mode === 'partial' && m.reachableWithPotential;
       const canClick = !hasCie || m.reachable || canPartial;
       const valText = !hasCie ? 'Aim' : (m.reachable ? `${m.reqSee}` : (canPartial ? `≥${m.minSeeWithPotential}*` : '×'));
@@ -775,8 +893,8 @@
     }).join('');
 
     let headHint = hasCie
-      ? `SEE Runway · locked ${ev.cieTotal}/${ev.cieMax} CIE → pick a milestone (SEE /${ev.seeMax})`
-      : 'SEE Runway · pick a target milestone, then enter CIE below';
+      ? `Pick your grade goal · SEE needed out of ${ev.seeMax}`
+      : 'Pick a grade goal, then enter your CIE below';
 
     if (spec.hasTheory && spec.hasLab && entry.splitSee) {
       headHint = ev.sc.seeL !== null
@@ -818,21 +936,21 @@
       parts.push(ev.seeFailReasons.join(' · '));
     } else if (ev.attStatus === 'condonation') {
       cls += ' is-warn';
-      parts.push(`Attendance ${ev.rc.attendance}% — condonation zone (75–84%)`);
+      parts.push(`${ev.rc.attendance}% attendance — stay above 85% to skip condonation`);
     } else if (ev.rc.mode === 'partial') {
       if (!ev.spec.hasTheory && ev.spec.hasLab) {
         const needL = Math.max(0, roundHalf(ev.spec.cieMinL - ev.rc.cieL));
-        parts.push(needL > 0 ? `Partial Lab CIE (${ev.cieTotal}/${ev.cieMaxEntered}) — need ${needL} more to clear 40%` : `Partial Lab CIE (${ev.cieTotal}/${ev.cieMaxEntered} entered)`);
+        parts.push(needL > 0 ? `${ev.cieTotal}/${ev.cieMaxEntered} Lab CIE so far — need ${needL} more for the 40% cut` : `${ev.cieTotal}/${ev.cieMaxEntered} Lab CIE entered so far`);
       } else {
         const needT = Math.max(0, roundHalf(ev.spec.cieMinT - ev.rc.cieT));
-        parts.push(needT > 0 ? `Partial CIE (${ev.cieTotal}/${ev.cieMaxEntered}) — need ${needT} more in Theory to clear 40%` : `Partial CIE (${ev.cieTotal}/${ev.cieMaxEntered} entered)`);
+        parts.push(needT > 0 ? `${ev.cieTotal}/${ev.cieMaxEntered} CIE so far — need ${needT} more in Theory for the 40% cut` : `${ev.cieTotal}/${ev.cieMaxEntered} CIE entered so far`);
       }
     } else if (ev.spec.hasTheory && !ev.entry.useDirectCie && ev.rc.testSwapUpside > 0) {
-      parts.push(`Imp Test can add up to +${ev.rc.testSwapUpside} CIE`);
+      parts.push(`Imp Test could add up to +${ev.rc.testSwapUpside} CIE`);
     } else if (ev.isAudit) {
       parts.push('0-credit bridge audit — pass (≥40%) required, does not affect SGPA');
     } else {
-      parts.push(ev.course.ltp ? `L:T:P ${ev.course.ltp} · ${ev.course.category}` : (ev.course.category || 'Course'));
+      parts.push(ev.course.ltp ? `${ev.course.ltp} · ${ev.course.category}` : (ev.course.category || 'Course'));
     }
 
     const canPaper = !ev.isAudit && (ev.spec.seeMaxT === 100 || !ev.spec.hasTheory);
@@ -883,10 +1001,10 @@
     const cid = c.slotId;
     const exp = expandedCards.has(cid);
     const pills = formatCourseSummaryPills(ev);
-    const catCls = c.isAudit ? 'cat-audit' : (ev.spec.hasLab && ev.spec.hasTheory ? 'cat-integrated' : (ev.spec.hasLab ? 'cat-lab' : ''));
+    const catCls = c.isAudit ? 'cat-audit' : (ev.spec.hasLab && ev.spec.hasTheory ? 'cat-integrated' : (ev.spec.hasLab ? 'cat-lab' : 'cat-theory'));
     const riskCls = (ev.isDX || ev.status === 'F' || ev.status === 'X') ? 'is-risk' : '';
     const attPill = ev.rc.attendance !== null
-      ? `<span class="pill ${ev.attStatus === 'nsar' ? 'pill-danger' : (ev.attStatus === 'condonation' ? 'pill-warn' : '')}">${ev.rc.attendance}%</span>`
+      ? `<span class="pill ${ev.attStatus === 'nsar' ? 'pill-danger' : (ev.attStatus === 'condonation' ? 'pill-orange' : 'pill-safe')}">${ev.rc.attendance}%</span>`
       : '';
 
     return `
@@ -909,7 +1027,7 @@
             <span class="chev" aria-hidden="true">▾</span>
           </div>
         </button>
-        <div class="mini-runway" aria-hidden="true">
+        <div class="mini-runway ${ev.cieTotal === null ? 'is-empty' : ''}" data-mini-wrap="${esc(cid)}" aria-hidden="true">
           <div class="mini-runway-fill ${ev.isDX || ev.status === 'F' ? 'tone-danger' : (ev.isCieQualifiedNow ? 'tone-safe' : (ev.cieTotal !== null ? '' : ''))}" data-mini-runway="${esc(cid)}" style="width:${ev.cieTotal !== null && ev.cieMax > 0 ? Math.min(100, Math.round((ev.cieTotal / ev.cieMax) * 100)) : 0}%"></div>
         </div>
         <div class="card-body">
@@ -927,6 +1045,7 @@
     updateNavPill(ctx);
     const app = $('#app');
     app.className = animate ? 'workspace view-enter' : 'workspace';
+    if (animate) setTimeout(() => app.classList.remove('view-enter'), 460);
 
     if (!state.onboarded) {
       app.innerHTML = renderOnboardingHTML();
@@ -944,6 +1063,10 @@
       <div class="sem-strip" id="sem-strip">${renderSemStripHTML(ctx)}</div>
       <section class="command-deck" id="rail-slot" aria-label="SGPA Command Deck">${renderCommandDeckHTML(ctx)}</section>
       <section class="subject-list" aria-label="Semester subjects">
+        <div class="section-head">
+          <span class="section-title">Subjects</span>
+          <span class="section-meta">${ctx.evaluations.length} graded${ctx.auditEval ? ' + 1 audit' : ''} · ${ctx.semSummary.totalCredits} cr</span>
+        </div>
         ${allCards.map((ev, i) => renderCardHTML(ev, i)).join('')}
         <div class="add-course-card">
           <span>Taking an extra elective, minor, or custom subject?</span>
@@ -964,13 +1087,52 @@
     updateLiveMetrics(cid);
   }
 
+  function patchTargetStrip(ev) {
+    const tBox = document.querySelector(`[data-target-box="${CSS.escape(ev.course.slotId)}"]`);
+    if (!tBox || ev.isAudit) return;
+    const { entry, matrix, rc, spec } = ev;
+    const hasCie = rc.mode !== 'empty';
+    const ciePctOfTotal = (ev.cieTotal !== null && ev.totalMax > 0)
+      ? Math.max(0, Math.min(100, (ev.cieTotal / ev.totalMax) * 100))
+      : 0;
+    const railCls = ev.isDX ? 'is-danger' : (ev.isCieQualifiedNow ? 'is-safe' : '');
+    const fillEl = tBox.querySelector('.runway-cie-fill');
+    if (fillEl) {
+      fillEl.style.width = `${ciePctOfTotal.toFixed(1)}%`;
+      fillEl.className = `runway-cie-fill ${railCls}`;
+    }
+    const headSpan = tBox.querySelector('.target-head > span');
+    if (headSpan) {
+      let headHint = hasCie
+        ? `Pick your grade goal · SEE needed out of ${ev.seeMax}`
+        : 'Pick a grade goal, then enter your CIE below';
+      if (spec.hasTheory && spec.hasLab && entry.splitSee) {
+        headHint = ev.sc.seeL !== null
+          ? `SEE Runway · Theory SEE (/100) with ${ev.sc.seeL}/${spec.seeMaxL} Lab SEE`
+          : `SEE Runway · Theory SEE (/100) assuming min pass (${spec.seeMinL}/${spec.seeMaxL}) Lab SEE`;
+      }
+      headSpan.innerHTML = `${icon('target', 'ico-sm')} ${esc(headHint)}`;
+    }
+    matrix.forEach(m => {
+      const btn = tBox.querySelector(`.runway-node[data-target="${m.grade}"]`);
+      if (!btn) return;
+      const sel = entry.targetGrade === m.grade;
+      const tone = gradeToneClass(m.gp);
+      const canPartial = rc.mode === 'partial' && m.reachableWithPotential;
+      const canClick = !hasCie || m.reachable || canPartial;
+      const valText = !hasCie ? 'Aim' : (m.reachable ? `${m.reqSee}` : (canPartial ? `≥${m.minSeeWithPotential}*` : '×'));
+      const stretchCls = (!m.reachable && canPartial) ? 'is-stretch' : '';
+      btn.className = `runway-node ${sel ? 'is-selected' : ''} ${tone} ${stretchCls}`;
+      btn.disabled = !canClick;
+      const seeEl = btn.querySelector('.rn-see');
+      if (seeEl) seeEl.textContent = valText;
+    });
+  }
+
   function updateLiveMetrics(cid) {
     const ctx = getActiveContext();
     updateNavPill(ctx);
-    const rail = $('#rail-slot');
-    if (rail) { rail.innerHTML = renderCommandDeckHTML(ctx); animateKpiIfChanged(); }
-    const semStrip = $('#sem-strip');
-    if (semStrip) semStrip.innerHTML = renderSemStripHTML(ctx);
+    patchCommandDeck(ctx);
 
     const allEvals = [...ctx.evaluations, ...(ctx.auditEval ? [ctx.auditEval] : [])];
     const ev = allEvals.find(e => e.course.slotId === cid);
@@ -984,19 +1146,20 @@
       sumPill.textContent = pills.rightText;
       sumPill.className = `target-summary-pill ${pills.toneCls}`;
     }
+    const miniWrap = document.querySelector(`[data-mini-wrap="${CSS.escape(cid)}"]`);
+    if (miniWrap) miniWrap.classList.toggle('is-empty', ev.cieTotal === null);
     const miniBar = document.querySelector(`[data-mini-runway="${CSS.escape(cid)}"]`);
     if (miniBar) {
       const pct = ev.cieTotal !== null && ev.cieMax > 0 ? Math.min(100, Math.round((ev.cieTotal / ev.cieMax) * 100)) : 0;
       miniBar.style.width = `${pct}%`;
-      miniBar.className = `mini-runway-fill ${ev.isDX || ev.status === 'F' ? 'tone-danger' : (ev.isCieQualifiedNow ? 'tone-safe' : '')}`;
+      miniBar.className = `mini-runway-fill ${ev.isDX || ev.status === 'F' ? 'tone-danger' : (ev.isCieQualifiedNow ? 'tone-safe' : 'tone-blue')}`;
     }
     const cardEl = document.querySelector(`[data-card="${CSS.escape(cid)}"]`);
     if (cardEl) {
       const risk = ev.isDX || ev.status === 'F' || ev.status === 'X';
       cardEl.classList.toggle('is-risk', risk);
     }
-    const tBox = document.querySelector(`[data-target-box="${CSS.escape(cid)}"]`);
-    if (tBox) tBox.outerHTML = renderTargetStripHTML(ev);
+    patchTargetStrip(ev);
     const footEl = document.querySelector(`[data-foot="${CSS.escape(cid)}"]`);
     if (footEl) footEl.outerHTML = renderFootNoteHTML(ev);
 
@@ -1161,7 +1324,7 @@
       <div class="modal-head">
         <div>
           <h2 id="branch-modal-title">${esc(stepTitles[branchDraft.step])}</h2>
-          <div class="modal-sub">Matched to RVCE syllabus PDFs · saved locally in your browser</div>
+          <div class="modal-sub">2025 &amp; 2022 RVCE syllabus</div>
         </div>
         <button type="button" class="btn btn-sm btn-ghost" data-close-modal>Close</button>
       </div>
@@ -1303,7 +1466,7 @@
       <div class="modal-head">
         <div>
           <h2 id="import-modal-title">Import ERP Progress Report</h2>
-          <div class="modal-sub">Runs 100% in your browser · stack multiple PDFs (CIE-1, Quizzes, CIE-2) to merge them</div>
+          <div class="modal-sub">Drop one or more ERP PDFs — Quiz 1, Test 1, Quiz 2 &amp; Test 2 merge automatically</div>
         </div>
         <button type="button" class="btn btn-sm btn-ghost" data-close-modal>Close</button>
       </div>
@@ -1517,7 +1680,7 @@
             <input type="number" class="mark-input" id="cust-credits" min="0" max="12" value="3">
           </label>
           <label class="assess-field">
-            <span class="assess-label"><span>Rubric</span></span>
+            <span class="assess-label"><span>Course Type</span></span>
             <select class="elective-select" id="cust-shape" style="padding:5px 28px 5px 8px">
               <option value="T100">Theory (100 CIE + 100 SEE)</option>
               <option value="TL150">Theory + Lab (150 CIE + 150 SEE)</option>
@@ -1563,7 +1726,7 @@
       <div class="modal-head">
         <div>
           <h2 id="export-modal-title">Summary &amp; Backup</h2>
-          <div class="modal-sub">Everything lives in localStorage — export JSON anytime to move devices</div>
+          <div class="modal-sub">Saved right in your browser — download a backup anytime to move devices</div>
         </div>
         <button type="button" class="btn btn-sm btn-ghost" data-close-modal>Close</button>
       </div>
@@ -1621,7 +1784,7 @@
         <button type="button" class="btn" id="pal-sheet">Exam Target Table</button>
         <button type="button" class="btn" id="pal-theme">Flip ${state.theme === 'dark' ? 'Light' : 'Dark'} Mode</button>
       </div>
-      <div class="modal-sub" style="margin-bottom:8px">Color Seed</div>
+      <div class="modal-sub" style="margin-bottom:8px">Accent color</div>
       <div style="display:flex;flex-wrap:wrap;gap:8px">
         ${SEEDS.map(s => `<button type="button" class="chip-btn ${state.seed === s ? 'active' : ''}" data-seed="${s}">${s[0].toUpperCase() + s.slice(1)}</button>`).join('')}
       </div>
@@ -1639,10 +1802,7 @@
     $('#ico-btn-studio').innerHTML = ICONS.brush;
     $('#ico-drop-overlay').innerHTML = ICONS.upload;
 
-    $('#brand-home').onclick = e => {
-      e.preventDefault();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    };
+    $('#brand-home').onclick = e => { e.preventDefault(); window.scrollTo({ top: 0, behavior: 'smooth' }); };
     $('#btn-branch-switch').onclick = openBranchModal;
     $('#btn-import').onclick = openImportModal;
     $('#btn-cheatsheet').onclick = openCheatSheetModal;
@@ -1690,10 +1850,12 @@
       const seedEl = e.target.closest('button[data-seed]');
       if (seedEl && SEEDS.includes(seedEl.dataset.seed)) {
         const nextSeed = seedEl.dataset.seed;
-        runRadialTransition(seedEl, () => {
-          state.seed = nextSeed;
-          persist(true);
-        });
+        if (nextSeed !== state.seed) {
+          runRadialTransition(seedEl, () => {
+            state.seed = nextSeed;
+            persist(true);
+          });
+        }
         if ($('#palette-modal').classList.contains('open')) openPaletteModal();
         return;
       }
@@ -1771,7 +1933,11 @@
         return;
       }
       const obSem = e.target.closest('[data-ob-sem]');
-      if (obSem) { onboardDraft.sem = Number(obSem.dataset.obSem); renderWorkspace(false); return; }
+      if (obSem) {
+        onboardDraft.sem = Number(obSem.dataset.obSem);
+        document.querySelectorAll('[data-ob-sem]').forEach(b => b.classList.toggle('active', Number(b.dataset.obSem) === onboardDraft.sem));
+        return;
+      }
       if (e.target.closest('#ob-start-btn')) {
         state.scheme = onboardDraft.scheme;
         state.entryType = onboardDraft.entryType;
@@ -1807,9 +1973,7 @@
       const goalPre = e.target.closest('[data-goal-preset]');
       if (goalPre) {
         goalSgpa = Number(goalPre.dataset.goalPreset) || 9.0;
-        const ctx = getActiveContext();
-        const rail = $('#rail-slot');
-        if (rail) rail.innerHTML = renderCommandDeckHTML(ctx);
+        patchCommandDeck(getActiveContext());
         return;
       }
 
@@ -1825,7 +1989,8 @@
             const ent = ensureEntryObj(ctx, c);
             ent.targetGrade = p.grade;
           });
-          persist();
+          state.onboarded = true;
+    persist();
           renderWorkspace(false);
           showToast(`Set targets for ${solved.projectedSgpa.toFixed(2)} SGPA — tweak any subject or undo.`, true);
         }
@@ -1869,7 +2034,8 @@
         pushUndoSnapshot();
         ctx.semEntries = G.makeSampleEntriesForCourses(ctx.resolved.courses, ctx.resolved.auditCourse);
         state.semesters[ctx.ck].entries = ctx.semEntries;
-        persist();
+        state.onboarded = true;
+    persist();
         renderWorkspace(true);
         showToast('Loaded sample marks — mess with them or undo anytime.', true);
         return;
@@ -1878,7 +2044,8 @@
         const ctx = getActiveContext();
         pushUndoSnapshot();
         state.semesters[ctx.ck] = { entries: {} };
-        persist();
+        state.onboarded = true;
+    persist();
         renderWorkspace(true);
         showToast(`Cleared Sem ${ROMAN_SEM[state.sem] || state.sem}.`, true);
         return;
@@ -1947,7 +2114,8 @@
         pushUndoSnapshot();
         state.customCoursesByCtx[ctx.ck] = (state.customCoursesByCtx[ctx.ck] || []).filter(c => c.slotId !== cid && c.id !== cid);
         delete ctx.semEntries[cid];
-        persist();
+        state.onboarded = true;
+    persist();
         renderWorkspace(true);
         showToast('Removed custom course.', true);
         return;
@@ -2138,6 +2306,8 @@
     document.addEventListener('input', e => {
       if (e.target && e.target.id === 'goal-sgpa-slider') {
         goalSgpa = Number(e.target.value) || 9.0;
+        const fillPct = Math.max(0, Math.min(100, ((goalSgpa - 6.0) / 4.0) * 100));
+        e.target.style.setProperty('--fill', `${fillPct.toFixed(1)}%`);
         const pill = $('#goal-val-pill');
         if (pill) pill.textContent = goalSgpa.toFixed(1);
         document.querySelectorAll('.goal-preset').forEach(b => {
@@ -2212,7 +2382,7 @@
         const box = mi.closest('.assess-field');
         if (box) box.classList.remove('is-over-max');
         mi.dispatchEvent(new Event('input', { bubbles: true }));
-        showToast(`Clamped to max /${maxVal}.`, null);
+        showToast(`Max is ${maxVal} — adjusted automatically.`, null);
       }
     }, true);
 
@@ -2335,12 +2505,11 @@
   }
 
   function renderRailOnly() {
-    const ctx = getActiveContext();
-    const rail = $('#rail-slot');
-    if (rail) { rail.innerHTML = renderCommandDeckHTML(ctx); animateKpiIfChanged(); }
+    patchCommandDeck(getActiveContext());
   }
 
   /* Boot */
+  if (root.RVCE_CURSOR) root.RVCE_CURSOR.init();
   if (BG) BG.init($('#bg-canvas'), { mode: state.bgMode, seed: state.seed, theme: state.theme });
   applyAppearanceDOM();
   bindEvents();
