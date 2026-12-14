@@ -326,6 +326,26 @@
     }
   }
 
+  function pulseAt(targetOrX, optY, colorIdx) {
+    if (!ctx || reducedMotion || mode !== 'dots') return;
+    let px = typeof targetOrX === 'number' ? targetOrX : null;
+    let py = typeof optY === 'number' ? optY : null;
+    if (targetOrX && typeof targetOrX === 'object' && targetOrX.getBoundingClientRect) {
+      const r = targetOrX.getBoundingClientRect();
+      px = r.left + r.width * 0.5;
+      py = r.top + r.height * 0.5;
+    }
+    if (!Number.isFinite(px) || !Number.isFinite(py)) return;
+    ripples.push({
+      x: px,
+      y: py,
+      born: performance.now(),
+      colorIdx: Number.isFinite(colorIdx) ? colorIdx % 4 : (ripples.length % 4),
+    });
+    if (ripples.length > 4) ripples.shift();
+    wake();
+  }
+
   function start() {
     if (rafId) cancelAnimationFrame(rafId);
     rafId = requestAnimationFrame(frame);
@@ -338,5 +358,5 @@
     }
   }
 
-  root.RVCE_CANVAS_BG = { init, setOptions };
+  root.RVCE_CANVAS_BG = { init, setOptions, pulseAt };
 })(typeof window !== 'undefined' ? window : globalThis);

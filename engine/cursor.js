@@ -38,9 +38,21 @@
     let visible = false;
     let rafId = null;
     let lastTone = '';
+    let lastTarget = null;
+    let autoscrolling = false;
+    let autoStartTs = 0;
+    let autoScrolled = false;
 
     const INTERACTIVE = 'button, a, [role="button"], .m3-toggle, label.m3-toggle';
     const NATIVE_HIDE = 'input, textarea, select';
+
+    function setAutoscroll(active) {
+      if (autoscrolling === active) return;
+      autoscrolling = active;
+      document.documentElement.classList.toggle('is-autoscrolling', active);
+      wrap.classList.toggle('is-native', active);
+      if (active) wrap.classList.remove('is-down', 'is-hover');
+    }
 
     function pickTone(el) {
       if (!el) return '';
@@ -63,8 +75,8 @@
       rafId = null;
       const dx = tx - rx;
       const dy = ty - ry;
-      rx += dx * 0.24;
-      ry += dy * 0.24;
+      rx += dx * 0.17;
+      ry += dy * 0.17;
       ringPos.style.transform = `translate3d(${rx.toFixed(2)}px, ${ry.toFixed(2)}px, 0)`;
       if (Math.abs(dx) > 0.2 || Math.abs(dy) > 0.2) {
         rafId = requestAnimationFrame(step);
@@ -81,6 +93,7 @@
 
     window.addEventListener('pointermove', e => {
       if (e.pointerType === 'touch') return;
+      if (autoscrolling) return;
       tx = e.clientX;
       ty = e.clientY;
       dotPos.style.transform = `translate3d(${tx}px, ${ty}px, 0)`;
@@ -92,26 +105,63 @@
       }
 
       const target = e.target;
-      if (target && target.closest && target.closest(NATIVE_HIDE)) {
-        wrap.classList.add('is-native');
-        wrap.classList.remove('is-hover');
-        setTone('');
-      } else {
-        wrap.classList.remove('is-native');
-        const hit = target && target.closest ? target.closest(INTERACTIVE) : null;
-        if (hit && !hit.disabled) {
-          wrap.classList.add('is-hover');
-          setTone(pickTone(hit));
-        } else {
+      if (target !== lastTarget || wrap.classList.contains('is-native')) {
+        lastTarget = target;
+        if (target && target.closest && target.closest(NATIVE_HIDE)) {
+          wrap.classList.add('is-native');
           wrap.classList.remove('is-hover');
           setTone('');
+        } else {
+          wrap.classList.remove('is-native');
+          const hit = target && target.closest ? target.closest(INTERACTIVE) : null;
+          if (hit && !hit.disabled) {
+            wrap.classList.add('is-hover');
+            setTone(pickTone(hit));
+          } else {
+            wrap.classList.remove('is-hover');
+            setTone('');
+          }
         }
       }
       wake();
     }, { passive: true });
 
+    window.addEventListener('mousedown', e => {
+      if (autoscrolling) {
+        setAutoscroll(false);
+        return;
+      }
+      if (e.button === 1 && !(e.target && e.target.closest && e.target.closest('#vernier-scroller, a[href]'))) {
+        const canScroll = document.documentElement.scrollHeight > window.innerHeight + 2
+          || Boolean(e.target && e.target.closest && e.target.closest('.modal, .cheat-table-wrap'));
+        if (canScroll) {
+          autoStartTs = performance.now();
+          autoScrolled = false;
+          setAutoscroll(true);
+        }
+      }
+    }, { passive: true });
+
+    window.addEventListener('scroll', () => {
+      if (autoscrolling) autoScrolled = true;
+    }, { passive: true });
+
+    window.addEventListener('mouseup', e => {
+      if (e.button === 1 && autoscrolling && (autoScrolled || performance.now() - autoStartTs > 220)) {
+        setAutoscroll(false);
+      }
+    }, { passive: true });
+
+    window.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && autoscrolling) setAutoscroll(false);
+    }, { passive: true });
+
+    window.addEventListener('blur', () => {
+      if (autoscrolling) setAutoscroll(false);
+    }, { passive: true });
+
     window.addEventListener('pointerdown', e => {
-      if (e.pointerType === 'touch') return;
+      if (e.pointerType === 'touch' || autoscrolling) return;
       wrap.classList.add('is-down');
     }, { passive: true });
 
@@ -121,6 +171,7 @@
 
     document.addEventListener('mouseleave', () => {
       visible = false;
+      setAutoscroll(false);
       wrap.classList.remove('is-visible', 'is-down', 'is-hover');
     });
   }

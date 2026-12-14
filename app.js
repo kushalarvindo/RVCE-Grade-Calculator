@@ -30,6 +30,7 @@
     check:   '<svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" fill="currentColor" fill-opacity=".18" stroke="currentColor" stroke-width="1.7"/><path d="m8.2 12.2 2.6 2.6 5-5.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
     alert:   '<svg viewBox="0 0 24 24" fill="none"><path d="M12 3.8 21 19.5H3L12 3.8Z" fill="currentColor" fill-opacity=".18" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M12 10v4.2M12 17.2h.01" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
     upload:  '<svg viewBox="0 0 24 24" fill="none"><path d="M12 15V5m0 0-4 4m4-4 4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 15.5v2A2.5 2.5 0 0 0 6.5 20h11a2.5 2.5 0 0 0 2.5-2.5v-2" fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
+    reset:   '<svg viewBox="0 0 24 24" fill="none"><path d="M4 12a8 8 0 1 0 2.35-5.65L4 8.7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 4v4.7h4.7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   };
 
   const BG_MODES = [
@@ -110,6 +111,83 @@
   let lastKpiNum = null;
   let kpiAnimId = null;
   let scallopDeg = 0;
+  let moodTapIndex = -1;
+  let resetConfirmTimer = null;
+  let detachVernier = () => {};
+  const segRectCache = {};
+
+  function pickMoodKaomoji(ctx, semSummary, solved) {
+    if (semSummary.dxCount > 0 || semSummary.failCount > 0 || (ctx.auditEval && ctx.auditEval.isDX)) {
+      return { face: '( ; ﹏ ; )', cls: 'mood-danger', hint: 'rough spot — check attendance or CIE cuts' };
+    }
+    if (semSummary.condonationCount > 0 || (semSummary.projectedSgpa !== null && semSummary.projectedSgpa < 6.5)) {
+      return { face: '(；′⌒`)', cls: 'mood-orange', hint: 'watch attendance & minimum cuts' };
+    }
+    if (solved && !solved.achievable) {
+      return { face: '(っ °Д °;)っ', cls: 'mood-warn', hint: 'goal SGPA is above current ceiling' };
+    }
+    if (semSummary.projectedSgpa !== null && semSummary.projectedSgpa >= 9.0) {
+      return { face: '(•̀ ω •́ )✧', cls: 'mood-safe', hint: 'cooking!! keep that momentum' };
+    }
+    if (semSummary.cieReadyCredits === semSummary.totalCredits && semSummary.totalCredits > 0) {
+      return { face: '(ᵔ◡ᵔ)', cls: 'mood-blue', hint: 'all clear for SEE — lock in' };
+    }
+    if (ctx.evaluations.some(e => e.cieTotal !== null || e.entry.targetGrade)) {
+      return { face: '( •̀ᴗ•́ )و', cls: 'mood-blue', hint: 'building your runway' };
+    }
+    return { face: '(·‿·)', cls: '', hint: 'drop an ERP PDF or tap a subject' };
+  }
+
+  function syncSegIndicators(onlyKey) {
+    document.querySelectorAll('.segmented').forEach(seg => {
+      const key = seg.dataset.segKey;
+      if (onlyKey && key !== onlyKey) return;
+      const activeBtn = seg.querySelector('.seg-btn.active');
+      if (!activeBtn) return;
+      let glider = seg.querySelector('.seg-glider');
+      if (!glider) {
+        glider = document.createElement('span');
+        glider.className = 'seg-glider';
+        glider.setAttribute('aria-hidden', 'true');
+        seg.prepend(glider);
+      }
+      seg.classList.add('has-glider');
+      const nextX = activeBtn.offsetLeft;
+      const nextW = activeBtn.offsetWidth;
+      if (!nextW) return;
+      const prev = key ? segRectCache[key] : null;
+      const alreadyMounted = glider.dataset.mounted === '1';
+
+      if (alreadyMounted) {
+        glider.classList.remove('no-anim');
+        glider.style.width = `${nextW}px`;
+        glider.style.transform = `translate3d(${nextX}px, 0, 0)`;
+        glider.classList.add('is-ready');
+      } else if (prev && (prev.x !== nextX || prev.w !== nextW)) {
+        glider.classList.add('no-anim');
+        glider.style.width = `${prev.w}px`;
+        glider.style.transform = `translate3d(${prev.x}px, 0, 0)`;
+        glider.classList.add('is-ready');
+        glider.dataset.mounted = '1';
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            if (!glider.isConnected) return;
+            glider.classList.remove('no-anim');
+            glider.style.width = `${nextW}px`;
+            glider.style.transform = `translate3d(${nextX}px, 0, 0)`;
+          });
+        });
+      } else {
+        glider.classList.add('no-anim');
+        glider.style.width = `${nextW}px`;
+        glider.style.transform = `translate3d(${nextX}px, 0, 0)`;
+        glider.classList.add('is-ready');
+        glider.dataset.mounted = '1';
+        requestAnimationFrame(() => { if (glider.isConnected) glider.classList.remove('no-anim'); });
+      }
+      if (key) segRectCache[key] = { x: nextX, w: nextW };
+    });
+  }
 
   function animateKpiIfChanged() {
     const el = $('#kpi-val');
@@ -125,18 +203,18 @@
     lastKpiNum = targetNum;
     if (kpiAnimId) cancelAnimationFrame(kpiAnimId);
     const startTs = performance.now();
-    const dur = 240;
-    el.classList.remove('is-pop');
-    void el.offsetWidth;
-    el.classList.add('is-pop');
+    const dur = 280;
     const sc = $('#kpi-scallop');
     if (sc) {
-      scallopDeg = (scallopDeg + 24) % 360;
+      scallopDeg += 28;
       sc.style.transform = `rotate(${scallopDeg}deg)`;
+    }
+    if (from < 9.0 && targetNum >= 9.0 && BG && BG.pulseAt) {
+      BG.pulseAt($('#kpi-badge-wrap'), undefined, 1);
     }
     function tick(now) {
       const t = Math.min(1, (now - startTs) / dur);
-      const eased = 1 - Math.pow(1 - t, 3);
+      const eased = 1 - Math.pow(1 - t, 4);
       el.textContent = (from + (targetNum - from) * eased).toFixed(2);
       if (t < 1) kpiAnimId = requestAnimationFrame(tick);
       else { el.textContent = targetNum.toFixed(2); kpiAnimId = null; }
@@ -292,9 +370,8 @@
   function updateNavPill(ctx) {
     const brShort = ctx.br ? ctx.br.short : state.branch;
     const entryTag = state.entryType === 'lateral' ? ' · Lateral' : '';
-    const cycTag = ctx.resolved.cycleName ? ` · ${ctx.resolved.cycleName.replace(' Cycle', '')}` : '';
     $('#nav-ctx-code').textContent = state.branch;
-    $('#nav-ctx-label').textContent = `${state.scheme} · ${brShort}${entryTag} · Sem ${ROMAN_SEM[state.sem] || state.sem}${cycTag}`;
+    $('#nav-ctx-label').textContent = `${state.scheme} · ${brShort}${entryTag}`;
   }
 
   function renderSemStripHTML(ctx) {
@@ -311,7 +388,7 @@
     return `
       <div class="sem-heading">
         <h1>${esc(brName)} · Sem ${ROMAN_SEM[state.sem] || state.sem}</h1>
-        <span class="meta-line mono">${ctx.resolved.officialCredits} credits · ${esc(state.scheme)}${esc(cycTag)}</span>
+        <span class="meta-line mono">${ctx.resolved.officialCredits} credits${esc(cycTag)}</span>
         ${emptyNotice}
       </div>
       <div class="sem-subactions">
@@ -319,7 +396,8 @@
           <button type="button" class="chip-btn" id="btn-swap-cycle" title="Switch Physics / Chemistry cycle">
             ${icon('sliders', 'ico-sm')} Swap Cycle
           </button>` : ''}
-        <div class="segmented" role="tablist" aria-label="Semester">
+        <div class="segmented" data-seg-key="sem" role="tablist" aria-label="Semester">
+          <span class="seg-glider" aria-hidden="true"></span>
           ${semBtns}
         </div>
         ${canAddSem ? `<button type="button" class="chip-btn" id="btn-add-sem">+ Sem</button>` : ''}
@@ -343,7 +421,7 @@
         <button type="button" class="btn btn-primary btn-sm" id="btn-apply-goal-plan">Auto-fill</button>`;
     }
     return `
-      <span>Best possible right now is <strong>${solved.maxPossibleSgpa.toFixed(2)}</strong></span>
+      <span>Max right now: <strong>${solved.maxPossibleSgpa.toFixed(2)}</strong> <span class="kaomoji-inline" aria-hidden="true">(；′⌒\`)</span></span>
       <button type="button" class="btn btn-sm" id="btn-apply-goal-plan">Set max</button>`;
   }
 
@@ -511,10 +589,11 @@
     const solved = G.solveTargetSgpa ? G.solveTargetSgpa(evaluations, goalSgpa) : null;
     const goalWarnCls = solved && !solved.achievable ? 'is-warn' : '';
     const fillPct = Math.max(0, Math.min(100, ((goalSgpa - 6.0) / 4.0) * 100));
+    const mood = pickMoodKaomoji(ctx, semSummary, solved);
 
     return {
       evaluations, cgpaSummary, kpiNum, kpiClass, tierCls, metaTop, metaBot,
-      statusCls, statusMsg, statusIco, clutchHtml, hasAnyInput, goalWarnCls, fillPct, setCount, tot,
+      statusCls, statusMsg, statusIco, clutchHtml, hasAnyInput, goalWarnCls, fillPct, setCount, tot, mood,
     };
   }
 
@@ -531,18 +610,20 @@
         <div class="hero-main-row">
           <div class="hero-score-col">
             <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-              <div class="segmented" role="tablist" aria-label="SGPA or CGPA">
+              <div class="segmented" data-seg-key="mode" role="tablist" aria-label="SGPA or CGPA">
+                <span class="seg-glider" aria-hidden="true"></span>
                 <button type="button" class="seg-btn ${state.mode === 'sgpa' ? 'active' : ''}" data-mode="sgpa">SGPA</button>
                 <button type="button" class="seg-btn ${state.mode === 'cgpa' ? 'active' : ''}" data-mode="cgpa">CGPA</button>
               </div>
               <button type="button" class="chip-btn" id="btn-open-prior">
                 ${icon('sliders', 'ico-sm')} <span id="prior-btn-label">${m.cgpaSummary.priorConfigured ? `Prior ${m.cgpaSummary.priorCgpa.toFixed(2)}` : 'Past semesters'}</span>
               </button>
+              <button type="button" class="chip-btn mood-pill ${m.mood.cls}" id="mood-kaomoji-pill" title="${esc(m.mood.hint)} · tap to cycle">${esc(m.mood.face)}</button>
             </div>
 
             <div class="hero-score-line">
               <div class="kpi-badge-wrap ${m.tierCls}" id="kpi-badge-wrap">
-                <span class="kpi-scallop" id="kpi-scallop" style="transform:rotate(${scallopDeg}deg)" aria-hidden="true">${ICONS.scallop}</span>
+                <span class="kpi-scallop-spin" aria-hidden="true"><span class="kpi-scallop" id="kpi-scallop" style="transform:rotate(${scallopDeg}deg)">${ICONS.scallop}</span></span>
                 <div class="${m.kpiClass}" id="kpi-val">${m.kpiNum}</div>
               </div>
               <div style="display:flex;flex-direction:column;gap:2px">
@@ -554,7 +635,7 @@
 
           <div class="goal-box">
             <div class="goal-top">
-              <span class="goal-label">${icon('target', 'ico-sm')} Target SGPA <span class="goal-val-pill" id="goal-val-pill">${goalSgpa.toFixed(1)}</span></span>
+              <span class="goal-label">${icon('target', 'ico-sm')} Target SGPA · <span class="goal-val-readout" id="goal-val-pill">${goalSgpa.toFixed(1)}</span></span>
               <div class="goal-presets" role="group" aria-label="Quick goals">
                 ${[8.5, 9.0, 9.5].map(v => `<button type="button" class="goal-preset ${Math.abs(goalSgpa - v) < 0.05 ? 'active' : ''}" data-goal-preset="${v}">${v.toFixed(1)}</button>`).join('')}
               </div>
@@ -594,19 +675,28 @@
     `;
   }
 
-  function patchCommandDeck(ctx) {
+  function patchCommandDeck(ctx, syncTabs = false) {
     if (!$('#kpi-val')) {
       const rail = $('#rail-slot');
-      if (rail) { rail.innerHTML = renderCommandDeckHTML(ctx); animateKpiIfChanged(); }
+      if (rail) { rail.innerHTML = renderCommandDeckHTML(ctx); syncSegIndicators('mode'); animateKpiIfChanged(); }
       return;
     }
     const m = computeDeckModel(ctx);
 
-    document.querySelectorAll('#rail-slot [data-mode]').forEach(btn => {
-      btn.classList.toggle('active', btn.dataset.mode === state.mode);
-    });
+    if (syncTabs) {
+      document.querySelectorAll('#rail-slot [data-mode]').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.mode === state.mode);
+      });
+      syncSegIndicators('mode');
+    }
     const priorLbl = $('#prior-btn-label');
     if (priorLbl) priorLbl.textContent = m.cgpaSummary.priorConfigured ? `Prior ${m.cgpaSummary.priorCgpa.toFixed(2)}` : 'Past semesters';
+    const moodBtn = $('#mood-kaomoji-pill');
+    if (moodBtn && moodTapIndex < 0) {
+      moodBtn.className = `chip-btn mood-pill ${m.mood.cls}`;
+      moodBtn.textContent = m.mood.face;
+      moodBtn.title = `${m.mood.hint} · tap to cycle`;
+    }
 
     const badge = $('#kpi-badge-wrap');
     if (badge) badge.className = `kpi-badge-wrap ${m.tierCls}`;
@@ -629,27 +719,33 @@
     });
     const goalRow = $('#goal-summary-row');
     if (goalRow) {
-      goalRow.className = `goal-foot ${m.goalWarnCls}`;
-      goalRow.innerHTML = renderGoalSummaryHTML(ctx);
+      const nextWarnCls = `goal-foot ${m.goalWarnCls}`;
+      if (goalRow.className !== nextWarnCls) goalRow.className = nextWarnCls;
+      const nextGoalHtml = renderGoalSummaryHTML(ctx);
+      if (goalRow.innerHTML !== nextGoalHtml) goalRow.innerHTML = nextGoalHtml;
     }
 
     const mc = $('#mosaic-count');
-    if (mc) mc.textContent = `${m.setCount}/${m.evaluations.length} set · tap a bar to jump`;
+    const nextMc = `${m.setCount}/${m.evaluations.length} set · tap a bar to jump`;
+    if (mc && mc.textContent !== nextMc) mc.textContent = nextMc;
     m.evaluations.forEach(ev => {
       const seg = document.querySelector(`#credit-mosaic [data-jump-card="${CSS.escape(ev.course.slotId)}"]`);
       if (!seg) return;
       const segMeta = formatMosaicSegMeta(ev);
-      seg.className = `mosaic-seg ${segMeta.tone}`;
-      seg.title = segMeta.tip;
-      seg.setAttribute('aria-label', `${ev.course.code} ${segMeta.label}`);
+      const nextCls = `mosaic-seg ${segMeta.tone}`;
+      if (seg.className !== nextCls) seg.className = nextCls;
+      if (seg.title !== segMeta.tip) seg.title = segMeta.tip;
+      const nextAria = `${ev.course.code} ${segMeta.label}`;
+      if (seg.getAttribute('aria-label') !== nextAria) seg.setAttribute('aria-label', nextAria);
     });
 
     const clutchSlot = $('#hero-clutch-slot');
     if (clutchSlot && clutchSlot.innerHTML !== m.clutchHtml) clutchSlot.innerHTML = m.clutchHtml;
 
     const stEl = $('#hero-status-line');
-    if (stEl) {
+    if (stEl && (stEl.className !== m.statusCls || stEl.dataset.msg !== m.statusMsg)) {
       stEl.className = m.statusCls;
+      stEl.dataset.msg = m.statusMsg;
       stEl.innerHTML = `${icon(m.statusIco, 'ico-sm')}<span>${esc(m.statusMsg)}</span>`;
     }
     const actEl = $('#hero-footer-action');
@@ -734,8 +830,9 @@
     const cid = course.slotId;
     const field = (label, max, key, val, dropped, placeholder = '—') => {
       const overMax = val !== null && val !== undefined && Number(val) > max;
+      const optCls = (key === 'reQuiz' || key === 'imp') ? 'is-opt-field' : '';
       return `
-        <label class="assess-field ${dropped ? 'is-dropped' : ''} ${overMax ? 'is-over-max' : ''}">
+        <label class="assess-field ${optCls} ${dropped ? 'is-dropped' : ''} ${overMax ? 'is-over-max' : ''}">
           <span class="assess-label"><span>${esc(label)}${dropped ? ' · drop' : ''}</span><span>/${max}</span></span>
           <input class="mark-input" type="number" step="0.5" min="0" max="${max}" placeholder="${placeholder}"
             data-cid="${esc(cid)}" data-field="${esc(key)}" data-max="${max}" value="${val === null || val === undefined ? '' : val}">
@@ -1039,9 +1136,8 @@
     const pills = formatCourseSummaryPills(ev);
     const catCls = c.isAudit ? 'cat-audit' : (ev.spec.hasLab && ev.spec.hasTheory ? 'cat-integrated' : (ev.spec.hasLab ? 'cat-lab' : 'cat-theory'));
     const riskCls = (ev.isDX || ev.status === 'F' || ev.status === 'X') ? 'is-risk' : '';
-    const attPill = ev.rc.attendance !== null
-      ? `<span class="pill ${ev.attStatus === 'nsar' ? 'pill-danger' : (ev.attStatus === 'condonation' ? 'pill-orange' : 'pill-safe')}">${ev.rc.attendance}%</span>`
-      : '';
+    const attCls = ev.attStatus === 'nsar' ? 'pill-danger' : (ev.attStatus === 'condonation' ? 'pill-orange' : 'pill-safe');
+    const attPill = `<span class="pill ${attCls}" data-att-pill="${esc(cid)}" ${ev.rc.attendance === null ? 'hidden' : ''}>${ev.rc.attendance !== null ? `${ev.rc.attendance}%` : ''}</span>`;
 
     return `
       <article class="card ${exp ? 'is-expanded' : ''} ${riskCls}" style="--i:${idx + 1}" data-card="${esc(cid)}">
@@ -1077,6 +1173,7 @@
   }
 
   function renderWorkspace(animate = false) {
+    detachVernier();
     const ctx = getActiveContext();
     updateNavPill(ctx);
     const app = $('#app');
@@ -1110,10 +1207,12 @@
         </div>
       </section>
     `;
+    syncSegIndicators();
     animateKpiIfChanged();
   }
 
   function rerenderCardOnly(cid) {
+    detachVernier();
     const ctx = getActiveContext();
     const allEvals = [...ctx.evaluations, ...(ctx.auditEval ? [ctx.auditEval] : [])];
     const ev = allEvals.find(e => e.course.slotId === cid);
@@ -1164,6 +1263,7 @@
   }
 
   function updateLiveMetrics(cid) {
+    moodTapIndex = -1;
     const ctx = getActiveContext();
     updateNavPill(ctx);
     patchCommandDeck(ctx);
@@ -1173,6 +1273,17 @@
     if (!ev) return;
 
     const pills = formatCourseSummaryPills(ev);
+    const attPill = document.querySelector(`[data-att-pill="${CSS.escape(cid)}"]`);
+    if (attPill) {
+      if (ev.rc.attendance === null) {
+        attPill.hidden = true;
+        attPill.textContent = '';
+      } else {
+        attPill.hidden = false;
+        attPill.textContent = `${ev.rc.attendance}%`;
+        attPill.className = `pill ${ev.attStatus === 'nsar' ? 'pill-danger' : (ev.attStatus === 'condonation' ? 'pill-orange' : 'pill-safe')}`;
+      }
+    }
     const ciePill = document.querySelector(`[data-cie-pill="${CSS.escape(cid)}"]`);
     if (ciePill) ciePill.textContent = pills.cieText;
     const sumPill = document.querySelector(`[data-sum-pill="${CSS.escape(cid)}"]`);
@@ -1204,7 +1315,14 @@
       if (!inp) return;
       const box = inp.closest('.assess-field');
       const isDrop = (ev.rc.droppedQuiz === fKey || ev.rc.droppedTest === fKey);
-      if (box) box.classList.toggle('is-dropped', isDrop);
+      if (box) {
+        const wasDrop = box.classList.contains('is-dropped');
+        box.classList.toggle('is-dropped', isDrop);
+        if (isDrop && !wasDrop) {
+          box.classList.remove('is-just-dropped');
+          requestAnimationFrame(() => { if (box.isConnected) box.classList.add('is-just-dropped'); });
+        }
+      }
     });
   }
 
@@ -1215,6 +1333,7 @@
     if (el) el.classList.add('open');
   }
   function closeAllModals() {
+    detachVernier();
     document.querySelectorAll('.modal-backdrop.open').forEach(m => m.classList.remove('open'));
   }
 
@@ -1415,7 +1534,7 @@
 
     let alertsHtml = '';
     if (importSession.error) {
-      alertsHtml += `<div class="imp-alert is-danger"><span>${esc(importSession.error)}</span></div>`;
+      alertsHtml += `<div class="imp-alert is-danger"><span>${esc(importSession.error)} <span class="kaomoji-inline" aria-hidden="true">(っ- ‸ - ς)</span></span></div>`;
     }
     if (plan) {
       if (plan.mismatchSuggestion) {
@@ -1576,10 +1695,13 @@
       updatedSubjects++;
     });
 
+    const wasOnboarded = state.onboarded;
     state.onboarded = true;
+    moodTapIndex = -1;
     persist();
     closeAllModals();
-    renderWorkspace(true);
+    renderWorkspace(!wasOnboarded);
+    if (BG && BG.pulseAt) setTimeout(() => BG.pulseAt($('#kpi-badge-wrap'), undefined, 1), 160);
     showToast(`Filled marks for ${updatedSubjects} subject${updatedSubjects === 1 ? '' : 's'}.`, true);
   }
 
@@ -1776,13 +1898,10 @@
         <button type="button" class="btn btn-sm btn-ghost" data-close-modal>Close</button>
       </div>
       <pre id="export-pre">${esc(textReport)}</pre>
-      <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px">
-        <div style="display:flex;gap:8px;flex-wrap:wrap">
-          <button type="button" class="btn btn-primary" id="btn-copy-summary">${icon('copy', 'ico-sm')} Copy Text</button>
-          <button type="button" class="btn" id="btn-dl-json">Export JSON</button>
-          <button type="button" class="btn" id="btn-ul-json">Restore JSON</button>
-        </div>
-        <button type="button" class="btn btn-danger" id="btn-reset-all">Reset Everything</button>
+      <div style="display:flex;justify-content:flex-start;flex-wrap:wrap;gap:8px">
+        <button type="button" class="btn btn-primary" id="btn-copy-summary">${icon('copy', 'ico-sm')} Copy Text</button>
+        <button type="button" class="btn" id="btn-dl-json">Export JSON</button>
+        <button type="button" class="btn" id="btn-ul-json">Restore JSON</button>
       </div>
     `;
     openModal('export-modal');
@@ -1844,6 +1963,7 @@
     $('#ico-btn-sheet').innerHTML = ICONS.table;
     $('#ico-btn-export').innerHTML = ICONS.copy;
     $('#ico-btn-rules').innerHTML = ICONS.sliders;
+    $('#ico-btn-reset').innerHTML = ICONS.reset;
     $('#ico-btn-studio').innerHTML = ICONS.brush;
     $('#ico-drop-overlay').innerHTML = ICONS.upload;
 
@@ -1858,6 +1978,12 @@
     const studioWrap = $('#appearance-studio');
     const studioBtn = $('#btn-studio-toggle');
     const studioTray = $('#studio-tray');
+    function closeStudio() {
+      if (!studioWrap.classList.contains('is-open')) return;
+      studioWrap.classList.remove('is-open');
+      studioBtn.setAttribute('aria-expanded', 'false');
+      studioTray.setAttribute('aria-hidden', 'true');
+    }
     studioBtn.onclick = e => {
       e.stopPropagation();
       const open = studioWrap.classList.toggle('is-open');
@@ -1881,11 +2007,7 @@
 
     /* Global click delegation */
     document.addEventListener('click', e => {
-      if (studioWrap.classList.contains('is-open') && !studioWrap.contains(e.target)) {
-        studioWrap.classList.remove('is-open');
-        studioBtn.setAttribute('aria-expanded', 'false');
-        studioTray.setAttribute('aria-hidden', 'true');
-      }
+      if (!studioWrap.contains(e.target)) closeStudio();
 
       if (e.target.matches('.modal-backdrop') || e.target.closest('[data-close-modal]')) {
         closeAllModals();
@@ -1907,9 +2029,24 @@
 
       const modeBtn = e.target.closest('[data-mode]');
       if (modeBtn) {
+        moodTapIndex = -1;
         state.mode = modeBtn.dataset.mode;
         persist(true);
-        renderRailOnly();
+        patchCommandDeck(getActiveContext(), true);
+        return;
+      }
+
+      if (e.target.closest('#mood-kaomoji-pill')) {
+        const pill = $('#mood-kaomoji-pill');
+        if (!pill) return;
+        const m = computeDeckModel(getActiveContext());
+        const extras = [';)', '(•‿•)', '(ᵔ◡ᵔ)', '- _ -', '^ _ ^', '(｡•́︿•̀｡)', '( ; ﹏ ; )', '(っ °Д °;)っ'].filter(f => f !== m.mood.face);
+        const faces = [m.mood.face, ...extras];
+        moodTapIndex = moodTapIndex < 0 ? 1 : (moodTapIndex + 1) % faces.length;
+        pill.textContent = faces[moodTapIndex];
+        pill.classList.remove('is-wink');
+        requestAnimationFrame(() => { if (pill.isConnected) pill.classList.add('is-wink'); });
+        setTimeout(() => pill.classList.remove('is-wink'), 200);
         return;
       }
 
@@ -1933,17 +2070,18 @@
 
       const semBtn = e.target.closest('[data-sem]');
       if (semBtn && semBtn.closest('#sem-strip')) {
+        moodTapIndex = -1;
         state.sem = Number(semBtn.dataset.sem);
         expandedCards.clear();
         autoExpandedOnce = false;
         persist(true);
-        renderWorkspace(true);
+        renderWorkspace(false);
         return;
       }
       if (e.target.closest('#btn-swap-cycle')) {
         state.cycleOrder = state.cycleOrder === 'chem_first' ? 'phys_first' : 'chem_first';
         persist(true);
-        renderWorkspace(true);
+        renderWorkspace(false);
         return;
       }
       if (e.target.closest('#btn-add-sem')) {
@@ -1955,7 +2093,7 @@
           state.extraSemesters[key].push(nextSem);
           state.sem = nextSem;
           persist(true);
-          renderWorkspace(true);
+          renderWorkspace(false);
         }
         return;
       }
@@ -2053,8 +2191,7 @@
           const trig = card.querySelector('.card-trigger');
           if (trig) trig.setAttribute('aria-expanded', 'true');
           card.classList.remove('is-spotlight');
-          void card.offsetWidth;
-          card.classList.add('is-spotlight');
+          requestAnimationFrame(() => { if (card.isConnected) card.classList.add('is-spotlight'); });
           setTimeout(() => card.classList.remove('is-spotlight'), 1150);
           card.scrollIntoView({ behavior: 'smooth', block: 'center' });
         }
@@ -2075,23 +2212,25 @@
       if (e.target.closest('#btn-open-prior')) { openPriorModal(); return; }
       if (e.target.closest('#btn-add-custom')) { openCustomModal(); return; }
       if (e.target.closest('#rail-btn-sample')) {
+        moodTapIndex = -1;
         const ctx = getActiveContext();
         pushUndoSnapshot();
         ctx.semEntries = G.makeSampleEntriesForCourses(ctx.resolved.courses, ctx.resolved.auditCourse);
         state.semesters[ctx.ck].entries = ctx.semEntries;
         state.onboarded = true;
-    persist();
-        renderWorkspace(true);
+        persist();
+        renderWorkspace(false);
         showToast('Loaded sample marks — mess with them or undo anytime.', true);
         return;
       }
       if (e.target.closest('#rail-btn-clear')) {
+        moodTapIndex = -1;
         const ctx = getActiveContext();
         pushUndoSnapshot();
         state.semesters[ctx.ck] = { entries: {} };
         state.onboarded = true;
-    persist();
-        renderWorkspace(true);
+        persist();
+        renderWorkspace(false);
         showToast(`Cleared Sem ${ROMAN_SEM[state.sem] || state.sem}.`, true);
         return;
       }
@@ -2107,6 +2246,10 @@
           const isExp = expandedCards.has(cid);
           card.classList.toggle('is-expanded', isExp);
           expBtn.setAttribute('aria-expanded', isExp ? 'true' : 'false');
+          if (!isExp && document.activeElement && card.contains(document.activeElement)) {
+            document.activeElement.blur();
+            detachVernier();
+          }
         }
         return;
       }
@@ -2321,15 +2464,41 @@
         return;
       }
       if (e.target.closest('#btn-ul-json')) { $('#json-restore-input')?.click(); return; }
-      if (e.target.closest('#btn-reset-all')) {
-        pushUndoSnapshot();
+      if (e.target.closest('#btn-top-reset')) {
+        const resetBtn = $('#btn-top-reset');
+        const lbl = $('#lbl-btn-reset');
+        if (resetBtn && resetBtn.dataset.confirm !== '1') {
+          resetBtn.dataset.confirm = '1';
+          resetBtn.classList.add('is-confirming');
+          if (lbl) lbl.textContent = 'Are you sure?';
+          clearTimeout(resetConfirmTimer);
+          resetConfirmTimer = setTimeout(() => {
+            if (resetBtn.isConnected) {
+              delete resetBtn.dataset.confirm;
+              resetBtn.classList.remove('is-confirming');
+              if (lbl) lbl.textContent = 'Reset';
+            }
+          }, 5000);
+          return;
+        }
+        clearTimeout(resetConfirmTimer);
+        if (resetBtn) {
+          delete resetBtn.dataset.confirm;
+          resetBtn.classList.remove('is-confirming');
+          if (lbl) lbl.textContent = 'Reset';
+        }
+        moodTapIndex = -1;
+        expandedCards.clear();
+        autoExpandedOnce = false;
+        undoSnapshot = null;
         state = G.defaultState();
         state.onboarded = false;
+        try { localStorage.removeItem(G.STORAGE_KEY); } catch {}
         persist(true);
         closeAllModals();
         applyAppearanceDOM();
-        renderWorkspace(true);
-        showToast('Reset everything cleanly.', true);
+        renderWorkspace(false);
+        showToast('All saved data wiped cleanly.', null);
         return;
       }
 
@@ -2359,6 +2528,14 @@
           b.classList.toggle('active', Math.abs(Number(b.dataset.goalPreset) - goalSgpa) < 0.05);
         });
         const ctx = getActiveContext();
+        moodTapIndex = -1;
+        const m = computeDeckModel(ctx);
+        const moodBtn = $('#mood-kaomoji-pill');
+        if (moodBtn) {
+          moodBtn.className = `chip-btn mood-pill ${m.mood.cls}`;
+          moodBtn.textContent = m.mood.face;
+          moodBtn.title = `${m.mood.hint} · tap to cycle`;
+        }
         const row = $('#goal-summary-row');
         if (row) {
           const solved = G.solveTargetSgpa ? G.solveTargetSgpa(ctx.evaluations, goalSgpa) : null;
@@ -2539,14 +2716,335 @@
 
     document.addEventListener('keydown', e => {
       if (e.key === 'Escape') {
+        if (dialInput && document.activeElement === dialInput) dialInput.blur();
+        detachVernier();
         closeAllModals();
-        studioWrap.classList.remove('is-open');
+        closeStudio();
       }
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
         openPaletteModal();
       }
     });
+
+    let segResizeTimer = null;
+    window.addEventListener('resize', () => {
+      clearTimeout(segResizeTimer);
+      segResizeTimer = setTimeout(syncSegIndicators, 90);
+    }, { passive: true });
+
+    /* Vertical Frosted Vernier Scroller Pill — Apple-style continuous spring ruler */
+    const VERNIER_PITCH = 7;
+    const vernierDock = document.createElement('div');
+    vernierDock.className = 'vernier-dock';
+    vernierDock.id = 'vernier-scroller';
+    vernierDock.innerHTML = `
+      <span class="vernier-readout" id="vernier-readout">—</span>
+      <div class="vernier-pill" id="vernier-pill" role="slider" aria-label="Scroll or drag up and down to adjust mark" title="Scroll or drag up/down to change value">
+        <div class="vernier-mask">
+          <div class="vernier-track" id="vernier-track"></div>
+        </div>
+        <div class="vernier-needle" aria-hidden="true"></div>
+      </div>
+    `;
+    const vernierPill = vernierDock.querySelector('#vernier-pill');
+    const vernierTrack = vernierDock.querySelector('#vernier-track');
+    const vernierReadout = vernierDock.querySelector('#vernier-readout');
+
+    let dialInput = null;
+    let dialDragging = false;
+    let dialTrackKey = '';
+    let dialLimits = { min: 0, max: 100, tickUnit: 1, minUnits: 0, maxUnits: 100, majorEvery: 5, midEvery: 0, precision: 0 };
+    let displayUnits = 0;
+    let targetUnits = 0;
+    let velUnits = 0;
+    let dialRafId = null;
+    let dialLastTs = 0;
+    let wheelSnapTimer = null;
+    let internalInputSync = false;
+
+    const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+
+    function getDialLimits(inp) {
+      const min = Number.isFinite(Number(inp.min)) && inp.min !== '' ? Number(inp.min) : 0;
+      const max = Number.isFinite(Number(inp.dataset.max || inp.max)) && (inp.dataset.max || inp.max) !== '' ? Number(inp.dataset.max || inp.max) : 100;
+      const rawStep = Number(inp.step);
+      const step = Number.isFinite(rawStep) && rawStep > 0 ? rawStep : 1;
+      const tickUnit = (max <= 20 && step === 0.5) ? 0.5 : (step === 0.01 ? 0.1 : 1);
+      const majorEvery = tickUnit === 0.5 ? 2 : (tickUnit === 0.1 ? 10 : 5);
+      const midEvery = tickUnit === 0.1 ? 5 : 0;
+      const minUnits = Math.round(min / tickUnit);
+      const maxUnits = Math.round(max / tickUnit);
+      const precision = tickUnit < 0.1 ? 2 : (tickUnit < 1 ? 1 : 0);
+      return { min, max, step, tickUnit, minUnits, maxUnits, majorEvery, midEvery, precision };
+    }
+
+    function getFieldLabel(inp) {
+      const lbl = inp?.closest('.assess-field')?.querySelector('.assess-label span:first-child')?.textContent || 'Mark';
+      const cleaned = lbl.replace(/\s*·\s*drop$/, '').trim();
+      if (cleaned === 'Completed Prior Credits') return 'Prior Cr';
+      if (cleaned === 'Prior CGPA') return 'Prior CGPA';
+      return cleaned;
+    }
+
+    function ensureDialTrack(lim) {
+      const key = `${lim.minUnits}:${lim.maxUnits}:${lim.majorEvery}:${lim.midEvery}`;
+      if (dialTrackKey === key) return;
+      dialTrackKey = key;
+      const frag = document.createDocumentFragment();
+      for (let idx = lim.minUnits; idx <= lim.maxUnits; idx++) {
+        const sp = document.createElement('span');
+        const isMajor = Math.abs(idx) % lim.majorEvery === 0;
+        const isMid = !isMajor && lim.midEvery > 0 && Math.abs(idx) % lim.midEvery === 0;
+        sp.className = isMajor ? 'vernier-tick is-major' : (isMid ? 'vernier-tick is-mid' : 'vernier-tick');
+        sp.style.top = `${(-idx * VERNIER_PITCH).toFixed(1)}px`;
+        frag.appendChild(sp);
+      }
+      vernierTrack.replaceChildren(frag);
+    }
+
+    function paintDialPosition() {
+      vernierTrack.style.transform = `translate3d(0, ${(displayUnits * VERNIER_PITCH).toFixed(2)}px, 0)`;
+    }
+
+    function updateDialReadout(valNum) {
+      if (!dialInput) return;
+      const { min, max } = dialLimits;
+      const showVal = valNum !== undefined ? valNum : G.numOrNull(dialInput.value);
+      vernierReadout.textContent = `${getFieldLabel(dialInput)} · ${showVal === null ? '—' : showVal}/${max}`;
+      vernierPill.setAttribute('aria-valuemin', String(min));
+      vernierPill.setAttribute('aria-valuemax', String(max));
+      vernierPill.setAttribute('aria-valuenow', String(showVal === null ? min : showVal));
+    }
+
+    function commitTickUnits(units) {
+      if (!dialInput) return;
+      const { min, max, tickUnit, minUnits, maxUnits, precision } = dialLimits;
+      const clampedUnits = clamp(Math.round(units), minUnits, maxUnits);
+      const next = clamp(Number((clampedUnits * tickUnit).toFixed(precision)), min, max);
+      const cur = G.numOrNull(dialInput.value);
+      if (cur !== next || dialInput.value === '') {
+        internalInputSync = true;
+        dialInput.value = String(next);
+        dialInput.dispatchEvent(new Event('input', { bubbles: true }));
+        internalInputSync = false;
+      }
+      updateDialReadout(next);
+    }
+
+    function stopDialMotion() {
+      if (dialRafId) { cancelAnimationFrame(dialRafId); dialRafId = null; }
+      clearTimeout(wheelSnapTimer);
+      wheelSnapTimer = null;
+      velUnits = 0;
+      vernierPill.classList.remove('is-moving');
+    }
+
+    function stepDialPhysics(now) {
+      dialRafId = null;
+      if (!dialInput || !dialInput.isConnected || !vernierDock.isConnected) {
+        detachDial();
+        return;
+      }
+      const reduced = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+      if (reduced) {
+        displayUnits = targetUnits;
+        velUnits = 0;
+        paintDialPosition();
+        vernierPill.classList.remove('is-moving');
+        return;
+      }
+      const dt = Math.min(0.032, Math.max(0.004, (now - (dialLastTs || now)) / 1000));
+      dialLastTs = now;
+
+      // Critically damped Apple spring (zeta = 1.0 -> silky smooth deceleration, zero vibration)
+      const omega = dialDragging ? 34 : 13.5;
+      const disp = displayUnits - targetUnits;
+      const expTerm = Math.exp(-omega * dt);
+      const nextDisp = (disp + (velUnits + omega * disp) * dt) * expTerm;
+      const nextVel = (velUnits - (velUnits + omega * disp) * omega * dt) * expTerm;
+      displayUnits = targetUnits + nextDisp;
+      velUnits = nextVel;
+      paintDialPosition();
+
+      const settled = Math.abs(displayUnits - targetUnits) < 0.002 && Math.abs(velUnits) < 0.01;
+      if (settled && !dialDragging) {
+        displayUnits = targetUnits;
+        velUnits = 0;
+        paintDialPosition();
+        vernierPill.classList.remove('is-moving');
+      } else {
+        vernierPill.classList.add('is-moving');
+        dialRafId = requestAnimationFrame(stepDialPhysics);
+      }
+    }
+
+    function wakeDialPhysics() {
+      if (!dialRafId) {
+        dialLastTs = performance.now();
+        dialRafId = requestAnimationFrame(stepDialPhysics);
+      }
+    }
+
+    function syncDialRuler(inp, instant = false) {
+      if (!inp || !inp.isConnected || !vernierDock.isConnected) { detachDial(); return; }
+      dialLimits = getDialLimits(inp);
+      ensureDialTrack(dialLimits);
+      const raw = G.numOrNull(inp.value);
+      const base = raw === null ? dialLimits.min : raw;
+      const nextUnits = clamp(base / dialLimits.tickUnit, dialLimits.minUnits, dialLimits.maxUnits);
+      targetUnits = nextUnits;
+      if (instant) {
+        stopDialMotion();
+        displayUnits = nextUnits;
+        paintDialPosition();
+      } else {
+        wakeDialPhysics();
+      }
+      updateDialReadout(raw);
+    }
+
+    function detachDial() {
+      dialDragging = false;
+      dialInput = null;
+      stopDialMotion();
+      vernierPill.classList.remove('is-dragging');
+      if (vernierDock.isConnected) vernierDock.remove();
+    }
+    detachVernier = detachDial;
+
+    document.addEventListener('focusin', e => {
+      const inp = e.target && e.target.closest ? e.target.closest('.assess-field input[type="number"].mark-input') : null;
+      if (!inp || inp.closest('.card:not(.is-expanded)')) return;
+      const sameInput = inp === dialInput && vernierDock.isConnected;
+      dialInput = inp;
+      if (!vernierDock.isConnected) document.body.appendChild(vernierDock);
+      syncDialRuler(inp, !sameInput);
+    });
+
+    document.addEventListener('focusout', () => {
+      requestAnimationFrame(() => {
+        if (dialDragging) return;
+        const active = document.activeElement;
+        if (!active || !active.closest || !active.closest('.assess-field') || !active.matches('input[type="number"].mark-input')) {
+          detachDial();
+        }
+      });
+    });
+
+    document.addEventListener('input', e => {
+      if (dialInput && e.target === dialInput && !internalInputSync) {
+        syncDialRuler(dialInput, false);
+      }
+    });
+
+    document.addEventListener('wheel', e => {
+      if (!dialInput || !vernierDock.isConnected) return;
+      const activeField = dialInput.closest('.assess-field');
+      const onRuler = e.target === vernierPill || (e.target.closest && e.target.closest('#vernier-scroller'));
+      const onActiveField = e.target === dialInput || (activeField && activeField.contains(e.target));
+      if (!onRuler && !onActiveField) return;
+      e.preventDefault();
+
+      const isFineTrackpad = e.deltaMode === 0 && Math.abs(e.deltaY) < 40;
+      if (isFineTrackpad) {
+        const deltaUnits = -e.deltaY / (VERNIER_PITCH * 1.25);
+        targetUnits = clamp(targetUnits + deltaUnits, dialLimits.minUnits - 0.35, dialLimits.maxUnits + 0.35);
+        commitTickUnits(targetUnits);
+      } else {
+        const dir = e.deltaY < 0 ? 1 : -1;
+        const nextTick = clamp(Math.round(targetUnits) + dir, dialLimits.minUnits, dialLimits.maxUnits);
+        targetUnits = nextTick;
+        commitTickUnits(nextTick);
+      }
+
+      clearTimeout(wheelSnapTimer);
+      wheelSnapTimer = setTimeout(() => {
+        wheelSnapTimer = null;
+        targetUnits = clamp(Math.round(targetUnits), dialLimits.minUnits, dialLimits.maxUnits);
+        commitTickUnits(targetUnits);
+        wakeDialPhysics();
+      }, 300);
+      wakeDialPhysics();
+    }, { passive: false });
+
+    vernierPill.addEventListener('mousedown', e => {
+      if (e.button === 1) e.preventDefault();
+    });
+
+    let dragStartY = 0, dragStartUnits = 0, dragStartTs = 0, dragMoved = false, dragPid = null, dragSamples = [];
+    vernierPill.addEventListener('pointerdown', e => {
+      if (!dialInput || (e.button !== undefined && e.button > 1)) return;
+      e.preventDefault();
+      clearTimeout(wheelSnapTimer);
+      dialDragging = true;
+      dragPid = e.pointerId;
+      dragStartY = e.clientY;
+      dragStartTs = performance.now();
+      dragMoved = false;
+      const curVal = G.numOrNull(dialInput.value);
+      targetUnits = clamp((curVal === null ? dialLimits.min : curVal) / dialLimits.tickUnit, dialLimits.minUnits, dialLimits.maxUnits);
+      dragStartUnits = targetUnits;
+      velUnits = 0;
+      dragSamples = [{ y: e.clientY, t: dragStartTs }];
+      vernierPill.classList.add('is-dragging', 'is-moving');
+      try { vernierPill.setPointerCapture(e.pointerId); } catch {}
+      wakeDialPhysics();
+    });
+    vernierPill.addEventListener('pointermove', e => {
+      if (!dialDragging || e.pointerId !== dragPid || !dialInput) return;
+      const now = performance.now();
+      if (Math.abs(e.clientY - dragStartY) >= 4) dragMoved = true;
+      const raw = dragStartUnits + (dragStartY - e.clientY) / VERNIER_PITCH;
+      if (raw > dialLimits.maxUnits) {
+        targetUnits = dialLimits.maxUnits + (raw - dialLimits.maxUnits) * 0.24;
+      } else if (raw < dialLimits.minUnits) {
+        targetUnits = dialLimits.minUnits + (raw - dialLimits.minUnits) * 0.24;
+      } else {
+        targetUnits = raw;
+      }
+      commitTickUnits(targetUnits);
+      dragSamples.push({ y: e.clientY, t: now });
+      while (dragSamples.length > 5 || (dragSamples.length > 2 && now - dragSamples[0].t > 95)) {
+        dragSamples.shift();
+      }
+      wakeDialPhysics();
+    });
+    const endDialDrag = e => {
+      if (!dialDragging || (e.pointerId !== undefined && e.pointerId !== dragPid)) return;
+      dialDragging = false;
+      vernierPill.classList.remove('is-dragging');
+      const now = performance.now();
+      if (!dragMoved && now - dragStartTs < 280) {
+        const rect = vernierPill.getBoundingClientRect();
+        const dyFromCenter = e.clientY - (rect.top + rect.height * 0.5);
+        if (Math.abs(dyFromCenter) > 12) {
+          const stepDir = dyFromCenter < 0 ? 1 : -1;
+          targetUnits = clamp(Math.round(targetUnits) + stepDir, dialLimits.minUnits, dialLimits.maxUnits);
+        } else {
+          targetUnits = clamp(Math.round(targetUnits), dialLimits.minUnits, dialLimits.maxUnits);
+        }
+        velUnits = 0;
+      } else {
+        const recent = dragSamples.filter(s => now - s.t <= 95);
+        let releaseVel = 0;
+        if (recent.length >= 3) {
+          const first = recent[0], last = recent[recent.length - 1];
+          const elapsed = (last.t - first.t) / 1000;
+          if (elapsed > 0.01 && (now - last.t) < 48) {
+            releaseVel = clamp(((first.y - last.y) / VERNIER_PITCH) / elapsed, -34, 34);
+          }
+        }
+        const coastUnits = Math.abs(releaseVel) > 2.4 ? releaseVel * 0.11 : 0;
+        targetUnits = clamp(Math.round(targetUnits + coastUnits), dialLimits.minUnits, dialLimits.maxUnits);
+        velUnits = (targetUnits === dialLimits.maxUnits || targetUnits === dialLimits.minUnits) ? releaseVel * 0.35 : releaseVel * 0.65;
+      }
+      commitTickUnits(targetUnits);
+      wakeDialPhysics();
+      if (dialInput) dialInput.focus({ preventScroll: true });
+    };
+    vernierPill.addEventListener('pointerup', endDialDrag);
+    vernierPill.addEventListener('pointercancel', endDialDrag);
   }
 
   function renderRailOnly() {
@@ -2559,4 +3057,7 @@
   applyAppearanceDOM();
   bindEvents();
   renderWorkspace(true);
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(() => syncSegIndicators());
+  }
 })(typeof window !== 'undefined' ? window : globalThis);
