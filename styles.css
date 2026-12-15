@@ -2537,3 +2537,138 @@ html[data-theme="light"] .m3-menu {
   transform: scale(1);
 }
 
+/* Synced read-only SEE field (driven by SEE Units drawer) & live unit sum pill */
+.assess-field.is-synced {
+  opacity: 0.9;
+  border-style: dashed;
+  background: color-mix(in srgb, var(--md-sys-color-primary) 6%, var(--md-sys-color-surface-container-low));
+  cursor: default;
+}
+.mark-synced {
+  font-family: var(--font-mono);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--md-sys-color-primary);
+  padding: 2px 0;
+  min-height: 22px;
+  display: flex;
+  align-items: center;
+}
+.paper-sum-pill {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 9px;
+  border-radius: var(--r-pill);
+  background: color-mix(in srgb, var(--md-sys-color-primary) 14%, transparent);
+  color: var(--md-sys-color-primary);
+  white-space: nowrap;
+}
+
+/* Shared Main EL bar above Subjects */
+.common-el-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 16px;
+  padding: 12px 16px;
+  margin-bottom: 12px;
+  border-radius: var(--r-lg, 18px);
+  border: 1px solid var(--md-sys-color-outline-variant);
+  background: var(--md-sys-color-surface-container-low);
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+.common-el-bar.is-active {
+  border-color: color-mix(in srgb, var(--md-sys-color-primary) 42%, var(--md-sys-color-outline-variant));
+  background: color-mix(in srgb, var(--md-sys-color-primary) 5%, var(--md-sys-color-surface-container-low));
+}
+.common-el-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.common-el-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--md-sys-color-on-surface);
+}
+.common-el-badge {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: var(--r-pill, 999px);
+  background: color-mix(in srgb, var(--md-sys-color-primary) 14%, transparent);
+  color: var(--md-sys-color-primary);
+}
+.common-el-sub {
+  font-size: 12px;
+  color: var(--md-sys-color-on-surface-variant);
+}
+.common-el-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.common-el-field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: var(--r-md, 12px);
+  border: 1px solid var(--md-sys-color-outline-variant);
+  background: var(--md-sys-color-surface-container);
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--md-sys-color-on-surface-variant);
+  transition: border-color 0.16s ease;
+}
+.common-el-field:focus-within {
+  border-color: var(--md-sys-color-primary);
+}
+.common-el-field.is-over-max {
+  border-color: var(--danger);
+  background: var(--danger-bg);
+}
+.common-el-field em {
+  font-style: normal;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  opacity: 0.7;
+}
+.common-el-input {
+  width: 50px;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  font-family: var(--font-mono);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--md-sys-color-on-surface);
+  text-align: right;
+  -moz-appearance: textfield;
+}
+.common-el-input::-webkit-outer-spin-button,
+.common-el-input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+.common-el-sync-btn {
+  padding: 6px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  border-radius: var(--r-pill, 999px);
+  border: 1px solid color-mix(in srgb, var(--md-sys-color-primary) 40%, transparent);
+  background: color-mix(in srgb, var(--md-sys-color-primary) 12%, transparent);
+  color: var(--md-sys-color-primary);
+  cursor: pointer;
+}
+.common-el-sync-btn:hover {
+  background: color-mix(in srgb, var(--md-sys-color-primary) 20%, transparent);
+}

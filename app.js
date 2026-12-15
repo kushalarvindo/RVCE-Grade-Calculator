@@ -493,7 +493,9 @@
     }
     const ck = G.contextKey(state.scheme, state.branch, state.sem, state.cycleOrder);
     if (!state.semesters[ck]) state.semesters[ck] = { entries: {} };
+    if (!state.semesters[ck].commonEl) state.semesters[ck].commonEl = { el1: null, el2: null };
     const semEntries = state.semesters[ck].entries;
+    const commonEl = state.semesters[ck].commonEl;
     const customs = state.customCoursesByCtx[ck] || [];
     const br = G.getBranchMeta(state.scheme, state.branch);
     const resolved = G.resolveSemesterCourses(state.scheme, state.branch, state.sem, state.cycleOrder, semEntries, customs, state.entryType);
@@ -503,7 +505,7 @@
     const cgpaSummary = G.calculateCgpaSummary(state, semSummary);
     const clutch = G.findEasiestClutch ? G.findEasiestClutch(evaluations) : null;
 
-    return { ck, br, availSems, semEntries, resolved, evaluations, auditEval, semSummary, cgpaSummary, clutch };
+    return { ck, br, availSems, semEntries, commonEl, resolved, evaluations, auditEval, semSummary, cgpaSummary, clutch };
   }
 
   function ensureEntryObj(ctx, course) {
@@ -646,7 +648,11 @@
       return `<span>Add a course to plan your SGPA</span>`;
     }
     if (!Object.keys(solved.plan || {}).length) {
-      return `<span>All final SEE marks entered</span>`;
+      const hasBlocked = ctx.evaluations.some(e => e.isDX || e.isNsar);
+      const allFinal = ctx.evaluations.every(e => e.status === 'ACTUAL' || e.status === 'F' || e.status === 'X');
+      if (allFinal) return `<span>All final SEE marks entered</span>`;
+      if (hasBlocked) return `<span>Clear DX / attendance blocks to plan SEE</span>`;
+      return `<span>No plannable subjects left</span>`;
     }
     const hasAnyCie = ctx.evaluations.some(e => e.cieTotal !== null);
     if (solved.achievable) {
@@ -1074,7 +1080,7 @@
   }
 
   function renderAssessGridHTML(ev, newlyAddedKey = null) {
-    const { course, entry, spec, rc } = ev;
+    const { course, entry, spec, rc, sc } = ev;
     const cid = course.slotId;
     const field = (label, max, key, val, dropped, placeholder = '—') => {
       const overMax = val !== null && val !== undefined && (Number(val) > max || Number(val) < 0);
@@ -1086,15 +1092,37 @@
             data-cid="${esc(cid)}" data-field="${esc(key)}" data-max="${max}" value="${val === null || val === undefined ? '' : val}">
         </label>`;
     };
+    const syncedField = (label, max, key, val) => `
+      <div class="assess-field is-synced" title="Auto-summed from SEE Units sliders below">
+        <span class="assess-label"><span>${esc(label)} · units</span><span>/${max}</span></span>
+        <div class="mark-synced" data-cid="${esc(cid)}" data-synced-see="${esc(key)}">${val === null || val === undefined ? '—' : val}</div>
+      </div>`;
+    const useTheoryPaper = Boolean(entry.usePaper && spec.seeMaxT === 100);
+    const useLabPaper = Boolean(entry.usePaper && !spec.hasTheory && spec.hasLab);
 
     if (entry.useDirectCie) {
+      let seeHtml = '';
+      if (!spec.isAudit) {
+        if (!spec.hasTheory) {
+          seeHtml = useLabPaper
+            ? syncedField('Lab SEE', spec.seeMaxL, 'seeL', sc.seeL)
+            : field('Lab SEE', spec.seeMaxL, 'seeL', entry.seeL, false);
+        } else if (spec.hasLab && (entry.splitSee || useTheoryPaper)) {
+          seeHtml = (useTheoryPaper
+            ? syncedField('Theory SEE', spec.seeMaxT, 'seeT', sc.seeT)
+            : field('Theory SEE', spec.seeMaxT, 'seeT', entry.seeT, false))
+            + field('Lab SEE', spec.seeMaxL, 'seeL', entry.seeL, false);
+        } else {
+          seeHtml = useTheoryPaper
+            ? syncedField('Theory SEE', spec.seeMaxT, 'seeT', sc.seeT)
+            : field(spec.hasLab ? 'Total SEE' : 'SEE Marks', spec.seeMaxT + spec.seeMaxL, 'seeT', entry.seeT, false);
+        }
+      }
       return `
         <div class="assess-grid">
           ${spec.hasTheory ? field('Theory CIE', spec.cieMaxT, 'directCieT', entry.directCieT, false) : ''}
           ${spec.hasLab ? field('Lab CIE', spec.cieMaxL, 'directCieL', entry.directCieL, false) : ''}
-          ${!spec.isAudit ? (!spec.hasTheory ? field('Lab SEE', spec.seeMaxL, 'seeL', entry.seeL, false) : (spec.hasLab && (entry.splitSee || entry.usePaper)
-            ? field('Theory SEE', spec.seeMaxT, 'seeT', entry.seeT, false) + field('Lab SEE', spec.seeMaxL, 'seeL', entry.seeL, false)
-            : field(spec.hasLab ? 'Total SEE' : 'SEE Marks', spec.seeMaxT + spec.seeMaxL, 'seeT', entry.seeT, false))) : ''}
+          ${seeHtml}
           ${field('Attendance', 100, 'attendance', entry.attendance, false, '%')}
         </div>`;
     }
@@ -1105,7 +1133,7 @@
       return `
         <div class="assess-grid">
           ${prof.cie.map(p => field(p.label.split('·')[0].trim(), p.max, `labPart:${p.key}`, parts[p.key] ?? null, false)).join('')}
-          ${field('Lab SEE', spec.seeMaxL, 'seeL', entry.seeL, false)}
+          ${useLabPaper ? syncedField('Lab SEE', spec.seeMaxL, 'seeL', sc.seeL) : field('Lab SEE', spec.seeMaxL, 'seeL', entry.seeL, false)}
           ${field('Attendance', 100, 'attendance', entry.attendance, false, '%')}
         </div>`;
     }
@@ -1123,8 +1151,12 @@
     if (spec.elMax === 20) {
       fields.push(field('EL', 20, 'el1', entry.el1, false));
     } else if (spec.elMax === 40) {
-      fields.push(field('EL Phase 1', 20, 'el1', entry.el1, false));
-      fields.push(field('EL Phase 2', 20, 'el2', entry.el2, false));
+      const semObj = state.semesters[G.contextKey(state.scheme, state.branch, state.sem, state.cycleOrder)];
+      const cel = semObj && semObj.commonEl;
+      const celActive = Boolean(cel && (cel.el1 !== null || cel.el2 !== null));
+      const elTag = celActive ? (entry.customEl ? ' · custom' : ' · shared') : '';
+      fields.push(field(`EL Phase 1${elTag}`, 20, 'el1', entry.el1, false));
+      fields.push(field(`EL Phase 2${elTag}`, 20, 'el2', entry.el2, false));
     }
 
     if (spec.hasLab) {
@@ -1134,9 +1166,13 @@
     }
 
     if (!spec.isAudit) {
-      if (spec.hasLab && (entry.splitSee || entry.usePaper)) {
-        fields.push(field('Theory SEE', spec.seeMaxT, 'seeT', entry.seeT, false));
+      if (spec.hasLab && (entry.splitSee || useTheoryPaper)) {
+        fields.push(useTheoryPaper
+          ? syncedField('Theory SEE', spec.seeMaxT, 'seeT', sc.seeT)
+          : field('Theory SEE', spec.seeMaxT, 'seeT', entry.seeT, false));
         fields.push(field('Lab SEE', spec.seeMaxL, 'seeL', entry.seeL, false));
+      } else if (useTheoryPaper) {
+        fields.push(syncedField('Theory SEE', spec.seeMaxT, 'seeT', sc.seeT));
       } else {
         fields.push(field(spec.hasLab ? 'Total SEE' : 'SEE (optional)', spec.seeMaxT + spec.seeMaxL, 'seeT', entry.seeT, false));
       }
@@ -1156,20 +1192,21 @@
       const parts = sp.labSeeParts || {};
       return `
         <div class="paper-list" data-paper-box="${esc(cid)}">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px">
             <label class="m3-toggle">
               <input type="checkbox" data-toggle="usePaper" data-cid="${esc(cid)}" ${entry.usePaper ? 'checked' : ''}>
               <span class="m3-track"></span>
               <span>Use these sliders for Lab SEE (/${spec.seeMaxL})</span>
             </label>
+            <span class="paper-sum-pill" data-paper-total="${esc(cid)}">${ev.sc.seeL !== null && entry.usePaper ? ev.sc.seeL : 0} / ${spec.seeMaxL}</span>
           </div>
           ${prof.see.map(s => {
-            const v = parts[s.key] ?? Math.round(s.max * 0.8);
+            const v = parts[s.key] ?? 0;
             return `<div class="paper-row">
               <div><div class="paper-unit-head">${esc(s.label)}</div></div>
               <div class="paper-ctrl">
                 <input type="range" min="0" max="${s.max}" step="0.5" value="${v}" data-cid="${esc(cid)}" data-paper="lab:${esc(s.key)}">
-                <input type="number" class="num-input" min="0" max="${s.max}" step="0.5" value="${parts[s.key] ?? ''}" placeholder="${v}" data-cid="${esc(cid)}" data-paper="lab:${esc(s.key)}">
+                <input type="number" class="num-input" min="0" max="${s.max}" step="0.5" value="${parts[s.key] ?? ''}" placeholder="0" data-cid="${esc(cid)}" data-paper="lab:${esc(s.key)}">
               </div>
             </div>`;
           }).join('')}
@@ -1194,22 +1231,23 @@
       ];
       return `
         <div class="paper-list" data-paper-box="${esc(cid)}">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px">
             <label class="m3-toggle">
               <input type="checkbox" data-toggle="usePaper" data-cid="${esc(cid)}" ${entry.usePaper ? 'checked' : ''}>
               <span class="m3-track"></span>
               <span>Use Unit I–V split for Theory SEE (/100)</span>
             </label>
+            <span class="paper-sum-pill" data-paper-total="${esc(cid)}">${ev.sc.seeT !== null && entry.usePaper ? ev.sc.seeT : 0} / 100</span>
           </div>
           ${rows.map(r => {
-            const v = sp[r.k] ?? Math.round(r.max * 0.78);
+            const v = sp[r.k] ?? 0;
             return `<div class="paper-row">
               <div>
                 <div class="paper-unit-head">${esc(r.title)} ${r.comp ? '<span class="paper-tag is-comp">Compulsory</span>' : '<span class="paper-tag">/' + r.max + '</span>'}</div>
               </div>
               <div class="paper-ctrl">
                 <input type="range" min="0" max="${r.max}" step="1" value="${v}" data-cid="${esc(cid)}" data-paper="th:${r.k}">
-                <input type="number" class="num-input" min="0" max="${r.max}" value="${sp[r.k] ?? ''}" placeholder="${v}" data-cid="${esc(cid)}" data-paper="th:${r.k}">
+                <input type="number" class="num-input" min="0" max="${r.max}" value="${sp[r.k] ?? ''}" placeholder="0" data-cid="${esc(cid)}" data-paper="th:${r.k}">
               </div>
             </div>`;
           }).join('')}
@@ -1279,8 +1317,8 @@
 
     if (spec.hasTheory && spec.hasLab && entry.splitSee) {
       headHint = ev.sc.seeL !== null
-        ? `SEE Runway · Theory SEE (/100) with ${ev.sc.seeL}/${spec.seeMaxL} Lab SEE`
-        : `SEE Runway · Theory SEE (/100) assuming min pass (${spec.seeMinL}/${spec.seeMaxL}) Lab SEE`;
+        ? `SEE Runway · Theory SEE (/${spec.seeMaxT}) with ${ev.sc.seeL}/${spec.seeMaxL} Lab SEE`
+        : `SEE Runway · Theory SEE (/${spec.seeMaxT}) assuming min pass (${spec.seeMinL}/${spec.seeMaxL}) Lab SEE`;
     }
 
     return `
@@ -1437,6 +1475,74 @@
       </article>`;
   }
 
+  function getCommonElStats(ctx) {
+    const eligible = ctx.evaluations.filter(ev => ev.spec.elMax === 40 && !ev.isAudit);
+    const cel = ctx.commonEl || { el1: null, el2: null };
+    const active = cel.el1 !== null || cel.el2 !== null;
+    let syncedCount = 0, customCount = 0;
+    eligible.forEach(ev => {
+      if (ev.entry.useDirectCie || ev.entry.customEl) customCount++;
+      else syncedCount++;
+    });
+    return { eligible, cel, active, total: eligible.length, syncedCount, customCount };
+  }
+
+  function renderCommonElBarHTML(ctx) {
+    const st = getCommonElStats(ctx);
+    if (st.total < 2) return '';
+    const subText = st.active
+      ? `Synced to ${st.syncedCount}/${st.total} subjects${st.customCount > 0 ? ` · ${st.customCount} custom` : ' · edit any card to override'}`
+      : `Enter once for all ${st.total} theory subjects · edit any card to override`;
+    const e1 = st.cel.el1 === null || st.cel.el1 === undefined ? '' : st.cel.el1;
+    const e2 = st.cel.el2 === null || st.cel.el2 === undefined ? '' : st.cel.el2;
+    return `
+      <div class="common-el-bar ${st.active ? 'is-active' : ''}" id="common-el-bar">
+        <div class="common-el-copy">
+          <div class="common-el-title">Main EL <span class="common-el-badge">Shared · /40</span></div>
+          <div class="common-el-sub" data-common-el-status>${esc(subText)}</div>
+        </div>
+        <div class="common-el-controls">
+          <label class="common-el-field">
+            <span>Phase 1 <em>/20</em></span>
+            <input type="number" class="common-el-input" step="any" min="0" max="20" placeholder="—" data-common-el="el1" value="${e1}">
+          </label>
+          <label class="common-el-field">
+            <span>Phase 2 <em>/20</em></span>
+            <input type="number" class="common-el-input" step="any" min="0" max="20" placeholder="—" data-common-el="el2" value="${e2}">
+          </label>
+          <button type="button" class="btn-chip common-el-sync-btn" data-action="sync-common-el" ${st.active && st.customCount > 0 ? '' : 'hidden'} title="Overwrite custom EL on all 40M subjects with this shared Main EL">Sync all</button>
+        </div>
+      </div>`;
+  }
+
+  function patchCommonElBar(ctx) {
+    const bar = $('#common-el-bar');
+    if (!bar) return;
+    const st = getCommonElStats(ctx);
+    bar.classList.toggle('is-active', st.active);
+    const subEl = bar.querySelector('[data-common-el-status]');
+    if (subEl) {
+      subEl.textContent = st.active
+        ? `Synced to ${st.syncedCount}/${st.total} subjects${st.customCount > 0 ? ` · ${st.customCount} custom` : ' · edit any card to override'}`
+        : `Enter once for all ${st.total} theory subjects · edit any card to override`;
+    }
+    const syncBtn = bar.querySelector('[data-action="sync-common-el"]');
+    if (syncBtn) syncBtn.hidden = !(st.active && st.customCount > 0);
+  }
+
+  function syncCardElLabels(cid, ctx) {
+    const cel = ctx.commonEl || { el1: null, el2: null };
+    const celActive = cel.el1 !== null || cel.el2 !== null;
+    const ent = ctx.semEntries[cid];
+    const tag = celActive ? (ent && ent.customEl ? ' · custom' : ' · shared') : '';
+    ['el1', 'el2'].forEach((k, idx) => {
+      const inp = document.querySelector(`.mark-input[data-cid="${CSS.escape(cid)}"][data-field="${k}"]`);
+      if (!inp) return;
+      const lbl = inp.closest('.assess-field')?.querySelector('.assess-label > span:first-child');
+      if (lbl) lbl.textContent = `EL Phase ${idx + 1}${tag}`;
+    });
+  }
+
   function renderWorkspace(animate = false) {
     detachVernier();
     const ctx = getActiveContext();
@@ -1466,6 +1572,7 @@
           <span class="section-title">Subjects</span>
           <span class="section-meta">${ctx.evaluations.length} graded${ctx.auditEval ? ' + 1 audit' : ''} · ${ctx.semSummary.totalCredits} cr</span>
         </div>
+        ${renderCommonElBarHTML(ctx)}
         ${allCards.map((ev, i) => renderCardHTML(ev, i)).join('')}
         <div class="add-course-card">
           <span>Taking an extra elective, minor, or custom subject?</span>
@@ -1528,11 +1635,13 @@
         : 'Pick a grade goal, then enter your CIE below';
       if (spec.hasTheory && spec.hasLab && entry.splitSee) {
         headHint = ev.sc.seeL !== null
-          ? `SEE Runway · Theory SEE (/100) with ${ev.sc.seeL}/${spec.seeMaxL} Lab SEE`
-          : `SEE Runway · Theory SEE (/100) assuming min pass (${spec.seeMinL}/${spec.seeMaxL}) Lab SEE`;
+          ? `SEE Runway · Theory SEE (/${spec.seeMaxT}) with ${ev.sc.seeL}/${spec.seeMaxL} Lab SEE`
+          : `SEE Runway · Theory SEE (/${spec.seeMaxT}) assuming min pass (${spec.seeMinL}/${spec.seeMaxL}) Lab SEE`;
       }
       headSpan.innerHTML = `${icon('target', 'ico-sm')} ${esc(headHint)}`;
     }
+    const splitCb = tBox.querySelector('[data-toggle="splitSee"]');
+    if (splitCb) splitCb.checked = Boolean(entry.splitSee);
     matrix.forEach(m => {
       const btn = tBox.querySelector(`.runway-node[data-target="${m.grade}"]`);
       if (!btn) return;
@@ -1598,6 +1707,18 @@
       cardEl.classList.toggle('is-risk', risk);
     }
     patchTargetStrip(ev);
+    const syncedSeeT = document.querySelector(`[data-cid="${CSS.escape(cid)}"][data-synced-see="seeT"]`);
+    if (syncedSeeT) syncedSeeT.textContent = ev.sc.seeT === null ? '—' : String(ev.sc.seeT);
+    const syncedSeeL = document.querySelector(`[data-cid="${CSS.escape(cid)}"][data-synced-see="seeL"]`);
+    if (syncedSeeL) syncedSeeL.textContent = ev.sc.seeL === null ? '—' : String(ev.sc.seeL);
+    const paperTotalEl = document.querySelector(`[data-paper-total="${CSS.escape(cid)}"]`);
+    if (paperTotalEl) {
+      if (!ev.spec.hasTheory && ev.spec.hasLab) {
+        paperTotalEl.textContent = `${ev.sc.seeL !== null && ev.entry.usePaper ? ev.sc.seeL : 0} / ${ev.spec.seeMaxL}`;
+      } else {
+        paperTotalEl.textContent = `${ev.sc.seeT !== null && ev.entry.usePaper ? ev.sc.seeT : 0} / 100`;
+      }
+    }
     const footEl = document.querySelector(`[data-foot="${CSS.escape(cid)}"]`);
     if (footEl) footEl.outerHTML = renderFootNoteHTML(ev);
 
@@ -3147,6 +3268,24 @@
         showToast('Loaded sample marks — edit any score or import your PDF.', true);
         return;
       }
+      if (e.target.closest('[data-action="sync-common-el"]')) {
+        const ctx = getActiveContext();
+        const cel = ctx.commonEl || { el1: null, el2: null };
+        ctx.resolved.courses.forEach(c => {
+          const spec = G.getShapeSpec(c);
+          if (spec.elMax !== 40) return;
+          const ent = ensureEntryObj(ctx, c);
+          if (ent.useDirectCie) return;
+          ent.customEl = false;
+          ent.el1 = cel.el1;
+          ent.el2 = cel.el2;
+        });
+        persist(true);
+        renderWorkspace(false);
+        showToast('Shared Main EL synced to all theory subjects.', null);
+        return;
+      }
+
       if (e.target.closest('#rail-btn-clear')) {
         moodTapIndex = -1;
         const ctx = getActiveContext();
@@ -3651,6 +3790,31 @@
         }
         return;
       }
+      const celInp = e.target.closest('.common-el-input[data-common-el]');
+      if (celInp) {
+        const key = celInp.dataset.commonEl;
+        const ctx = getActiveContext();
+        const val = G.numOrNull(celInp.value);
+        const box = celInp.closest('.common-el-field');
+        if (box) box.classList.toggle('is-over-max', val !== null && (val > 20 || val < 0));
+        const clampedVal = val === null ? null : Math.max(0, Math.min(20, val));
+        ctx.commonEl[key] = clampedVal;
+        ctx.resolved.courses.forEach(c => {
+          const spec = G.getShapeSpec(c);
+          if (spec.elMax !== 40) return;
+          const ent = ensureEntryObj(ctx, c);
+          if (ent.useDirectCie || ent.customEl) return;
+          ent[key] = clampedVal;
+          const cardInp = document.querySelector(`.mark-input[data-cid="${CSS.escape(c.slotId)}"][data-field="${key}"]`);
+          if (cardInp) cardInp.value = clampedVal === null ? '' : String(clampedVal);
+          syncCardElLabels(c.slotId, ctx);
+          updateLiveMetrics(c.slotId);
+        });
+        persist(true);
+        patchCommonElBar(getActiveContext());
+        return;
+      }
+
       const mi = e.target.closest('.mark-input[data-cid][data-field]');
       if (mi) {
         const cid = mi.dataset.cid, fieldKey = mi.dataset.field;
@@ -3670,8 +3834,15 @@
         } else {
           ent[fieldKey] = val;
         }
+        if ((fieldKey === 'el1' || fieldKey === 'el2') && G.getShapeSpec(course).elMax === 40) {
+          const cel = ctx.commonEl || { el1: null, el2: null };
+          const matchesCommon = (ent.el1 === cel.el1 && ent.el2 === cel.el2);
+          ent.customEl = !matchesCommon;
+          syncCardElLabels(cid, ctx);
+        }
         persist(true);
         updateLiveMetrics(cid);
+        if (fieldKey === 'el1' || fieldKey === 'el2') patchCommonElBar(getActiveContext());
         return;
       }
 
@@ -3682,24 +3853,45 @@
         const course = ctx.resolved.courses.find(c => c.slotId === cid);
         if (!course) return;
         const ent = ensureEntryObj(ctx, course);
+        const wasUsePaper = Boolean(ent.usePaper);
+        const wasSplitSee = Boolean(ent.splitSee);
         ent.usePaper = true;
         if (course.shape && course.shape.startsWith('TL')) ent.splitSee = true;
         const val = G.numOrNull(pi.value);
         if (pStr.startsWith('th:')) ent.seePaper[pStr.slice(3)] = val;
         else if (pStr.startsWith('lab:')) ent.seePaper.labSeeParts[pStr.slice(4)] = val;
         const row = pi.closest('.paper-row');
-        if (row && val !== null) {
-          row.querySelectorAll('input').forEach(inp => { if (inp !== pi) inp.value = val; });
+        if (row) {
+          row.querySelectorAll('input').forEach(inp => {
+            if (inp !== pi) inp.value = val === null ? (inp.type === 'range' ? 0 : '') : val;
+          });
         }
         const cb = document.querySelector(`[data-toggle="usePaper"][data-cid="${CSS.escape(cid)}"]`);
         if (cb) cb.checked = true;
         persist(true);
-        updateLiveMetrics(cid);
+        if (!wasUsePaper || (!wasSplitSee && ent.splitSee)) {
+          rerenderCardOnly(cid, { part: 'grid' });
+        } else {
+          updateLiveMetrics(cid);
+        }
       }
     });
 
     /* Clamp over-max / negative values cleanly on blur */
     document.addEventListener('blur', e => {
+      const celInp = e.target.closest('.common-el-input[data-common-el]');
+      if (celInp) {
+        const val = G.numOrNull(celInp.value);
+        if (val !== null && (val > 20 || val < 0)) {
+          const clamped = Math.max(0, Math.min(20, val));
+          celInp.value = clamped;
+          const box = celInp.closest('.common-el-field');
+          if (box) box.classList.remove('is-over-max');
+          celInp.dispatchEvent(new Event('input', { bubbles: true }));
+          showToast('Max is 20 — adjusted automatically.', null);
+        }
+        return;
+      }
       const mi = e.target.closest('.mark-input[data-cid][data-field]');
       if (!mi) return;
       const maxVal = Number(mi.dataset.max);
@@ -3738,9 +3930,45 @@
         const course = allCourses.find(c => c.slotId === cid);
         if (!course) return;
         const ent = ensureEntryObj(ctx, course);
-        ent[prop] = !!togCb.checked;
-        if (prop === 'usePaper' && ent.usePaper && course.shape && course.shape.startsWith('TL')) {
-          ent.splitSee = true;
+        const spec = G.getShapeSpec(course);
+        const prevVal = Boolean(ent[prop]);
+        const nextVal = !!togCb.checked;
+        ent[prop] = nextVal;
+
+        if (prop === 'usePaper') {
+          if (nextVal && spec.hasTheory && spec.hasLab) {
+            if (!ent.splitSee) {
+              /* Switching from combined SEE to split SEE via SEE Units: preserve any excess above Theory max into Lab SEE */
+              if (ent.seeT !== null && ent.seeL === null && ent.seeT > spec.seeMaxT) {
+                ent.seeL = Math.min(spec.seeMaxL, G.round1(ent.seeT - spec.seeMaxT));
+                ent.seeT = spec.seeMaxT;
+              }
+              ent.splitSee = true;
+            }
+          }
+        } else if (prop === 'splitSee' && spec.hasTheory && spec.hasLab && prevVal !== nextVal) {
+          if (nextVal) {
+            /* Combined -> Split: prevent overflow in Theory SEE (/seeMaxT) by spilling excess into Lab SEE */
+            if (ent.seeT !== null && ent.seeL === null && ent.seeT > spec.seeMaxT) {
+              ent.seeL = Math.min(spec.seeMaxL, G.round1(ent.seeT - spec.seeMaxT));
+              ent.seeT = spec.seeMaxT;
+            }
+          } else {
+            /* Split -> Combined: turn off Theory SEE Units if active, combine Theory + Lab SEE cleanly, clear stale seeL */
+            let theoryVal = ent.seeT;
+            if (ent.usePaper && spec.seeMaxT === 100) {
+              const scNow = G.evaluateCourse(course, { ...ent, splitSee: true }, state.scheme).sc;
+              theoryVal = scNow.seeT;
+              ent.usePaper = false;
+              const paperCb = document.querySelector(`[data-toggle="usePaper"][data-cid="${CSS.escape(cid)}"]`);
+              if (paperCb) paperCb.checked = false;
+            }
+            if (theoryVal !== null || ent.seeL !== null) {
+              const combined = G.round1((theoryVal || 0) + (ent.seeL || 0));
+              ent.seeT = Math.min(spec.seeMaxT + spec.seeMaxL, combined);
+            }
+            ent.seeL = null;
+          }
         }
         persist(true);
         rerenderCardOnly(cid, { part: 'grid' });
