@@ -547,16 +547,16 @@
     const tot = ctx.evaluations.length;
     const setCnt = ctx.evaluations.filter(e => e.effectiveGp !== null).length;
     const tierCls = val !== null ? sgpaTierClass(val) : '';
-    const text = val !== null
-      ? `${val.toFixed(2)} ${isCgpa ? 'CGPA' : 'SGPA'}`
-      : (tot > 0 ? `${setCnt}/${tot} set` : '');
-    if (!text) {
+    const html = val !== null
+      ? `<span class="nav-live-dot" aria-hidden="true"></span><span>${val.toFixed(2)}<span class="nav-live-unit"> ${isCgpa ? 'CGPA' : 'SGPA'}</span></span>`
+      : (tot > 0 ? `<span class="nav-live-dot" aria-hidden="true"></span><span>${setCnt}/${tot} set</span>` : '');
+    if (!html) {
       pill.hidden = true;
       return;
     }
     pill.hidden = false;
     pill.className = `nav-live-pill ${tierCls}`;
-    pill.innerHTML = `<span class="nav-live-dot" aria-hidden="true"></span><span>${esc(text)}</span>`;
+    pill.innerHTML = html;
   }
 
   function observeHeroVisibility() {
@@ -593,8 +593,9 @@
     } else {
       const brShort = ctx.br ? ctx.br.short : state.branch;
       const entryTag = state.entryType === 'lateral' ? ' · Lat' : '';
+      const semShort = `S${state.sem}`;
       codeEl.textContent = state.branch;
-      lblEl.textContent = `${state.scheme} · ${brShort}${entryTag} · Sem ${ROMAN_SEM[state.sem] || state.sem}`;
+      lblEl.textContent = `${state.scheme} · ${brShort}${entryTag} · ${semShort}`;
       syncLiveNavPill(ctx);
     }
 
@@ -1603,6 +1604,11 @@
   let lastFocusedBeforeModal = null;
   function openModal(id) {
     detachVernier();
+    const toastEl = $('#toast');
+    if (toastEl && toastEl.classList.contains('show') && !toastEl.classList.contains('has-action')) {
+      clearTimeout(toastTimer);
+      toastEl.className = 'toast';
+    }
     const alreadyOpen = document.querySelector('.modal-backdrop.open');
     if (!alreadyOpen && document.activeElement && document.activeElement !== document.body) {
       lastFocusedBeforeModal = document.activeElement;
@@ -3778,8 +3784,8 @@
       if (!dialInput || !vernierDock.isConnected) return;
       const activeField = dialInput.closest('.assess-field');
       const onRuler = e.target === vernierPill || (e.target.closest && e.target.closest('#vernier-scroller'));
-      const shiftOnActive = e.shiftKey && (e.target === dialInput || (activeField && activeField.contains(e.target)));
-      if (!onRuler && !dialDragging && !shiftOnActive) return;
+      const onActiveField = Boolean(activeField && (e.target === dialInput || activeField.contains(e.target)));
+      if (!onRuler && !dialDragging && !onActiveField) return;
       e.preventDefault();
       const rawDelta = (e.shiftKey && Math.abs(e.deltaY) < 0.01 && Math.abs(e.deltaX) > 0) ? e.deltaX : e.deltaY;
       if (!rawDelta) return;
@@ -3901,12 +3907,26 @@
     }
   }, 5800);
 
-  /* Tactile Input Guards & Pointer-Tracked Card Sheen */
+  /* Tactile Input Guards, Calculator Horizontal Wheel & Pointer-Tracked Card Sheen */
+  document.addEventListener('wheel', (e) => {
+    const strip = e.target && e.target.closest ? e.target.closest('.pal-subj-strip, .pal-chips-row') : null;
+    if (strip && strip.scrollWidth > strip.clientWidth + 1 && Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+      const dy = e.deltaMode === 1 ? e.deltaY * 24 : e.deltaY;
+      if (dy !== 0) {
+        e.preventDefault();
+        strip.scrollLeft += dy;
+        return;
+      }
+    }
+  }, { passive: false });
+
   const isNumericField = (el) => Boolean(el && el.classList && (el.classList.contains('mark-input') || el.classList.contains('num-input')));
   document.addEventListener('wheel', (e) => {
     const active = document.activeElement;
     if (!isNumericField(active)) return;
     if (e.defaultPrevented || e.shiftKey) return;
+    const activeBox = active.closest && active.closest('.assess-field');
+    if (activeBox && activeBox.contains(e.target)) return;
     if (e.target && e.target.closest && e.target.closest('#vernier-scroller')) return;
     active.blur();
   }, { passive: true });

@@ -116,12 +116,12 @@
   function resize() {
     if (!canvas || !ctx) return;
     dpr = Math.min(window.devicePixelRatio || 1, 2);
-    width = window.innerWidth;
-    height = window.innerHeight;
+    width = document.documentElement.clientWidth || window.innerWidth;
+    height = document.documentElement.clientHeight || window.innerHeight;
     canvas.width = Math.floor(width * dpr);
     canvas.height = Math.floor(height * dpr);
-    canvas.style.width = width + 'px';
-    canvas.style.height = height + 'px';
+    canvas.style.removeProperty('width');
+    canvas.style.removeProperty('height');
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     buildOrigamiGrid();
     renderOrigami();
