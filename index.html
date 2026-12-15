@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>RVCE Grade Ledger</title>
-  <meta name="description" content="Drop your RVCE ERP progress report and see what you need in SEE. Private, offline, 2025 & 2022 schemes.">
+  <meta name="description" content="Drop your RVCE progress report and see what you need in SEE. Offline, zero sign-in, 2025 & 2022 schemes.">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 3c3.5 0 5.5 2.8 5.5 6.2 3.4 0 6.2 2 6.2 5.5s-2.8 5.5-6.2 5.5c0 3.4-2 6.2-5.5 6.2s-5.5-2.8-5.5-6.2c-3.4 0-6.2-2-6.2-5.5s2.8-5.5 6.2-5.5C10.5 5.8 12.5 3 16 3z' fill='%234285F4'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -26,18 +26,19 @@
           <span class="ctx-meta" id="nav-ctx-label">2025 · Sem III</span>
           <span class="ctx-caret" aria-hidden="true">▾</span>
         </button>
+        <button type="button" class="nav-live-pill" id="nav-live-pill" hidden title="Back to SGPA summary"></button>
       </div>
 
       <div class="top-actions">
-        <button type="button" class="btn btn-primary" id="btn-import" title="Import RVCE ERP Progress Report PDF">
+        <button type="button" class="btn btn-primary nav-ledger-only" id="btn-import" title="Drop your progress report PDF">
           <span class="ico ico-sm" id="ico-btn-import"></span>
           <span class="hide-xs">Import PDF</span>
         </button>
-        <button type="button" class="btn btn-ghost" id="btn-cheatsheet" title="Exam-week SEE target table">
+        <button type="button" class="btn btn-ghost nav-ledger-only" id="btn-cheatsheet" title="Exam-week SEE target table">
           <span class="ico ico-sm" id="ico-btn-sheet"></span>
           <span class="hide-sm">Targets</span>
         </button>
-        <button type="button" class="btn btn-ghost" id="btn-export" title="Copy summary or JSON backup">
+        <button type="button" class="btn btn-ghost nav-ledger-only" id="btn-export" title="Copy summary or JSON backup">
           <span class="ico ico-sm" id="ico-btn-export"></span>
           <span class="hide-md">Backup</span>
         </button>
@@ -45,17 +46,13 @@
           <span class="ico ico-sm" id="ico-btn-rules"></span>
           <span class="hide-md">Rules</span>
         </button>
-        <button type="button" class="btn btn-ghost btn-reset-top" id="btn-top-reset" title="Reset all saved data">
+        <button type="button" class="btn btn-ghost btn-reset-top nav-ledger-only" id="btn-top-reset" title="Reset all saved data">
           <span class="ico ico-sm" id="ico-btn-reset"></span>
           <span class="hide-md" id="lbl-btn-reset">Reset</span>
         </button>
 
         <div class="studio-wrap" id="appearance-studio">
           <div class="studio-tray" id="studio-tray" aria-hidden="true">
-            <button type="button" class="studio-pill" id="btn-bg-mode" title="Change background style">
-              <span class="studio-dot-indicator"></span>
-              <span id="bg-mode-label">Dots</span>
-            </button>
             <div class="seed-group" role="group" aria-label="Accent color">
               <button type="button" class="seed-dot" data-seed="blue" style="--dot:#4285F4" title="Blue" aria-label="Blue"></button>
               <button type="button" class="seed-dot" data-seed="green" style="--dot:#34A853" title="Green" aria-label="Green"></button>
@@ -78,7 +75,7 @@
 
   <footer class="site-footer">
     <span>Private &amp; offline · everything stays in your browser</span>
-    <span class="footer-kbd">Press <kbd>⌘K</kbd> for quick actions · double-check final grades with RVCE circulars</span>
+    <span class="footer-kbd" id="footer-kbd">Press <kbd id="footer-kbd-key">Ctrl+K</kbd> for marks calculator · double-check final grades with RVCE circulars</span>
   </footer>
 
   <!-- Modals -->
@@ -105,13 +102,13 @@
   <div class="modal-backdrop" id="rules-modal" role="dialog" aria-modal="true" aria-labelledby="rules-modal-title">
     <div class="modal" id="rules-modal-inner"></div>
   </div>
-  <div class="modal-backdrop is-instant" id="palette-modal" role="dialog" aria-modal="true" aria-label="Quick Actions">
+  <div class="modal-backdrop is-instant" id="palette-modal" role="dialog" aria-modal="true" aria-label="Marks Calculator">
     <div class="modal" id="palette-modal-inner"></div>
   </div>
 
   <div class="page-drop-overlay" id="page-drop-overlay" aria-hidden="true">
     <span class="ico ico-lg" id="ico-drop-overlay"></span>
-    <span>Drop your ERP PDF anywhere</span>
+    <span>Drop your progress report PDF anywhere</span>
   </div>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>

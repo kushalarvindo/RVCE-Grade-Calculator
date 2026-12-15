@@ -1,4 +1,4 @@
-/* Hardened 100% Client-Side RVCE ERP Progress Report PDF Parser & Merge Planner */
+/* Hardened 100% Client-Side RVCE Progress Report PDF Parser & Merge Planner */
 (function (root) {
   'use strict';
 

@@ -33,13 +33,8 @@
     reset:   '<svg viewBox="0 0 24 24" fill="none"><path d="M4 12a8 8 0 1 0 2.35-5.65L4 8.7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 4v4.7h4.7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   };
 
-  const BG_MODES = [
-    { key: 'dots',  label: 'Dots' },
-    { key: 'topo',  label: 'Topo' },
-    { key: 'field', label: 'Field' },
-    { key: 'waves', label: 'Waves' },
-    { key: 'off',   label: 'Clean' },
-  ];
+  const IS_MAC = typeof navigator !== 'undefined' && /Mac|iPhone|iPad|iPod/i.test(navigator.platform || navigator.userAgent || '');
+  const SHORTCUT_K = IS_MAC ? '⌘K' : 'Ctrl+K';
 
   const SEEDS = ['blue', 'green', 'yellow', 'red'];
   const ROMAN_SEM = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII'];
@@ -88,7 +83,7 @@
 
   let state = G.loadState();
   if (!SEEDS.includes(state.seed)) state.seed = 'blue';
-  if (!BG_MODES.some(m => m.key === state.bgMode)) state.bgMode = 'dots';
+  state.bgMode = 'origami';
   const hasSavedMarks = Object.values(state.semesters || {}).some(s => s && s.entries && Object.keys(s.entries).length > 0);
   if (state.onboarded === undefined) state.onboarded = hasSavedMarks;
   const onboardDraft = { scheme: state.scheme || '2025', entryType: state.entryType || 'regular', branch: state.branch || 'CS', sem: Number(state.sem) || 3, cycleOrder: state.cycleOrder || 'chem_first' };
@@ -135,7 +130,7 @@
     if (ctx.evaluations.some(e => e.cieTotal !== null || e.entry.targetGrade)) {
       return { face: '( •̀ᴗ•́ )و', cls: 'mood-blue', hint: 'CIE in progress' };
     }
-    return { face: '(·‿·)', cls: '', hint: 'drop an ERP PDF or select a subject' };
+    return { face: '(·‿·)', cls: '', hint: 'drop a progress report PDF or pick a subject' };
   }
 
   function syncSegIndicators(onlyKey) {
@@ -189,6 +184,60 @@
     });
   }
 
+  let tickAudioCtx = null;
+  function playVernierTick() {
+    if (!state.tickSound) return;
+    try {
+      if (!tickAudioCtx) tickAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (tickAudioCtx.state === 'suspended') tickAudioCtx.resume();
+      const now = tickAudioCtx.currentTime;
+      const osc = tickAudioCtx.createOscillator();
+      const gain = tickAudioCtx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(1450, now);
+      osc.frequency.exponentialRampToValueAtTime(420, now + 0.012);
+      gain.gain.setValueAtTime(0.03, now);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.014);
+      osc.connect(gain); gain.connect(tickAudioCtx.destination);
+      osc.start(now); osc.stop(now + 0.016);
+    } catch {}
+  }
+
+  function fireInkSparks(anchorEl) {
+    if (!anchorEl) return;
+    const reduced = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    if (reduced) return;
+    const rect = anchorEl.getBoundingClientRect();
+    if (rect.bottom < 0 || rect.top > window.innerHeight) return;
+    const layer = document.createElement('div');
+    layer.className = 'ink-spark-burst';
+    layer.style.left = `${rect.left + rect.width * 0.5}px`;
+    layer.style.top = `${rect.top + rect.height * 0.5}px`;
+    const glyphs = ['+', '✦', '◆', '●'];
+    const colors = ['var(--md-sys-color-primary)', 'var(--safe)', 'var(--warn)', 'var(--m-blue)'];
+    for (let i = 0; i < 10; i++) {
+      const sp = document.createElement('span');
+      sp.className = 'ink-spark';
+      sp.textContent = glyphs[i % glyphs.length];
+      const ang = (i / 10) * Math.PI * 2 + (Math.random() - 0.5) * 0.28;
+      const dist = 34 + Math.random() * 24;
+      sp.style.setProperty('--dx', `${(Math.cos(ang) * dist).toFixed(1)}px`);
+      sp.style.setProperty('--dy', `${(Math.sin(ang) * dist).toFixed(1)}px`);
+      sp.style.setProperty('--rot', `${Math.round((Math.random() - 0.5) * 140)}deg`);
+      sp.style.color = colors[i % colors.length];
+      layer.appendChild(sp);
+    }
+    document.body.appendChild(layer);
+    setTimeout(() => layer.remove(), 560);
+  }
+
+  function getQuietTimeSub() {
+    const h = new Date().getHours();
+    if (h >= 22 || h < 5) return 'Late-night SEE math? Zero sign-in, stays on your device — drop your progress report PDF or pick your branch.';
+    if (h < 11) return 'Quick morning check-in. Zero sign-in, stays local — drop your progress report PDF or pick your branch.';
+    return 'Zero sign-in, stays on your device. Drop your progress report PDF to auto-fill, or pick your branch below.';
+  }
+
   function animateKpiIfChanged() {
     const el = $('#kpi-val');
     if (!el) return;
@@ -209,8 +258,13 @@
       scallopDeg += 28;
       sc.style.transform = `rotate(${scallopDeg}deg)`;
     }
-    if (from < 9.0 && targetNum >= 9.0 && BG && BG.pulseAt) {
-      BG.pulseAt($('#kpi-badge-wrap'), undefined, 1);
+    const crossedMilestone = (from < 8.5 && targetNum >= 8.5)
+      || (from < 9.0 && targetNum >= 9.0)
+      || (from < 9.5 && targetNum >= 9.5);
+    if (crossedMilestone) {
+      const kpiWrap = $('#kpi-badge-wrap');
+      fireInkSparks(kpiWrap);
+      if (BG && BG.pulseAt) BG.pulseAt(kpiWrap, undefined, 1);
     }
     function tick(now) {
       const t = Math.min(1, (now - startTs) / dur);
@@ -263,11 +317,7 @@
       dot.classList.toggle('active', dot.dataset.seed === state.seed);
     });
 
-    const bgMeta = BG_MODES.find(m => m.key === state.bgMode) || BG_MODES[0];
-    const bgLabel = $('#bg-mode-label');
-    if (bgLabel) bgLabel.textContent = bgMeta.label;
-
-    if (BG) BG.setOptions({ mode: state.bgMode, seed: state.seed, theme: isDark ? 'dark' : 'light' });
+    if (BG) BG.setOptions({ seed: state.seed, theme: isDark ? 'dark' : 'light' });
   }
 
   function runRadialTransition(triggerEl, updateFn) {
@@ -311,13 +361,80 @@
     undoSnapshot = JSON.stringify(state);
   }
 
+  const numericAnimMap = new WeakMap();
+  function animateNumericText(el, nextText, durationMs = 240, fromOverride = null) {
+    if (!el) return;
+    const prevText = fromOverride !== null ? fromOverride : el.textContent;
+    if (prevText === nextText) { el.textContent = nextText; return; }
+    const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const fromVal = parseFloat(prevText);
+    const toVal = parseFloat(nextText);
+    const isPureNum = /^-?\d+(?:\.\d+)?$/.test(String(nextText).trim()) && /^-?\d+(?:\.\d+)?$/.test(String(prevText).trim());
+    if (reduced || !isPureNum || !Number.isFinite(fromVal) || !Number.isFinite(toVal) || Math.abs(toVal - fromVal) < 0.001) {
+      const prevRaf = numericAnimMap.get(el);
+      if (prevRaf) cancelAnimationFrame(prevRaf);
+      el.textContent = nextText;
+      return;
+    }
+    const decMatch = String(nextText).trim().match(/\.(\d+)$/);
+    const decimals = decMatch ? decMatch[1].length : 0;
+    const prevRaf = numericAnimMap.get(el);
+    if (prevRaf) cancelAnimationFrame(prevRaf);
+    const start = performance.now();
+    function step(now) {
+      const t = Math.min(1, (now - start) / durationMs);
+      const eased = 1 - Math.pow(1 - t, 3);
+      const cur = fromVal + (toVal - fromVal) * eased;
+      el.textContent = decimals > 0 ? cur.toFixed(decimals) : String(Math.round(cur));
+      if (t < 1 && el.isConnected) {
+        numericAnimMap.set(el, requestAnimationFrame(step));
+      } else {
+        el.textContent = nextText;
+        numericAnimMap.delete(el);
+      }
+    }
+    numericAnimMap.set(el, requestAnimationFrame(step));
+  }
+
+  async function copyTextSafe(text, successMsg) {
+    if (!text) return false;
+    try {
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        await navigator.clipboard.writeText(text);
+        if (successMsg) showToast(successMsg, null);
+        return true;
+      }
+    } catch (e) {}
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.cssText = 'position:fixed;top:-9999px;left:-9999px;opacity:0;';
+      document.body.appendChild(ta);
+      ta.select();
+      const ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      if (ok) {
+        if (successMsg) showToast(successMsg, null);
+        return true;
+      }
+    } catch (e) {}
+    showToast('Could not copy automatically — select and press Ctrl+C.', null);
+    return false;
+  }
+
+  let toastRemainingMs = 0;
+  let toastStartedAt = 0;
   function showToast(msg, onUndo) {
     const el = $('#toast');
     if (!el) return;
     clearTimeout(toastTimer);
+    const dur = onUndo ? 8000 : 3200;
+    toastRemainingMs = dur;
+    el.style.setProperty('--toast-dur', `${dur}ms`);
     if (onUndo && undoSnapshot) {
       el.className = 'toast show has-action';
-      el.innerHTML = `<span>${esc(msg)}</span><button type="button" class="toast-undo" id="toast-undo-btn">${icon('undo', 'ico-sm')} Undo</button>`;
+      el.innerHTML = `<span>${esc(msg)}</span><button type="button" class="toast-undo" id="toast-undo-btn">${icon('undo', 'ico-sm')} Undo</button><span class="toast-progress" aria-hidden="true"></span>`;
       $('#toast-undo-btn').onclick = () => {
         try {
           state = JSON.parse(undoSnapshot);
@@ -331,9 +448,31 @@
       };
     } else {
       el.className = 'toast show';
-      el.innerHTML = `<span>${esc(msg)}</span>`;
+      el.innerHTML = `<span>${esc(msg)}</span><span class="toast-progress" aria-hidden="true"></span>`;
     }
-    toastTimer = setTimeout(() => { el.className = 'toast'; }, onUndo ? 8000 : 3200);
+    const bar = el.querySelector('.toast-progress');
+    if (bar) {
+      bar.style.animation = 'none';
+      void bar.offsetWidth;
+      bar.style.animation = '';
+    }
+    const scheduleDismiss = (ms) => {
+      clearTimeout(toastTimer);
+      toastStartedAt = performance.now();
+      toastTimer = setTimeout(() => { el.className = 'toast'; }, ms);
+    };
+    el.onmouseenter = () => {
+      if (!el.classList.contains('show')) return;
+      clearTimeout(toastTimer);
+      toastRemainingMs = Math.max(400, toastRemainingMs - (performance.now() - toastStartedAt));
+      el.classList.add('is-paused');
+    };
+    el.onmouseleave = () => {
+      if (!el.classList.contains('show')) return;
+      el.classList.remove('is-paused');
+      scheduleDismiss(toastRemainingMs);
+    };
+    scheduleDismiss(dur);
   }
 
   function formatPctText(pct) {
@@ -372,11 +511,98 @@
     return ctx.semEntries[course.slotId];
   }
 
-  function updateNavPill(ctx) {
-    const brShort = ctx.br ? ctx.br.short : state.branch;
-    const entryTag = state.entryType === 'lateral' ? ' · Lateral' : '';
-    $('#nav-ctx-code').textContent = state.branch;
-    $('#nav-ctx-label').textContent = `${state.scheme} · ${brShort}${entryTag}`;
+  function hasAnyStoredLedgerData() {
+    if (Number(state.priorCredits) > 0 || Number(state.priorCgpa) > 0) return true;
+    const hasCust = Object.values(state.customCoursesByCtx || {}).some(arr => Array.isArray(arr) && arr.length > 0);
+    if (hasCust) return true;
+    return Object.values(state.semesters || {}).some(semObj =>
+      semObj && semObj.entries && Object.values(semObj.entries).some(ent => {
+        if (!ent || typeof ent !== 'object') return false;
+        if (ent.targetGrade || ent.useDirectCie || ent.useReQuiz || ent.useImp || ent.usePaper) return true;
+        return ['q1', 'q2', 'reQuiz', 't1', 't2', 'imp', 'el1', 'el2', 'labEx', 'labTest', 'labPbl', 'directCieT', 'directCieL', 'seeT', 'seeL', 'attendance']
+          .some(k => ent[k] !== null && ent[k] !== undefined);
+      })
+    );
+  }
+
+  function syncTopbarChrome() {
+    document.body.classList.toggle('is-onboarding', !state.onboarded);
+    document.body.classList.toggle('is-empty-ledger', !hasAnyStoredLedgerData());
+    const livePill = $('#nav-live-pill');
+    if (!state.onboarded && livePill) livePill.hidden = true;
+  }
+
+  let heroOutOfView = false;
+  let heroObserver = null;
+
+  function syncLiveNavPill(ctx) {
+    const pill = $('#nav-live-pill');
+    if (!pill) return;
+    if (!state.onboarded || !heroOutOfView || !ctx) {
+      pill.hidden = true;
+      return;
+    }
+    const isCgpa = state.mode === 'cgpa';
+    const val = isCgpa ? ctx.cgpaSummary.cgpa : ctx.semSummary.projectedSgpa;
+    const tot = ctx.evaluations.length;
+    const setCnt = ctx.evaluations.filter(e => e.effectiveGp !== null).length;
+    const tierCls = val !== null ? sgpaTierClass(val) : '';
+    const text = val !== null
+      ? `${val.toFixed(2)} ${isCgpa ? 'CGPA' : 'SGPA'}`
+      : (tot > 0 ? `${setCnt}/${tot} set` : '');
+    if (!text) {
+      pill.hidden = true;
+      return;
+    }
+    pill.hidden = false;
+    pill.className = `nav-live-pill ${tierCls}`;
+    pill.innerHTML = `<span class="nav-live-dot" aria-hidden="true"></span><span>${esc(text)}</span>`;
+  }
+
+  function observeHeroVisibility() {
+    if (heroObserver) { heroObserver.disconnect(); heroObserver = null; }
+    const heroScore = $('#rail-slot .hero-score-line') || $('#rail-slot .hero-deck');
+    if (!heroScore || !state.onboarded || typeof IntersectionObserver !== 'function') {
+      heroOutOfView = false;
+      const pill = $('#nav-live-pill');
+      if (pill) pill.hidden = true;
+      return;
+    }
+    heroObserver = new IntersectionObserver((entries) => {
+      const entry = entries[0];
+      heroOutOfView = Boolean(entry && !entry.isIntersecting && entry.boundingClientRect.top < 80);
+      syncLiveNavPill(getActiveContext());
+    }, { rootMargin: '-68px 0px 0px 0px', threshold: 0 });
+    heroObserver.observe(heroScore);
+  }
+
+  let navBumpTimer = null;
+  function updateNavPill(ctx, bump = false) {
+    syncTopbarChrome();
+    const codeEl = $('#nav-ctx-code');
+    const lblEl = $('#nav-ctx-label');
+    const pillBtn = $('#btn-branch-switch');
+    if (!codeEl || !lblEl) return;
+
+    if (!state.onboarded) {
+      const brMeta = G.getBranchMeta(onboardDraft.scheme, onboardDraft.branch);
+      const brShort = brMeta ? brMeta.short : onboardDraft.branch;
+      const entryTag = onboardDraft.entryType === 'lateral' ? ' · Lat' : '';
+      codeEl.textContent = onboardDraft.branch;
+      lblEl.textContent = `${onboardDraft.scheme} · ${brShort}${entryTag} · Sem ${ROMAN_SEM[onboardDraft.sem] || onboardDraft.sem}`;
+    } else {
+      const brShort = ctx.br ? ctx.br.short : state.branch;
+      const entryTag = state.entryType === 'lateral' ? ' · Lat' : '';
+      codeEl.textContent = state.branch;
+      lblEl.textContent = `${state.scheme} · ${brShort}${entryTag} · Sem ${ROMAN_SEM[state.sem] || state.sem}`;
+      syncLiveNavPill(ctx);
+    }
+
+    if (bump && pillBtn) {
+      pillBtn.classList.add('is-bump');
+      clearTimeout(navBumpTimer);
+      navBumpTimer = setTimeout(() => pillBtn.classList.remove('is-bump'), 220);
+    }
   }
 
   function renderSemStripHTML(ctx) {
@@ -448,14 +674,14 @@
         <div class="onboard-hero">
           <span class="onboard-eyebrow">${icon('clover', 'ico-sm')} RVCE · 2025 &amp; 2022 · Private &amp; Offline</span>
           <h1 class="onboard-title">Drop your progress report.<br>See what you need in SEE.</h1>
-          <p class="onboard-sub">No sign-in, no tracking. Upload your ERP PDF to auto-fill everything, or pick your branch below.</p>
+          <p class="onboard-sub">${esc(getQuietTimeSub())}</p>
         </div>
 
         <button type="button" class="onboard-drop" id="ob-drop-pdf">
           <div class="onboard-drop-lead">
             <div class="onboard-drop-ico">${icon('upload', 'ico-lg')}</div>
             <div>
-              <div class="onboard-drop-title">Drop your RVCE ERP Progress Report PDF</div>
+              <div class="onboard-drop-title">Drop your RVCE progress report PDF</div>
               <div class="onboard-drop-sub">Finds your branch &amp; semester automatically · merges multiple reports</div>
             </div>
           </div>
@@ -560,7 +786,7 @@
         : 'Based on your targets';
     }
 
-    let statusCls = 'hero-status-line', statusMsg = 'Drop your ERP PDF or tap any subject below to start.';
+    let statusCls = 'hero-status-line', statusMsg = 'Drop your progress report PDF or tap any subject below to start.';
     let statusIco = 'check';
     if (semSummary.dxCount > 0 || semSummary.failCount > 0) {
       statusCls += ' is-danger';
@@ -708,7 +934,7 @@
     const kpiEl = $('#kpi-val');
     if (kpiEl) {
       kpiEl.className = m.kpiClass;
-      kpiEl.textContent = m.kpiNum;
+      animateNumericText(kpiEl, m.kpiNum, 260);
     }
     const mt = $('#kpi-meta-top'); if (mt) mt.innerHTML = m.metaTop;
     const mb = $('#kpi-meta-bot'); if (mb) mb.innerHTML = m.metaBot;
@@ -764,6 +990,7 @@
       }
     }
     animateKpiIfChanged();
+    syncLiveNavPill(ctx);
   }
 
   function formatMosaicSegMeta(ev) {
@@ -832,16 +1059,16 @@
     return { cieText, rightText, rightTitle, toneCls };
   }
 
-  function renderAssessGridHTML(ev) {
+  function renderAssessGridHTML(ev, newlyAddedKey = null) {
     const { course, entry, spec, rc } = ev;
     const cid = course.slotId;
     const field = (label, max, key, val, dropped, placeholder = '—') => {
-      const overMax = val !== null && val !== undefined && Number(val) > max;
-      const optCls = (key === 'reQuiz' || key === 'imp') ? 'is-opt-field' : '';
+      const overMax = val !== null && val !== undefined && (Number(val) > max || Number(val) < 0);
+      const enterCls = newlyAddedKey && key === newlyAddedKey ? 'is-opt-enter' : '';
       return `
-        <label class="assess-field ${optCls} ${dropped ? 'is-dropped' : ''} ${overMax ? 'is-over-max' : ''}">
+        <label class="assess-field ${enterCls} ${dropped ? 'is-dropped' : ''} ${overMax ? 'is-over-max' : ''}">
           <span class="assess-label"><span>${esc(label)}${dropped ? ' · drop' : ''}</span><span>/${max}</span></span>
-          <input class="mark-input" type="number" step="0.5" min="0" max="${max}" placeholder="${placeholder}"
+          <input class="mark-input" type="number" step="any" min="0" max="${max}" placeholder="${placeholder}"
             data-cid="${esc(cid)}" data-field="${esc(key)}" data-max="${max}" value="${val === null || val === undefined ? '' : val}">
         </label>`;
     };
@@ -1118,6 +1345,20 @@
       </div>`;
   }
 
+  function renderCardModeBarHTML(ev) {
+    const c = ev.course;
+    const cid = c.slotId;
+    return `
+      <span class="assess-title">${ev.isAudit ? 'Bridge CIE (/50)' : 'CIE & SEE Marks'}</span>
+      <div class="assess-actions">
+        ${ev.spec.hasTheory && !ev.entry.useDirectCie ? `
+          <button type="button" class="chip-btn ${ev.entry.useReQuiz ? 'active' : ''}" data-toggle-btn="useReQuiz" data-cid="${esc(cid)}">+ Re-Quiz</button>
+          <button type="button" class="chip-btn ${ev.entry.useImp ? 'active' : ''}" data-toggle-btn="useImp" data-cid="${esc(cid)}">+ Imp Test</button>` : ''}
+        <button type="button" class="chip-btn ${ev.entry.useDirectCie ? 'active' : ''}" data-toggle-btn="useDirectCie" data-cid="${esc(cid)}">Direct CIE</button>
+        ${c.isCustom ? `<button type="button" class="chip-btn" style="color:var(--danger)" data-del-custom="${esc(cid)}">Remove</button>` : ''}
+      </div>`;
+  }
+
   function renderCardInnerHTML(ev) {
     const c = ev.course;
     const cid = c.slotId;
@@ -1129,24 +1370,12 @@
         </select>
       </div>` : '';
 
-    const modePills = `
-      <div class="assess-bar">
-        <span class="assess-title">${ev.isAudit ? 'Bridge CIE (/50)' : 'CIE & SEE Marks'}</span>
-        <div class="assess-actions">
-          ${ev.spec.hasTheory && !ev.entry.useDirectCie ? `
-            <button type="button" class="chip-btn ${ev.entry.useReQuiz ? 'active' : ''}" data-toggle-btn="useReQuiz" data-cid="${esc(cid)}">+ Re-Quiz</button>
-            <button type="button" class="chip-btn ${ev.entry.useImp ? 'active' : ''}" data-toggle-btn="useImp" data-cid="${esc(cid)}">+ Imp Test</button>` : ''}
-          <button type="button" class="chip-btn ${ev.entry.useDirectCie ? 'active' : ''}" data-toggle-btn="useDirectCie" data-cid="${esc(cid)}">Direct CIE</button>
-          ${c.isCustom ? `<button type="button" class="chip-btn" style="color:var(--danger)" data-del-custom="${esc(cid)}">Remove</button>` : ''}
-        </div>
-      </div>`;
-
     return `
       ${selectorHtml}
       ${renderTargetStripHTML(ev)}
-      ${modePills}
+      <div class="assess-bar" data-bar-wrap="${esc(cid)}">${renderCardModeBarHTML(ev)}</div>
       <div data-grid-wrap="${esc(cid)}">${renderAssessGridHTML(ev)}</div>
-      ${renderPaperDrawerHTML(ev)}
+      <div data-paper-wrap="${esc(cid)}">${renderPaperDrawerHTML(ev)}</div>
       ${renderFootNoteHTML(ev)}
     `;
   }
@@ -1204,6 +1433,7 @@
 
     if (!state.onboarded) {
       app.innerHTML = renderOnboardingHTML();
+      observeHeroVisibility();
       return;
     }
     if (!autoExpandedOnce && ctx.evaluations.length > 0 && expandedCards.size === 0) {
@@ -1231,16 +1461,29 @@
     `;
     syncSegIndicators();
     animateKpiIfChanged();
+    observeHeroVisibility();
   }
 
-  function rerenderCardOnly(cid) {
+  function rerenderCardOnly(cid, opts = {}) {
     detachVernier();
     const ctx = getActiveContext();
     const allEvals = [...ctx.evaluations, ...(ctx.auditEval ? [ctx.auditEval] : [])];
     const ev = allEvals.find(e => e.course.slotId === cid);
     if (!ev) return;
-    const contentEl = document.querySelector(`[data-card-content="${CSS.escape(cid)}"]`);
-    if (contentEl) contentEl.innerHTML = renderCardInnerHTML(ev);
+
+    const { part = 'all', newlyAddedKey = null } = opts;
+    if (part === 'grid' || part === 'mode') {
+      const barEl = document.querySelector(`[data-bar-wrap="${CSS.escape(cid)}"]`);
+      if (barEl && part === 'mode') barEl.innerHTML = renderCardModeBarHTML(ev);
+      const gridEl = document.querySelector(`[data-grid-wrap="${CSS.escape(cid)}"]`);
+      if (gridEl) gridEl.innerHTML = renderAssessGridHTML(ev, newlyAddedKey);
+    } else if (part === 'paper') {
+      const paperEl = document.querySelector(`[data-paper-wrap="${CSS.escape(cid)}"]`);
+      if (paperEl) paperEl.innerHTML = renderPaperDrawerHTML(ev);
+    } else {
+      const contentEl = document.querySelector(`[data-card-content="${CSS.escape(cid)}"]`);
+      if (contentEl) contentEl.innerHTML = renderCardInnerHTML(ev);
+    }
     updateLiveMetrics(cid);
   }
 
@@ -1310,10 +1553,18 @@
     if (ciePill) ciePill.textContent = pills.cieText;
     const sumPill = document.querySelector(`[data-sum-pill="${CSS.escape(cid)}"]`);
     if (sumPill) {
+      const prevSig = sumPill.dataset.tierSig || `${sumPill.textContent}|${sumPill.className}`;
+      const nextSig = `${pills.rightText}|target-summary-pill ${pills.toneCls}`;
       sumPill.textContent = pills.rightText;
       sumPill.className = `target-summary-pill ${pills.toneCls}`;
       if (pills.rightTitle) sumPill.title = pills.rightTitle;
       else sumPill.removeAttribute('title');
+      if (prevSig !== nextSig && pills.rightText && pills.rightText !== '—') {
+        sumPill.classList.remove('is-tier-shift');
+        void sumPill.offsetWidth;
+        sumPill.classList.add('is-tier-shift');
+      }
+      sumPill.dataset.tierSig = nextSig;
     }
     const miniWrap = document.querySelector(`[data-mini-wrap="${CSS.escape(cid)}"]`);
     if (miniWrap) miniWrap.classList.toggle('is-empty', ev.cieTotal === null);
@@ -1349,15 +1600,29 @@
   }
 
   /* ---- MODALS ---- */
+  let lastFocusedBeforeModal = null;
   function openModal(id) {
     detachVernier();
+    const alreadyOpen = document.querySelector('.modal-backdrop.open');
+    if (!alreadyOpen && document.activeElement && document.activeElement !== document.body) {
+      lastFocusedBeforeModal = document.activeElement;
+    }
     document.querySelectorAll('.modal-backdrop.open').forEach(m => m.classList.remove('open'));
     const el = $(`#${id}`);
-    if (el) el.classList.add('open');
+    if (el) {
+      el.classList.add('open');
+      document.body.classList.add('modal-open');
+    }
   }
   function closeAllModals() {
     detachVernier();
+    const hadOpen = document.querySelector('.modal-backdrop.open');
     document.querySelectorAll('.modal-backdrop.open').forEach(m => m.classList.remove('open'));
+    document.body.classList.remove('modal-open');
+    if (hadOpen && lastFocusedBeforeModal && typeof lastFocusedBeforeModal.focus === 'function' && lastFocusedBeforeModal.isConnected) {
+      try { lastFocusedBeforeModal.focus({ preventScroll: true }); } catch (e) {}
+    }
+    lastFocusedBeforeModal = null;
   }
 
   /* 1. Guided Branch / Scheme / Semester Switcher */
@@ -1511,7 +1776,7 @@
     `;
   }
 
-  /* 2. Hardened ERP PDF Importer Modal */
+  /* 2. Hardened Progress Report PDF Importer Modal */
   function openImportModal() {
     renderImportModal();
     openModal('import-modal');
@@ -1519,22 +1784,31 @@
 
   async function handlePdfFiles(fileList) {
     const pdfs = Array.from(fileList || []).filter(f => /\.pdf$/i.test(f.name) || f.type === 'application/pdf');
-    if (!pdfs.length) { showToast('Drop a valid .pdf progress report from RVCE ERP.', null); return; }
+    if (!pdfs.length) { showToast('Needs a real .pdf progress report.', null); return; }
     importSession.busy = true;
     importSession.error = null;
     renderImportModal();
     let skippedDup = 0;
+    const errors = [];
+    const MAX_PDF_BYTES = 20 * 1024 * 1024;
     try {
       for (const file of pdfs) {
+        if (file.size > MAX_PDF_BYTES) {
+          errors.push(`${file.name}: too large (over 20 MB).`);
+          continue;
+        }
         const isDup = importSession.files.some(existing => existing.name === file.name && existing.size === file.size);
         if (isDup) { skippedDup++; continue; }
-        const parsed = await IMP.parseProgressReportFile(file);
-        parsed.size = file.size;
-        importSession.files.push(parsed);
+        try {
+          const parsed = await IMP.parseProgressReportFile(file);
+          parsed.size = file.size;
+          importSession.files.push(parsed);
+        } catch (fileErr) {
+          errors.push(`${file.name}: ${fileErr.message || 'could not read cleanly.'}`);
+        }
       }
+      if (errors.length) importSession.error = errors.join(' ');
       if (skippedDup > 0) showToast(`Skipped ${skippedDup} duplicate PDF${skippedDup > 1 ? 's' : ''}.`, null);
-    } catch (err) {
-      importSession.error = err.message || 'Could not read that PDF cleanly.';
     } finally {
       importSession.busy = false;
       renderImportModal();
@@ -1549,7 +1823,7 @@
     const fileChips = importSession.files.map(f => {
       const dtStr = f.latestDateMs ? new Date(f.latestDateMs).toLocaleDateString('en-IN', { day: '2-digit', month: 'short' }) : '';
       return `<span class="file-chip">
-        <span>${esc(f.name)}</span>
+        <span class="file-chip-name" title="${esc(f.name)}">${esc(f.name)}</span>
         <span class="file-chip-meta">${f.rows.length} rows${dtStr ? ` · ${dtStr}` : ''}</span>
         <button type="button" class="file-chip-rm" data-rm-pdf="${esc(f.id)}" aria-label="Remove ${esc(f.name)}">&times;</button>
       </span>`;
@@ -1643,8 +1917,8 @@
     $('#import-modal-inner').innerHTML = `
       <div class="modal-head">
         <div>
-          <h2 id="import-modal-title">Import ERP Progress Report</h2>
-          <div class="modal-sub">Drop one or more ERP PDFs — Quiz 1, Test 1, Quiz 2 &amp; Test 2 merge automatically</div>
+          <h2 id="import-modal-title">Import Progress Report</h2>
+          <div class="modal-sub">Drop one or more report PDFs — Quiz 1, Test 1, Quiz 2 &amp; Test 2 merge on their own</div>
         </div>
         <button type="button" class="btn btn-sm btn-ghost" data-close-modal>Close</button>
       </div>
@@ -1652,7 +1926,7 @@
       <div class="import-dropzone ${hasFiles ? 'is-compact' : ''}" id="imp-dropzone" tabindex="0" role="button">
         ${icon('upload', hasFiles ? 'ico-sm' : 'ico-lg')}
         <div>
-          <div class="import-drop-title">${importSession.busy ? 'Reading PDF locally…' : (hasFiles ? '+ Add another ERP PDF' : 'Drop RVCE ERP Progress Report PDF(s) or click to pick')}</div>
+          <div class="import-drop-title">${importSession.busy ? 'Reading PDF locally…' : (hasFiles ? '+ Add another report PDF' : 'Drop your progress report PDF(s) or click to pick')}</div>
           <div class="import-drop-sub">Detects Quiz, Test, EL &amp; Attendance columns · leaves blank slots untouched</div>
         </div>
       </div>
@@ -1857,7 +2131,7 @@
         <div style="display:grid;grid-template-columns:130px 1fr;gap:10px">
           <label class="assess-field">
             <span class="assess-label"><span>Code</span></span>
-            <input type="text" class="mark-input" id="cust-code" placeholder="CS352AI" style="font-size:14px;text-transform:uppercase">
+            <input type="text" class="mark-input" id="cust-code" maxlength="16" placeholder="CS352AI" style="font-size:14px;text-transform:uppercase">
           </label>
           <label class="assess-field">
             <span class="assess-label"><span>Title</span></span>
@@ -1959,25 +2233,358 @@
     openModal('rules-modal');
   }
 
-  /* 8. Quick Command Palette (Ctrl/Cmd + K) */
-  function openPaletteModal() {
+  /* 8. Marks Calculator (Ctrl/Cmd + K) */
+  const palCalc = { slotId: null, expr: '' };
+
+  function humanCourseLabel(course) {
+    const raw = String((course && course.title) || '').trim();
+    if (!raw) return (course && course.code) || 'Subject';
+    const shortcuts = [
+      [/linear algebra/i, 'Linear Algebra'],
+      [/environment.*sustain/i, 'Sustainability'],
+      [/digital logic/i, 'Logic Design'],
+      [/automata.*compiler/i, 'Automata & Compilers'],
+      [/data structures/i, 'Data Structures'],
+      [/operating systems/i, 'Operating Systems'],
+      [/database management/i, 'DBMS'],
+      [/computer networks/i, 'Comp Networks'],
+      [/computer organization/i, 'Comp Organization'],
+      [/object oriented/i, 'OOP'],
+      [/discrete math/i, 'Discrete Math'],
+      [/bridge.*math/i, 'Bridge Math'],
+      [/indian constitution/i, 'Constitution'],
+      [/scientific foundations/i, 'SFH'],
+      [/social connect/i, 'Social Connect'],
+    ];
+    for (const [rx, label] of shortcuts) {
+      if (rx.test(raw)) return label;
+    }
+    let clean = raw
+      .replace(/^(Introduction to|Fundamentals of|Principles of|Basics of|Elements of)\s+/i, '')
+      .replace(/^Bridge Course:\s*/i, 'Bridge: ')
+      .replace(/\s+and\s+Applications$/i, '')
+      .replace(/\s+and\s+Management$/i, ' & Mgmt')
+      .replace(/\s+Theory$/i, '')
+      .replace(/\s+Engineering$/i, '')
+      .replace(/\s+and\s+/gi, ' & ')
+      .trim();
+    if (clean.length <= 20) return clean;
+    const words = clean.split(/\s+/);
+    let out = '';
+    for (const w of words) {
+      if (out && out.length + w.length + 1 > 19) break;
+      out = out ? `${out} ${w}` : w;
+    }
+    return (out || clean.slice(0, 19)) + (out.length < clean.length ? '…' : '');
+  }
+
+  function evalSafeMathExpr(raw) {
+    const cleaned = String(raw || '')
+      .replace(/×/g, '*').replace(/÷/g, '/').replace(/[−–]/g, '-')
+      .replace(/\s+/g, '')
+      .replace(/(\d|\))\(/g, '$1*(')
+      .replace(/\)(\d)/g, ')*$1');
+    if (!cleaned || /[^0-9.+\-*/()%]/.test(cleaned)) return null;
+    let i = 0;
+    function parseExpr() {
+      let left = parseTerm();
+      while (i < cleaned.length && (cleaned[i] === '+' || cleaned[i] === '-')) {
+        const op = cleaned[i++];
+        const right = parseTerm();
+        if (left === null || right === null) return null;
+        left = op === '+' ? left + right : left - right;
+      }
+      return left;
+    }
+    function parseTerm() {
+      let left = parseUnary();
+      while (i < cleaned.length && (cleaned[i] === '*' || cleaned[i] === '/')) {
+        const op = cleaned[i++];
+        const right = parseUnary();
+        if (left === null || right === null) return null;
+        if (op === '/' && Math.abs(right) < 1e-12) return null;
+        left = op === '*' ? left * right : left / right;
+      }
+      return left;
+    }
+    function parseUnary() {
+      if (cleaned[i] === '+') { i++; return parseUnary(); }
+      if (cleaned[i] === '-') { i++; const v = parseUnary(); return v === null ? null : -v; }
+      return parsePrimary();
+    }
+    function parsePrimary() {
+      let val = null;
+      if (cleaned[i] === '(') {
+        i++;
+        val = parseExpr();
+        if (cleaned[i] !== ')') return null;
+        i++;
+      } else {
+        const start = i;
+        let seenDot = false;
+        while (i < cleaned.length && ((cleaned[i] >= '0' && cleaned[i] <= '9') || (!seenDot && cleaned[i] === '.'))) {
+          if (cleaned[i] === '.') seenDot = true;
+          i++;
+        }
+        if (i === start || (i === start + 1 && cleaned[start] === '.')) return null;
+        val = parseFloat(cleaned.slice(start, i));
+      }
+      while (i < cleaned.length && cleaned[i] === '%') { i++; val /= 100; }
+      return Number.isFinite(val) ? val : null;
+    }
+    const res = parseExpr();
+    if (res === null || i !== cleaned.length || !Number.isFinite(res)) return null;
+    return Math.round(res * 100) / 100;
+  }
+
+  function simulatePalApply(ctx, ev, kind, val) {
+    if (!ev || !Number.isFinite(val)) return null;
+    const cloned = G.mergeEntryWithCourse(ev.course, JSON.parse(JSON.stringify(ev.entry || {})));
+    if (kind === 'see') {
+      if (ev.isAudit || ev.seeMax <= 0) return null;
+      const clamped = Math.max(0, Math.min(ev.seeMax, G.round1(val)));
+      cloned.splitSee = false;
+      cloned.usePaper = false;
+      if (ev.spec.hasTheory) { cloned.seeT = clamped; cloned.seeL = null; }
+      else { cloned.seeL = clamped; cloned.seeT = null; }
+      const simEv = G.evaluateCourse(ev.course, cloned, state.scheme);
+      const simEvals = ctx.evaluations.map(x => x.course.slotId === ev.course.slotId ? simEv : x);
+      const simSum = G.calculateSemesterSummary(simEvals);
+      return { kind: 'see', clamped, max: ev.seeMax, simEv, baseSgpa: ctx.semSummary.projectedSgpa, nextSgpa: simSum.projectedSgpa };
+    }
+    if (kind === 'cie') {
+      const cieMax = ev.cieMax || 100;
+      const clamped = Math.max(0, Math.min(cieMax, G.round1(val)));
+      cloned.useDirectCie = true;
+      if (ev.spec.hasTheory && ev.spec.hasLab) {
+        const tShare = Math.min(ev.spec.cieMaxT, G.round1(clamped * (ev.spec.cieMaxT / cieMax)));
+        const lShare = Math.min(ev.spec.cieMaxL, G.round1(clamped - tShare));
+        cloned.directCieT = tShare; cloned.directCieL = lShare;
+      } else if (ev.spec.hasTheory) {
+        cloned.directCieT = clamped; cloned.directCieL = null;
+      } else {
+        cloned.directCieL = clamped; cloned.directCieT = null;
+      }
+      const simEv = G.evaluateCourse(ev.course, cloned, state.scheme);
+      const simEvals = ctx.evaluations.map(x => x.course.slotId === ev.course.slotId ? simEv : x);
+      const simSum = G.calculateSemesterSummary(simEvals);
+      return { kind: 'cie', clamped, max: cieMax, simEv, baseSgpa: ctx.semSummary.projectedSgpa, nextSgpa: simSum.projectedSgpa };
+    }
+    return null;
+  }
+
+  function formatPalNum(val) {
+    return Number.isInteger(val) ? String(val) : val.toFixed(2).replace(/\.?0+$/, '');
+  }
+
+  function renderPalCalcPreview() {
+    const outBox = $('#pal-calc-output');
+    if (!outBox) return;
+    const clearBtn = $('#pal-calc-clear');
+    const backBtn = $('#pal-calc-back');
+    const hasExpr = Boolean(palCalc.expr && palCalc.expr.trim());
+    if (clearBtn) clearBtn.hidden = !hasExpr;
+    if (backBtn) backBtn.hidden = !hasExpr;
+
+    const ctx = getActiveContext();
+    const allEvals = [...ctx.evaluations, ...(ctx.auditEval ? [ctx.auditEval] : [])];
+    const ev = allEvals.find(e => e.course.slotId === palCalc.slotId) || allEvals[0];
+    const val = evalSafeMathExpr(palCalc.expr);
+
+    if (val === null) {
+      const hint = hasExpr
+        ? 'Finish the expression (+, −, ×, ÷, %, parentheses)'
+        : 'Tap any pill above or type math to test your grade.';
+      outBox.innerHTML = `<div class="pal-calc-empty"><span>${esc(hint)}</span></div>`;
+      return;
+    }
+
+    const fmtVal = formatPalNum(val);
+    const pctOfTotal = ev && ev.maxTotal > 0 ? G.round1((val / ev.maxTotal) * 100) : null;
+    const rawGrade = pctOfTotal !== null && val >= 0 && val <= ev.maxTotal ? G.lookupGrade(pctOfTotal) : null;
+
+    const seeSim = (ev && val >= 0 && val <= ev.seeMax) ? simulatePalApply(ctx, ev, 'see', val) : null;
+    const cieSim = (ev && val >= 0 && val <= ev.cieMax) ? simulatePalApply(ctx, ev, 'cie', val) : null;
+
+    const fmtCompactSgpa = (base, next) => {
+      if (next === null) return '';
+      if (base === null) return `<strong>${next.toFixed(2)}</strong> SGPA`;
+      const d = next - base;
+      const sign = d > 0.004 ? '+' : '';
+      const cls = d > 0.004 ? 'is-up' : (d < -0.004 ? 'is-down' : '');
+      const delta = Math.abs(d) > 0.004 ? ` <span class="pal-delta ${cls}">(${sign}${d.toFixed(2)})</span>` : '';
+      return `<strong>${next.toFixed(2)}</strong> SGPA${delta}`;
+    };
+
+    const simCards = [];
+    if (seeSim) {
+      const tone = seeSim.simEv.status === 'F' || seeSim.simEv.status === 'X' || seeSim.simEv.isDX ? 'is-down' : 'is-up';
+      simCards.push(`
+        <div class="pal-sim-card">
+          <div class="pal-sim-info">
+            <span class="pal-sim-k">Use as SEE (${formatPalNum(seeSim.clamped)}/${seeSim.max})</span>
+            <span class="pal-sim-v"><strong class="${tone}">${esc(seeSim.simEv.displayGrade)}</strong> · ${fmtCompactSgpa(seeSim.baseSgpa, seeSim.nextSgpa)}</span>
+          </div>
+          <button type="button" class="btn btn-sm btn-primary" data-pal-apply="see" data-pal-val="${seeSim.clamped}">Set SEE</button>
+        </div>
+      `);
+    }
+    if (cieSim) {
+      const cStatus = ev.isAudit
+        ? `<strong>${esc(cieSim.simEv.displayGrade)}</strong>`
+        : (cieSim.simEv.isDX
+          ? `<strong class="is-down">DX</strong>`
+          : (cieSim.simEv.isCieQualifiedNow
+            ? `<strong class="is-up">Eligible</strong> · ${fmtCompactSgpa(cieSim.baseSgpa, cieSim.nextSgpa)}`
+            : `<strong>Still in progress</strong>`));
+      simCards.push(`
+        <div class="pal-sim-card">
+          <div class="pal-sim-info">
+            <span class="pal-sim-k">Use as CIE (${formatPalNum(cieSim.clamped)}/${cieSim.max})</span>
+            <span class="pal-sim-v">${cStatus}</span>
+          </div>
+          <button type="button" class="btn btn-sm" data-pal-apply="cie" data-pal-val="${cieSim.clamped}">Set CIE</button>
+        </div>
+      `);
+    }
+
+    let tagHtml = '<span class="pal-grade-tag">Calculated score</span>';
+    if (val < 0) {
+      tagHtml = '<span class="pal-grade-tag">Difference</span>';
+    } else if (ev && ev.cieTotal !== null && val <= ev.seeMax && !ev.isAudit) {
+      const comb = G.round1(ev.cieTotal + val);
+      const combPct = formatPctText(G.round1((comb / ev.maxTotal) * 100));
+      tagHtml = `<span class="pal-grade-tag">Total <strong>${formatPctText(comb)}/${ev.maxTotal}</strong> (${combPct}%)</span>`;
+    } else if (rawGrade) {
+      tagHtml = `<span class="pal-grade-tag">${formatPctText(pctOfTotal)}% · <strong>${esc(rawGrade.grade)}</strong> (${rawGrade.gp} GP)</span>`;
+    }
+
+    const prevResText = $('#pal-copy-res') ? $('#pal-copy-res').textContent : null;
+    outBox.innerHTML = `
+      <div class="pal-res-head">
+        <div class="pal-res-copy-wrap">
+          <button type="button" class="pal-res-num" id="pal-copy-res" title="Copy result">${esc(fmtVal)}</button>
+          <span class="pal-copy-hint" id="pal-copy-hint">Copy</span>
+        </div>
+        <div class="pal-res-meta">${tagHtml}</div>
+      </div>
+      ${simCards.length ? `<div class="pal-sim-grid">${simCards.join('')}</div>` : ''}
+    `;
+    const resBtn = $('#pal-copy-res');
+    if (resBtn && prevResText !== null && prevResText !== fmtVal) {
+      animateNumericText(resBtn, fmtVal, 110, prevResText);
+    }
+  }
+
+  function openPaletteModal(preserveFocus = false) {
+    const ctx = getActiveContext();
+    const allEvals = [...ctx.evaluations, ...(ctx.auditEval ? [ctx.auditEval] : [])];
+    if (!palCalc.slotId || !allEvals.some(e => e.course.slotId === palCalc.slotId)) {
+      palCalc.slotId = allEvals[0] ? allEvals[0].course.slotId : null;
+    }
+    const activeEv = allEvals.find(e => e.course.slotId === palCalc.slotId) || allEvals[0];
+
+    /* Build plain-language mark & grade target pills */
+    const chips = [];
+    if (activeEv) {
+      const ent = activeEv.entry || {};
+      if (activeEv.cieTotal !== null) chips.push({ label: `My CIE ${activeEv.cieTotal}`, val: activeEv.cieTotal });
+      if (activeEv.spec.hasTheory && !ent.useDirectCie) {
+        const qSum = (G.numOrNull(ent.q1) ?? 0) + (G.numOrNull(ent.q2) ?? 0);
+        if (ent.q1 !== null || ent.q2 !== null) chips.push({ label: `Quizzes ${G.round1(qSum)}`, val: G.round1(qSum) });
+        if (activeEv.rc && activeEv.rc.testScaled > 0) chips.push({ label: `Tests ${activeEv.rc.testScaled}`, val: activeEv.rc.testScaled });
+        if (activeEv.rc && activeEv.rc.elSum > 0) chips.push({ label: `EL ${activeEv.rc.elSum}`, val: activeEv.rc.elSum });
+      }
+      if (activeEv.spec.hasLab && activeEv.rc && activeEv.rc.cieLEntered) {
+        chips.push({ label: `Lab ${activeEv.rc.cieL}`, val: activeEv.rc.cieL });
+      }
+      if (activeEv.seeTotal !== null && activeEv.seeMax > 0) {
+        chips.push({ label: `SEE ${activeEv.seeTotal}`, val: activeEv.seeTotal });
+      }
+      if (!activeEv.isAudit && activeEv.matrix && activeEv.matrix.length) {
+        let count = 0;
+        for (const g of ['O', 'A+', 'A']) {
+          if (count >= 3) break;
+          const row = activeEv.matrix.find(m => m.grade === g && m.reachable && m.reqSee !== null);
+          if (row) {
+            chips.push({ label: `For ${g}: ${row.reqSee}`, val: row.reqSee, target: true });
+            count++;
+          }
+        }
+      }
+    }
+
+    const subjMeta = activeEv
+      ? `${activeEv.course.code} · ${activeEv.isAudit ? 'Audit' : `${activeEv.course.credits} cr`} · CIE ${activeEv.cieTotal ?? '—'}/${activeEv.cieMax}`
+      : 'Pick a subject above';
+    const hasExpr = Boolean(palCalc.expr && palCalc.expr.trim());
+
     $('#palette-modal-inner').innerHTML = `
-      <div class="modal-head">
-        <div><h2>Quick Actions</h2><div class="modal-sub">Shortcut: ⌘K or Ctrl+K</div></div>
-        <button type="button" class="btn btn-sm btn-ghost" data-close-modal>Close</button>
+      <div class="modal-head" style="margin-bottom:10px">
+        <div class="pal-head-title">
+          <h2>Marks Calculator</h2>
+          <span class="pal-kbd">${esc(SHORTCUT_K)}</span>
+        </div>
+        <div class="pal-head-actions">
+          <button type="button" class="btn btn-sm btn-ghost" id="pal-tick-sound" title="Toggle dial sound">${state.tickSound ? 'Click: On' : 'Click: Off'}</button>
+          <button type="button" class="btn btn-sm btn-ghost" data-close-modal>Close</button>
+        </div>
       </div>
-      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px">
-        <button type="button" class="btn" id="pal-branch">Switch Branch / Sem</button>
-        <button type="button" class="btn" id="pal-import">Import ERP PDF</button>
-        <button type="button" class="btn" id="pal-sheet">Exam Target Table</button>
-        <button type="button" class="btn" id="pal-theme">Flip ${state.theme === 'dark' ? 'Light' : 'Dark'} Mode</button>
-      </div>
-      <div class="modal-sub" style="margin-bottom:8px">Accent color</div>
-      <div style="display:flex;flex-wrap:wrap;gap:8px">
-        ${SEEDS.map(s => `<button type="button" class="chip-btn ${state.seed === s ? 'active' : ''}" data-seed="${s}">${s[0].toUpperCase() + s.slice(1)}</button>`).join('')}
+
+      ${allEvals.length ? `
+        <div class="pal-subj-strip" role="tablist" aria-label="Select subject">
+          ${allEvals.map((e, idx) => `
+            <button type="button" class="pal-subj-pill ${e.course.slotId === palCalc.slotId ? 'active' : ''}" style="--pi:${idx}" data-pal-subj="${esc(e.course.slotId)}" title="${esc(e.course.code)} · ${esc(e.course.title)}">
+              <span>${esc(humanCourseLabel(e.course))}</span>
+              <small>${e.cieTotal !== null ? e.cieTotal : '—'}</small>
+            </button>
+          `).join('')}
+        </div>
+        <div class="pal-subj-meta">
+          <span title="${esc(activeEv ? activeEv.course.title : subjMeta)}">${esc(subjMeta)}</span>
+          ${activeEv ? `<button type="button" class="pal-jump-link" data-pal-jump="${esc(activeEv.course.slotId)}">Open card →</button>` : ''}
+        </div>
+      ` : ''}
+
+      <div class="pal-console" style="margin-bottom:0">
+        <div class="pal-input-bar">
+          <input type="text" id="pal-calc-input" class="pal-calc-input mono" value="${esc(palCalc.expr)}" placeholder="Type marks or math (e.g. 42 + 44)" autocomplete="off" spellcheck="false" />
+          <button type="button" class="pal-icon-act" id="pal-calc-back" title="Backspace" aria-label="Backspace" ${hasExpr ? '' : 'hidden'}>⌫</button>
+          <button type="button" class="pal-icon-act" id="pal-calc-clear" title="Clear" aria-label="Clear expression" ${hasExpr ? '' : 'hidden'}>✕</button>
+        </div>
+
+        <div class="pal-toolbar">
+          ${chips.length ? `
+            <div class="pal-chips-row">
+              ${chips.map(c => `<button type="button" class="pal-val-chip ${c.target ? 'is-target' : ''}" data-pal-insert="${c.val}">${c.target ? '<span class="pal-chip-dot"></span>' : ''}${esc(c.label)}</button>`).join('')}
+            </div>
+          ` : ''}
+
+          <div class="pal-ops-row">
+            <div class="pal-ops-group">
+              ${['+', '-', '*', '/', '(', ')'].map(op => `<button type="button" class="pal-op-btn" data-pal-op="${op}">${op === '*' ? '×' : (op === '/' ? '÷' : (op === '-' ? '−' : op))}</button>`).join('')}
+            </div>
+            <div class="pal-ops-group">
+              ${['-5', '-1', '+1', '+5'].map(d => `<button type="button" class="pal-op-btn is-nudge" data-pal-nudge="${d}">${d.replace('-', '−')}</button>`).join('')}
+            </div>
+          </div>
+        </div>
+
+        <div id="pal-calc-output" class="pal-calc-output"></div>
       </div>
     `;
     openModal('palette-modal');
+    renderPalCalcPreview();
+    requestAnimationFrame(() => {
+      const activePill = $('.pal-subj-pill.active');
+      if (activePill && activePill.scrollIntoView) {
+        activePill.scrollIntoView({ inline: 'nearest', block: 'nearest' });
+      }
+      if (!preserveFocus) {
+        const inp = $('#pal-calc-input');
+        if (inp) { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }
+      }
+    });
   }
 
   /* ---- EVENT DELEGATION ---- */
@@ -1990,6 +2597,10 @@
     $('#ico-btn-reset').innerHTML = ICONS.reset;
     $('#ico-btn-studio').innerHTML = ICONS.brush;
     $('#ico-drop-overlay').innerHTML = ICONS.upload;
+
+    const kbdKeyEl = $('#footer-kbd-key');
+    if (kbdKeyEl) kbdKeyEl.textContent = SHORTCUT_K;
+    $('#nav-live-pill')?.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
 
     $('#brand-home').onclick = e => { e.preventDefault(); window.scrollTo({ top: 0, behavior: 'smooth' }); };
     $('#btn-branch-switch').onclick = openBranchModal;
@@ -2013,13 +2624,6 @@
       const open = studioWrap.classList.toggle('is-open');
       studioBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
       studioTray.setAttribute('aria-hidden', open ? 'false' : 'true');
-    };
-
-    $('#btn-bg-mode').onclick = () => {
-      const idx = BG_MODES.findIndex(m => m.key === state.bgMode);
-      state.bgMode = BG_MODES[(idx + 1) % BG_MODES.length].key;
-      persist(true);
-      applyAppearanceDOM();
     };
 
     $('#btn-theme').onclick = e => {
@@ -2129,20 +2733,22 @@
         return;
       }
       const obSc = e.target.closest('[data-ob-scheme]');
-      if (obSc) { onboardDraft.scheme = obSc.dataset.obScheme; renderWorkspace(false); return; }
+      if (obSc) { onboardDraft.scheme = obSc.dataset.obScheme; renderWorkspace(false); updateNavPill(getActiveContext(), true); return; }
       const obEn = e.target.closest('[data-ob-entry]');
-      if (obEn) { onboardDraft.entryType = obEn.dataset.obEntry; renderWorkspace(false); return; }
+      if (obEn) { onboardDraft.entryType = obEn.dataset.obEntry; renderWorkspace(false); updateNavPill(getActiveContext(), true); return; }
       const obBr = e.target.closest('[data-ob-branch]');
       if (obBr) {
         onboardDraft.branch = obBr.dataset.obBranch;
         onboardDraft.cycleOrder = G.getDefaultCycleOrder(onboardDraft.scheme, onboardDraft.branch);
         renderWorkspace(false);
+        updateNavPill(getActiveContext(), true);
         return;
       }
       const obSem = e.target.closest('[data-ob-sem]');
       if (obSem) {
         onboardDraft.sem = Number(obSem.dataset.obSem);
         document.querySelectorAll('[data-ob-sem]').forEach(b => b.classList.toggle('active', Number(b.dataset.obSem) === onboardDraft.sem));
+        updateNavPill(getActiveContext(), true);
         return;
       }
       if (e.target.closest('#ob-start-btn')) {
@@ -2269,6 +2875,12 @@
         if (card) {
           const isExp = expandedCards.has(cid);
           card.classList.toggle('is-expanded', isExp);
+          if (isExp) {
+            card.classList.add('is-just-expanded');
+            setTimeout(() => card.classList.remove('is-just-expanded'), 360);
+          } else {
+            card.classList.remove('is-just-expanded');
+          }
           expBtn.setAttribute('aria-expanded', isExp ? 'true' : 'false');
           if (!isExp && document.activeElement && card.contains(document.activeElement)) {
             document.activeElement.blur();
@@ -2288,13 +2900,32 @@
         const course = allCourses.find(c => c.slotId === cid);
         if (!course) return;
         const ent = ensureEntryObj(ctx, course);
-        ent.targetGrade = ent.targetGrade === wanted ? null : wanted;
+        const locking = ent.targetGrade !== wanted;
+        ent.targetGrade = locking ? wanted : null;
         persist(true);
         updateLiveMetrics(cid);
+        if (locking) {
+          const cardEl = document.querySelector(`.card[data-card="${CSS.escape(cid)}"]`);
+          const lockedBtn = cardEl && cardEl.querySelector(`.runway-node[data-target="${CSS.escape(wanted)}"]`);
+          const fillEl = cardEl && cardEl.querySelector('.runway-rail');
+          if (lockedBtn) {
+            lockedBtn.classList.remove('is-detent');
+            void lockedBtn.offsetWidth;
+            lockedBtn.classList.add('is-detent');
+            setTimeout(() => lockedBtn.classList.remove('is-detent'), 320);
+            if (BG && BG.pulseAt) BG.pulseAt(lockedBtn);
+          }
+          if (fillEl) {
+            fillEl.classList.remove('is-shimmer');
+            void fillEl.offsetWidth;
+            fillEl.classList.add('is-shimmer');
+            setTimeout(() => fillEl.classList.remove('is-shimmer'), 520);
+          }
+        }
         return;
       }
 
-      /* Card mode toggles (surgical card rerender — preserves scroll!) */
+      /* Card mode toggles (surgical DOM patch — zero card/runway flash!) */
       const tBtn = e.target.closest('[data-toggle-btn]');
       if (tBtn) {
         const cid = tBtn.dataset.cid;
@@ -2306,7 +2937,13 @@
         const ent = ensureEntryObj(ctx, course);
         ent[prop] = !ent[prop];
         persist(true);
-        rerenderCardOnly(cid);
+        if (prop === 'useDirectCie') {
+          rerenderCardOnly(cid, { part: 'mode' });
+        } else {
+          tBtn.classList.toggle('active', Boolean(ent[prop]));
+          const newlyAddedKey = ent[prop] ? (prop === 'useImp' ? 'imp' : (prop === 'useReQuiz' ? 'reQuiz' : null)) : null;
+          rerenderCardOnly(cid, { part: 'grid', newlyAddedKey });
+        }
         return;
       }
 
@@ -2315,7 +2952,7 @@
         const cid = paperBtn.dataset.togglePaper;
         if (expandedPaperCards.has(cid)) expandedPaperCards.delete(cid);
         else expandedPaperCards.add(cid);
-        rerenderCardOnly(cid);
+        rerenderCardOnly(cid, { part: 'paper' });
         return;
       }
 
@@ -2326,6 +2963,8 @@
         pushUndoSnapshot();
         state.customCoursesByCtx[ctx.ck] = (state.customCoursesByCtx[ctx.ck] || []).filter(c => c.slotId !== cid && c.id !== cid);
         delete ctx.semEntries[cid];
+        expandedCards.delete(cid);
+        if (palCalc.slotId === cid) palCalc.slotId = null;
         state.onboarded = true;
     persist();
         renderWorkspace(true);
@@ -2439,8 +3078,14 @@
       }
       if (e.target.closest('#btn-save-prior')) {
         const maxCr = state.entryType === 'lateral' ? 100 : 140;
-        state.priorCredits = G.clampOrNull($('#prior-cr-in')?.value, 0, maxCr) ?? 0;
-        state.priorCgpa = G.clampOrNull($('#prior-cgpa-in')?.value, 0, 10) ?? 0;
+        const nextCr = G.clampOrNull($('#prior-cr-in')?.value, 0, maxCr) ?? 0;
+        const nextCgpa = G.clampOrNull($('#prior-cgpa-in')?.value, 0, 10) ?? 0;
+        if ((nextCr > 0 && nextCgpa <= 0) || (nextCgpa > 0 && nextCr <= 0)) {
+          showToast('Fill both prior credits and prior CGPA (or clear both).', null);
+          return;
+        }
+        state.priorCredits = nextCr;
+        state.priorCgpa = nextCgpa;
         persist(true);
         closeAllModals();
         renderWorkspace(false);
@@ -2449,7 +3094,7 @@
 
       /* Custom Course */
       if (e.target.closest('#btn-save-custom')) {
-        const code = ($('#cust-code')?.value || '').trim().toUpperCase().replace(/\s+/g, '') || `CUST${Date.now().toString().slice(-3)}`;
+        const code = ($('#cust-code')?.value || '').trim().toUpperCase().replace(/\s+/g, '').slice(0, 16) || `CUST${Date.now().toString().slice(-3)}`;
         const title = ($('#cust-title')?.value || '').trim() || 'Custom Course';
         const shape = $('#cust-shape')?.value || 'T100';
         const credits = shape === 'AUDIT50' ? 0 : (G.clampOrNull($('#cust-credits')?.value, 1, 12) ?? 3);
@@ -2474,7 +3119,7 @@
       /* Backup / Export */
       if (e.target.closest('#btn-copy-summary')) {
         const text = $('#export-pre')?.textContent || '';
-        navigator.clipboard?.writeText(text).then(() => showToast('Copied summary.', null));
+        copyTextSafe(text, 'Copied summary.');
         return;
       }
       if (e.target.closest('#btn-dl-json')) {
@@ -2527,15 +3172,133 @@
       }
 
       /* Palette shortcuts */
-      if (e.target.closest('#pal-branch')) { openBranchModal(); return; }
-      if (e.target.closest('#pal-import')) { openImportModal(); return; }
-      if (e.target.closest('#pal-sheet')) { openCheatSheetModal(); return; }
-      if (e.target.closest('#pal-theme')) {
-        runRadialTransition(e.target.closest('#pal-theme'), () => {
-          state.theme = state.theme === 'light' ? 'dark' : 'light';
-          persist(true);
+            /* Smart Ctrl+K Calculator interactions */
+      const palSubj = e.target.closest('[data-pal-subj]');
+      if (palSubj) {
+        palCalc.slotId = palSubj.dataset.palSubj;
+        openPaletteModal(false);
+        return;
+      }
+      const palJump = e.target.closest('[data-pal-jump]');
+      if (palJump) {
+        const cid = palJump.dataset.palJump;
+        closeAllModals();
+        expandedCards.add(cid);
+        renderWorkspace(false);
+        requestAnimationFrame(() => {
+          const el = document.querySelector(`.card[data-card="${CSS.escape(cid)}"]`);
+          if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
         });
-        openPaletteModal();
+        return;
+      }
+      const palIns = e.target.closest('[data-pal-insert]');
+      if (palIns) {
+        const v = palIns.dataset.palInsert;
+        const cur = palCalc.expr.trim();
+        palCalc.expr = cur ? (/[+\-*/(]$/.test(cur) ? `${cur} ${v}` : `${cur} + ${v}`) : String(v);
+        const inp = $('#pal-calc-input');
+        if (inp) { inp.value = palCalc.expr; inp.focus(); }
+        renderPalCalcPreview();
+        return;
+      }
+      const palOp = e.target.closest('[data-pal-op]');
+      if (palOp) {
+        const op = palOp.dataset.palOp;
+        const cur = palCalc.expr.trimEnd();
+        palCalc.expr = cur ? `${cur} ${op} ` : (op === '(' ? '(' : '');
+        const inp = $('#pal-calc-input');
+        if (inp) { inp.value = palCalc.expr; inp.focus(); }
+        renderPalCalcPreview();
+        return;
+      }
+      const palNudge = e.target.closest('[data-pal-nudge]');
+      if (palNudge) {
+        const raw = palNudge.dataset.palNudge;
+        const sign = raw[0] === '-' ? '-' : '+';
+        const mag = raw.slice(1);
+        const cur = palCalc.expr.trim();
+        if (cur) {
+          palCalc.expr = `${cur} ${sign} ${mag}`;
+        } else {
+          const ctx = getActiveContext();
+          const allEvals = [...ctx.evaluations, ...(ctx.auditEval ? [ctx.auditEval] : [])];
+          const activeEv = allEvals.find(x => x.course.slotId === palCalc.slotId) || allEvals[0];
+          palCalc.expr = activeEv && activeEv.cieTotal !== null ? `${activeEv.cieTotal} ${sign} ${mag}` : mag;
+        }
+        const inp = $('#pal-calc-input');
+        if (inp) { inp.value = palCalc.expr; inp.focus(); }
+        renderPalCalcPreview();
+        return;
+      }
+      if (e.target.closest('#pal-calc-clear')) {
+        palCalc.expr = '';
+        const inp = $('#pal-calc-input');
+        if (inp) { inp.value = ''; inp.focus(); }
+        renderPalCalcPreview();
+        return;
+      }
+      if (e.target.closest('#pal-calc-back')) {
+        palCalc.expr = palCalc.expr.trimEnd().slice(0, -1);
+        const inp = $('#pal-calc-input');
+        if (inp) { inp.value = palCalc.expr; inp.focus(); }
+        renderPalCalcPreview();
+        return;
+      }
+      if (e.target.closest('#pal-copy-res')) {
+        const txt = $('#pal-copy-res')?.textContent?.trim();
+        const hintEl = $('#pal-copy-hint');
+        if (hintEl) {
+          hintEl.textContent = 'Copied';
+          setTimeout(() => { if (hintEl.isConnected) hintEl.textContent = 'Copy'; }, 1200);
+        }
+        if (txt) copyTextSafe(txt, `Copied ${txt}.`);
+        return;
+      }
+      const palApply = e.target.closest('[data-pal-apply]');
+      if (palApply) {
+        const kind = palApply.dataset.palApply;
+        const val = parseFloat(palApply.dataset.palVal);
+        const ctx = getActiveContext();
+        const allCourses = [...ctx.resolved.courses, ...(ctx.resolved.auditCourse ? [ctx.resolved.auditCourse] : [])];
+        const course = allCourses.find(c => c.slotId === palCalc.slotId);
+        if (course && Number.isFinite(val)) {
+          pushUndoSnapshot();
+          const ent = ensureEntryObj(ctx, course);
+          const spec = G.getShapeSpec(course);
+          if (kind === 'see') {
+            ent.splitSee = false;
+            ent.usePaper = false;
+            if (spec.hasTheory) { ent.seeT = val; ent.seeL = null; }
+            else { ent.seeL = val; ent.seeT = null; }
+          } else if (kind === 'cie') {
+            ent.useDirectCie = true;
+            const cieMax = spec.cieMaxT + spec.cieMaxL;
+            if (spec.hasTheory && spec.hasLab) {
+              const tShare = Math.min(spec.cieMaxT, G.round1(val * (spec.cieMaxT / cieMax)));
+              const lShare = Math.min(spec.cieMaxL, G.round1(val - tShare));
+              ent.directCieT = tShare; ent.directCieL = lShare;
+            } else if (spec.hasTheory) {
+              ent.directCieT = val; ent.directCieL = null;
+            } else {
+              ent.directCieL = val; ent.directCieT = null;
+            }
+          }
+          state.onboarded = true;
+          expandedCards.add(course.slotId);
+          persist(true);
+          closeAllModals();
+          renderWorkspace(false);
+          showToast(`Set ${course.code} ${kind === 'see' ? 'SEE' : 'Direct CIE'} to ${val}.`, true);
+        }
+        return;
+      }
+
+      if (e.target.closest('#pal-tick-sound')) {
+        state.tickSound = !state.tickSound;
+        persist(true);
+        if (state.tickSound) playVernierTick();
+        const btn = $('#pal-tick-sound');
+        if (btn) btn.textContent = state.tickSound ? 'Click: On' : 'Click: Off';
         return;
       }
     });
@@ -2660,7 +3423,7 @@
           ent.splitSee = true;
         }
         persist(true);
-        rerenderCardOnly(cid);
+        rerenderCardOnly(cid, { part: 'grid' });
         return;
       }
 
@@ -2698,12 +3461,28 @@
       if (!f) return;
       try {
         const obj = JSON.parse(await f.text());
-        if (obj && typeof obj === 'object' && obj.semesters) {
+        const isPlain = v => Boolean(v && typeof v === 'object' && !Array.isArray(v));
+        if (isPlain(obj) && isPlain(obj.semesters)) {
           pushUndoSnapshot();
-          state = { ...G.defaultState(), ...obj };
-          state.onboarded = true;
-          if (!SEEDS.includes(state.seed)) state.seed = 'blue';
-          if (!BG_MODES.some(m => m.key === state.bgMode)) state.bgMode = 'dots';
+          const def = G.defaultState();
+          const merged = { ...def, ...obj };
+          if (!G.SCHEMES || !G.SCHEMES[merged.scheme]) merged.scheme = def.scheme;
+          const validBranches = (G.getBranchesForScheme ? G.getBranchesForScheme(merged.scheme) : []).map(b => b.code);
+          if (validBranches.length && !validBranches.includes(merged.branch)) merged.branch = validBranches[0];
+          const semNum = Number(merged.sem);
+          merged.sem = Number.isInteger(semNum) && semNum >= 1 && semNum <= 8 ? semNum : def.sem;
+          merged.entryType = merged.entryType === 'lateral' ? 'lateral' : 'regular';
+          merged.semesters = isPlain(merged.semesters) ? merged.semesters : {};
+          merged.customCoursesByCtx = isPlain(merged.customCoursesByCtx) ? merged.customCoursesByCtx : {};
+          merged.priorCredits = G.clampOrNull(merged.priorCredits, 0, merged.entryType === 'lateral' ? 100 : 140) ?? 0;
+          merged.priorCgpa = G.clampOrNull(merged.priorCgpa, 0, 10) ?? 0;
+          if ((merged.priorCredits > 0 && merged.priorCgpa <= 0) || (merged.priorCgpa > 0 && merged.priorCredits <= 0)) {
+            merged.priorCredits = 0; merged.priorCgpa = 0;
+          }
+          merged.onboarded = true;
+          if (!SEEDS.includes(merged.seed)) merged.seed = 'blue';
+          merged.bgMode = 'origami';
+          state = merged;
           persist(true);
           closeAllModals();
           applyAppearanceDOM();
@@ -2728,13 +3507,39 @@
       if (dragCounter === 0) $('#page-drop-overlay')?.classList.remove('show');
     });
     document.addEventListener('dragover', e => { if (e.dataTransfer?.types?.includes('Files')) e.preventDefault(); });
+    const resetDragOverlay = () => {
+      dragCounter = 0;
+      $('#page-drop-overlay')?.classList.remove('show');
+    };
+    window.addEventListener('blur', resetDragOverlay);
+    document.addEventListener('dragend', resetDragOverlay);
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && dragCounter > 0) resetDragOverlay(); });
     document.addEventListener('drop', e => {
+      resetDragOverlay();
       if (e.dataTransfer?.files?.length) {
         e.preventDefault();
-        dragCounter = 0;
-        $('#page-drop-overlay')?.classList.remove('show');
         openImportModal();
         handlePdfFiles(e.dataTransfer.files);
+      }
+    });
+
+    // Multi-tab localStorage sync so open tabs don't silently overwrite each other
+    window.addEventListener('storage', e => {
+      if (e.key !== G.STORAGE_KEY || !e.newValue) return;
+      try {
+        const fresh = JSON.parse(e.newValue);
+        if (fresh && typeof fresh === 'object' && !Array.isArray(fresh) && fresh.semesters) {
+          state = { ...G.defaultState(), ...fresh };
+          applyAppearanceDOM();
+          renderWorkspace(false);
+        }
+      } catch {}
+    });
+
+    document.addEventListener('input', e => {
+      if (e.target && e.target.id === 'pal-calc-input') {
+        palCalc.expr = e.target.value;
+        renderPalCalcPreview();
       }
     });
 
@@ -2747,7 +3552,8 @@
       }
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
-        openPaletteModal();
+        if ($('#palette-modal')?.classList.contains('open')) closeAllModals();
+        else openPaletteModal();
       }
     });
 
@@ -2852,6 +3658,12 @@
         dialInput.value = String(next);
         dialInput.dispatchEvent(new Event('input', { bubbles: true }));
         internalInputSync = false;
+        vernierReadout.classList.remove('is-pop');
+        void vernierReadout.offsetWidth;
+        vernierReadout.classList.add('is-pop');
+        clearTimeout(vernierReadout._popT);
+        vernierReadout._popT = setTimeout(() => vernierReadout.classList.remove('is-pop'), 130);
+        playVernierTick();
       }
       updateDialReadout(next);
     }
@@ -3075,6 +3887,63 @@
 
   function renderRailOnly() {
     patchCommandDeck(getActiveContext());
+  }
+
+  /* Alive Kaomoji subtle auto-blink */
+  setInterval(() => {
+    if (document.hidden) return;
+    const pill = $('#mood-kaomoji-pill');
+    if (!pill || !pill.isConnected) return;
+    const cur = pill.textContent.trim();
+    if (cur === '(·‿·)' || cur === '(ᵔ◡ᵔ)') {
+      pill.textContent = '(–‿–)';
+      setTimeout(() => { if (pill.isConnected && pill.textContent.trim() === '(–‿–)') pill.textContent = cur; }, 150);
+    }
+  }, 5800);
+
+  /* Tactile Input Guards & Pointer-Tracked Card Sheen */
+  const isNumericField = (el) => Boolean(el && el.classList && (el.classList.contains('mark-input') || el.classList.contains('num-input')));
+  document.addEventListener('wheel', (e) => {
+    const active = document.activeElement;
+    if (!isNumericField(active)) return;
+    if (e.defaultPrevented || e.shiftKey) return;
+    if (e.target && e.target.closest && e.target.closest('#vernier-scroller')) return;
+    active.blur();
+  }, { passive: true });
+
+  document.addEventListener('keydown', (e) => {
+    if (isNumericField(e.target)) {
+      if (e.key === 'e' || e.key === 'E' || e.key === '+' || e.key === '-') {
+        e.preventDefault();
+      }
+    }
+  });
+
+  // Goal slider active pill ring while dragging
+  document.addEventListener('pointerdown', (e) => {
+    if (e.target && e.target.id === 'goal-sgpa-slider') {
+      $('#goal-val-pill')?.classList.add('is-dragging');
+    }
+  });
+  const clearGoalDrag = () => $('#goal-val-pill')?.classList.remove('is-dragging');
+  window.addEventListener('pointerup', clearGoalDrag);
+  window.addEventListener('pointercancel', clearGoalDrag);
+
+  // Re-sync segmented pill glider on viewport resize so active pill never drifts
+  let segResizeTimer = null;
+  window.addEventListener('resize', () => {
+    clearTimeout(segResizeTimer);
+    segResizeTimer = setTimeout(() => syncSegIndicators(), 80);
+  }, { passive: true });
+
+  if (window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    document.addEventListener('pointermove', (e) => {
+      const card = e.target && e.target.closest ? e.target.closest('.card') : null;
+      if (!card) return;
+      const r = card.getBoundingClientRect();
+      card.style.setProperty('--mx', `${(e.clientX - r.left).toFixed(1)}px`);
+      card.style.setProperty('--my', `${(e.clientY - r.top).toFixed(1)}px`);
+    }, { passive: true });
   }
 
   /* Boot */
