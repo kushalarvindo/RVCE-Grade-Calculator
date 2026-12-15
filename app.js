@@ -99,7 +99,7 @@
   let activeTransition = null;
 
   const branchDraft = { step: 1, anim: '', catKey: 'comp', subKey: 'cs', scheme: state.scheme, entryType: state.entryType, sem: state.sem, cycleOrder: state.cycleOrder };
-  const importSession = { files: [], overrides: {}, excludedSlots: new Set(), busy: false, error: null };
+  const importSession = { files: [], overrides: {}, excludedSlots: new Set(), entryType: null, busy: false, error: null };
 
   const $ = sel => document.querySelector(sel);
   const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -496,7 +496,7 @@
     const semEntries = state.semesters[ck].entries;
     const customs = state.customCoursesByCtx[ck] || [];
     const br = G.getBranchMeta(state.scheme, state.branch);
-    const resolved = G.resolveSemesterCourses(state.scheme, state.branch, state.sem, state.cycleOrder, semEntries, customs);
+    const resolved = G.resolveSemesterCourses(state.scheme, state.branch, state.sem, state.cycleOrder, semEntries, customs, state.entryType);
     const evaluations = resolved.courses.map(c => G.evaluateCourse(c, semEntries[c.slotId], state.scheme));
     const auditEval = resolved.auditCourse ? G.evaluateCourse(resolved.auditCourse, semEntries[resolved.auditCourse.slotId], state.scheme) : null;
     const semSummary = G.calculateSemesterSummary(evaluations);
@@ -645,6 +645,9 @@
     if (!solved || solved.projectedSgpa === null) {
       return `<span>Add a course to plan your SGPA</span>`;
     }
+    if (!Object.keys(solved.plan || {}).length) {
+      return `<span>All final SEE marks entered</span>`;
+    }
     const hasAnyCie = ctx.evaluations.some(e => e.cieTotal !== null);
     if (solved.achievable) {
       const msg = hasAnyCie && solved.avgSeePct !== null
@@ -724,6 +727,14 @@
               ${availSems.map(s => `<button type="button" class="pick-pill ${Number(s) === Number(onboardDraft.sem) ? 'active' : ''}" data-ob-sem="${s}">Sem ${ROMAN_SEM[s] || s}</button>`).join('')}
             </div>
           </div>
+          ${onboardDraft.scheme === '2025' && Number(onboardDraft.sem) <= 2 ? `
+            <div class="onboard-row">
+              <span class="onboard-label">1st-Year Cycle</span>
+              <div class="pill-grid">
+                <button type="button" class="pick-pill ${(onboardDraft.cycleOrder || G.getDefaultCycleOrder('2025', onboardDraft.branch)) === 'chem_first' ? 'active' : ''}" data-ob-cyc="chem_first">Chemistry Cycle first</button>
+                <button type="button" class="pick-pill ${(onboardDraft.cycleOrder || G.getDefaultCycleOrder('2025', onboardDraft.branch)) === 'phys_first' ? 'active' : ''}" data-ob-cyc="phys_first">Physics Cycle first</button>
+              </div>
+            </div>` : ''}
 
           <div class="onboard-foot">
             <button type="button" class="link-btn" id="ob-try-sample">${icon('spark', 'ico-sm')} Just browsing? Try sample marks</button>
@@ -850,7 +861,7 @@
                 <button type="button" class="seg-btn ${state.mode === 'cgpa' ? 'active' : ''}" data-mode="cgpa">CGPA</button>
               </div>
               <button type="button" class="chip-btn" id="btn-open-prior">
-                ${icon('sliders', 'ico-sm')} <span id="prior-btn-label">${m.cgpaSummary.priorConfigured ? `Prior ${m.cgpaSummary.priorCgpa.toFixed(2)}` : 'Past semesters'}</span>
+                ${icon('sliders', 'ico-sm')} <span id="prior-btn-label">${!m.cgpaSummary.hasPriorSems ? (state.entryType === 'lateral' ? 'Lateral · 120 cr' : 'First sem') : (m.cgpaSummary.priorConfigured ? `Prior ${m.cgpaSummary.priorCgpa.toFixed(2)}` : 'Past semesters')}</span>
               </button>
               <button type="button" class="chip-btn mood-pill ${m.mood.cls}" id="mood-kaomoji-pill" title="${esc(m.mood.hint)} · tap to cycle">${esc(m.mood.face)}</button>
             </div>
@@ -924,7 +935,7 @@
       syncSegIndicators('mode');
     }
     const priorLbl = $('#prior-btn-label');
-    if (priorLbl) priorLbl.textContent = m.cgpaSummary.priorConfigured ? `Prior ${m.cgpaSummary.priorCgpa.toFixed(2)}` : 'Past semesters';
+    if (priorLbl) priorLbl.textContent = !m.cgpaSummary.hasPriorSems ? (state.entryType === 'lateral' ? 'Lateral · 120 cr' : 'First sem') : (m.cgpaSummary.priorConfigured ? `Prior ${m.cgpaSummary.priorCgpa.toFixed(2)}` : 'Past semesters');
     const moodBtn = $('#mood-kaomoji-pill');
     if (moodBtn && moodTapIndex < 0) {
       moodBtn.className = `chip-btn mood-pill ${m.mood.cls}`;
@@ -937,7 +948,7 @@
     const kpiEl = $('#kpi-val');
     if (kpiEl) {
       kpiEl.className = m.kpiClass;
-      animateNumericText(kpiEl, m.kpiNum, 260);
+      kpiEl.textContent = m.kpiNum;
     }
     const mt = $('#kpi-meta-top'); if (mt) mt.innerHTML = m.metaTop;
     const mb = $('#kpi-meta-bot'); if (mb) mb.innerHTML = m.metaBot;
@@ -2000,9 +2011,24 @@
   }
 
   function renderImportModal() {
-    const plan = IMP.buildImportPlan(importSession, state);
     const hasFiles = importSession.files.length > 0;
+    const allParsedRows = importSession.files.flatMap(f => f.rows || []);
+    const looksLateralPdf = allParsedRows.some(r => /^MAT1[34]9/i.test(r.code || '') || /bridge/i.test(r.title || ''));
+    if (hasFiles && !importSession.entryType) {
+      importSession.entryType = looksLateralPdf ? 'lateral' : (state.entryType || 'regular');
+    }
+    const plan = IMP.buildImportPlan(importSession, state);
     const br = G.getBranchMeta(state.scheme, state.branch);
+    const targetSemNum = plan && plan.mismatchSuggestion ? Number(plan.mismatchSuggestion.sem) : Number(state.sem);
+    const activeImpEntry = importSession.entryType || state.entryType || 'regular';
+    const entryToggleHtml = hasFiles && targetSemNum >= 3 ? `
+      <div class="imp-meta-bar" style="margin-top:8px;margin-bottom:4px;gap:8px;flex-wrap:wrap">
+        <span>Entry track:</span>
+        <div class="pill-grid" style="gap:6px">
+          <button type="button" class="pick-pill ${activeImpEntry === 'regular' ? 'active' : ''}" data-imp-entry="regular" style="padding:4px 10px;font-size:12px">Regular · 160 cr</button>
+          <button type="button" class="pick-pill ${activeImpEntry === 'lateral' ? 'active' : ''}" data-imp-entry="lateral" style="padding:4px 10px;font-size:12px">Lateral · 120 cr</button>
+        </div>
+      </div>` : '';
 
     const fileChips = importSession.files.map(f => {
       const dtStr = f.latestDateMs ? new Date(f.latestDateMs).toLocaleDateString('en-IN', { day: '2-digit', month: 'short' }) : '';
@@ -2116,6 +2142,7 @@
       </div>
 
       ${fileChips ? `<div class="file-chip-row">${fileChips}</div>` : ''}
+      ${entryToggleHtml}
       ${alertsHtml ? `<div class="imp-alerts">${alertsHtml}</div>` : ''}
       ${tableHtml}
 
@@ -2133,8 +2160,18 @@
   function applyImportPlan() {
     const plan = IMP.buildImportPlan(importSession, state);
     if (!plan) return;
-    const ctx = getActiveContext();
     pushUndoSnapshot();
+    if (importSession.entryType && Number(state.sem) >= 3 && importSession.entryType !== state.entryType) {
+      state.entryType = importSession.entryType;
+      state.priorCredits = 0;
+      state.priorCgpa = 0;
+    }
+    const isFirstSemNow = state.entryType === 'lateral' ? Number(state.sem) <= 3 : Number(state.sem) <= 1;
+    if (isFirstSemNow) {
+      state.priorCredits = 0;
+      state.priorCgpa = 0;
+    }
+    const ctx = getActiveContext();
 
     const COMPONENT_KEYS = new Set(['q1', 'q2', 'reQuiz', 't1', 't2', 'imp', 'el1', 'el2', 'labEx', 'labTest', 'labPbl']);
     let updatedSubjects = 0;
@@ -2246,14 +2283,16 @@
 
   /* 4. Prior Semesters / Lateral 120cr Editor */
   function openPriorModal() {
+    const ctx = getActiveContext();
     const isLat = state.entryType === 'lateral';
-    const maxPrior = isLat ? 100 : 140;
+    const hasPriorSems = ctx.cgpaSummary.hasPriorSems;
+    const maxPrior = ctx.cgpaSummary.maxPriorCredits;
     const savedRows = [];
     const availSems = G.getAvailableSemesters(state.scheme, state.branch, state.entryType, state);
     availSems.forEach(s => {
       const ck = G.contextKey(state.scheme, state.branch, s, state.cycleOrder);
       const sd = state.semesters[ck];
-      const res = G.resolveSemesterCourses(state.scheme, state.branch, s, state.cycleOrder, (sd && sd.entries) || {}, state.customCoursesByCtx[ck] || []);
+      const res = G.resolveSemesterCourses(state.scheme, state.branch, s, state.cycleOrder, (sd && sd.entries) || {}, state.customCoursesByCtx[ck] || [], state.entryType);
       const evals = res.courses.map(c => G.evaluateCourse(c, sd && sd.entries && sd.entries[c.slotId], state.scheme));
       const sum = G.calculateSemesterSummary(evals);
       if (sum.projectedCredits > 0) savedRows.push({ sem: s, cr: sum.projectedCredits, sgpa: sum.projectedSgpa });
@@ -2263,25 +2302,32 @@
       <div class="modal-head">
         <div>
           <h2 id="prior-modal-title">${isLat ? 'Lateral Entry · 120 cr Degree' : 'Past Semesters & CGPA'}</h2>
-          <div class="modal-sub">${isLat ? '1st year (40 cr) waived — CGPA runs across Sem III–VIII (120 cr).' : 'Add your completed credits & CGPA to see your cumulative standing.'}</div>
+          <div class="modal-sub">${!hasPriorSems
+            ? (isLat
+              ? 'Sem III is your first RVCE semester — 1st year (40 cr) is waived, so CGPA equals your Sem III SGPA until you move to Sem IV.'
+              : 'Sem I is your first RVCE semester — CGPA equals your Sem I SGPA until you move to Sem II.')
+            : (isLat
+              ? '1st year (40 cr) waived — CGPA runs across Sem III–VIII (120 cr).'
+              : 'Add your completed credits & CGPA to see your cumulative standing.')}</div>
         </div>
         <button type="button" class="btn btn-sm btn-ghost" data-close-modal>Close</button>
       </div>
 
-      <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:14px">
-        <label class="assess-field">
-          <span class="assess-label"><span>Completed Prior Credits</span><span>max ${maxPrior}</span></span>
-          <input type="number" class="mark-input" id="prior-cr-in" min="0" max="${maxPrior}" step="1" value="${state.priorCredits || ''}" placeholder="e.g. 40">
-        </label>
-        <label class="assess-field">
-          <span class="assess-label"><span>Prior CGPA</span><span>/10</span></span>
-          <input type="number" class="mark-input" id="prior-cgpa-in" min="0" max="10" step="0.01" value="${state.priorCgpa || ''}" placeholder="e.g. 8.95">
-        </label>
-      </div>
+      ${hasPriorSems ? `
+        <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:14px">
+          <label class="assess-field">
+            <span class="assess-label"><span>Completed Prior Credits</span><span>max ${maxPrior}</span></span>
+            <input type="number" class="mark-input" id="prior-cr-in" min="0" max="${maxPrior}" step="1" value="${state.priorCredits ? Math.min(state.priorCredits, maxPrior) : ''}" placeholder="e.g. ${Math.min(40, maxPrior)}">
+          </label>
+          <label class="assess-field">
+            <span class="assess-label"><span>Prior CGPA</span><span>/10</span></span>
+            <input type="number" class="mark-input" id="prior-cgpa-in" min="0" max="10" step="0.01" value="${state.priorCgpa || ''}" placeholder="e.g. 8.95">
+          </label>
+        </div>` : ''}
 
-      ${!isLat && state.sem >= 3 ? `
+      ${!isLat && Number(state.sem) >= 3 ? `
         <div class="rail-quick" style="margin-top:0;padding-top:0;border:none;margin-bottom:12px">
-          <button type="button" class="chip-btn" id="btn-set-yr1-40">Year 1 = 40 cr</button>
+          ${hasPriorSems && maxPrior >= 40 ? `<button type="button" class="chip-btn" id="btn-set-yr1-40">Year 1 = 40 cr</button>` : ''}
           <button type="button" class="chip-btn" id="btn-switch-lateral-here">Switch to Lateral (120 cr)</button>
         </div>` : ''}
 
@@ -2295,8 +2341,10 @@
         </div>` : ''}
 
       <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px">
-        <button type="button" class="btn" data-close-modal>Cancel</button>
-        <button type="button" class="btn btn-primary" id="btn-save-prior">Save</button>
+        ${hasPriorSems ? `
+          <button type="button" class="btn" data-close-modal>Cancel</button>
+          <button type="button" class="btn btn-primary" id="btn-save-prior">Save</button>
+        ` : `<button type="button" class="btn btn-primary" data-close-modal>Got it</button>`}
       </div>
     `;
     openModal('prior-modal');
@@ -2348,6 +2396,21 @@
       </div>
     `;
     mountM3Selects($('#custom-modal-inner'));
+    const shapeSel = $('#cust-shape');
+    const crInp = $('#cust-credits');
+    if (shapeSel && crInp) {
+      const syncAuditCredits = () => {
+        if (shapeSel.value === 'AUDIT50') {
+          crInp.value = '0';
+          crInp.disabled = true;
+        } else {
+          crInp.disabled = false;
+          if (crInp.value === '0') crInp.value = '3';
+        }
+      };
+      shapeSel.addEventListener('change', syncAuditCredits);
+      syncAuditCredits();
+    }
     openModal('custom-modal');
     setTimeout(() => $('#cust-code')?.focus(), 40);
   }
@@ -2605,23 +2668,25 @@
     const simCards = [];
     if (seeSim) {
       const tone = seeSim.simEv.status === 'F' || seeSim.simEv.status === 'X' || seeSim.simEv.isDX ? 'is-down' : 'is-up';
+      const seeSgpaHtml = fmtCompactSgpa(seeSim.baseSgpa, seeSim.nextSgpa);
       simCards.push(`
         <div class="pal-sim-card">
           <div class="pal-sim-info">
             <span class="pal-sim-k">Use as SEE (${formatPalNum(seeSim.clamped)}/${seeSim.max})</span>
-            <span class="pal-sim-v"><strong class="${tone}">${esc(seeSim.simEv.displayGrade)}</strong> · ${fmtCompactSgpa(seeSim.baseSgpa, seeSim.nextSgpa)}</span>
+            <span class="pal-sim-v"><strong class="${tone}">${esc(seeSim.simEv.displayGrade)}</strong>${seeSgpaHtml ? ` · ${seeSgpaHtml}` : ''}</span>
           </div>
           <button type="button" class="btn btn-sm btn-primary" data-pal-apply="see" data-pal-val="${seeSim.clamped}">Set SEE</button>
         </div>
       `);
     }
     if (cieSim) {
+      const cieSgpaHtml = fmtCompactSgpa(cieSim.baseSgpa, cieSim.nextSgpa);
       const cStatus = ev.isAudit
         ? `<strong>${esc(cieSim.simEv.displayGrade)}</strong>`
         : (cieSim.simEv.isDX
           ? `<strong class="is-down">DX</strong>`
           : (cieSim.simEv.isCieQualifiedNow
-            ? `<strong class="is-up">Eligible</strong> · ${fmtCompactSgpa(cieSim.baseSgpa, cieSim.nextSgpa)}`
+            ? `<strong class="is-up">Eligible</strong>${cieSgpaHtml ? ` · ${cieSgpaHtml}` : ''}`
             : `<strong>Still in progress</strong>`));
       simCards.push(`
         <div class="pal-sim-card">
@@ -2927,7 +2992,7 @@
       if (e.target.closest('#btn-add-sem')) {
         const key = `${state.scheme}__${state.branch}`;
         const cur = G.getAvailableSemesters(state.scheme, state.branch, state.entryType, state);
-        const nextSem = [1, 2, 3, 4, 5, 6, 7, 8].find(s => (state.entryType === 'regular' || s >= 3) && !cur.includes(s));
+        const maxCur = Math.max(0, ...cur); const allCandidates = [1, 2, 3, 4, 5, 6, 7, 8].filter(s => (state.entryType === 'regular' || s >= 3) && !cur.includes(s)); const nextSem = allCandidates.find(s => s > maxCur) ?? allCandidates[0];
         if (nextSem) {
           if (!state.extraSemesters[key]) state.extraSemesters[key] = [];
           state.extraSemesters[key].push(nextSem);
@@ -2959,16 +3024,29 @@
       const obSem = e.target.closest('[data-ob-sem]');
       if (obSem) {
         onboardDraft.sem = Number(obSem.dataset.obSem);
-        document.querySelectorAll('[data-ob-sem]').forEach(b => b.classList.toggle('active', Number(b.dataset.obSem) === onboardDraft.sem));
+        renderWorkspace(false);
+        updateNavPill(getActiveContext(), true);
+        return;
+      }
+      const obCyc = e.target.closest('[data-ob-cyc]');
+      if (obCyc) {
+        onboardDraft.cycleOrder = obCyc.dataset.obCyc;
+        renderWorkspace(false);
         updateNavPill(getActiveContext(), true);
         return;
       }
       if (e.target.closest('#ob-start-btn')) {
+        const entryChanged = onboardDraft.entryType !== state.entryType;
         state.scheme = onboardDraft.scheme;
         state.entryType = onboardDraft.entryType;
         state.branch = onboardDraft.branch;
         state.sem = Number(onboardDraft.sem);
         state.cycleOrder = onboardDraft.cycleOrder || G.getDefaultCycleOrder(state.scheme, state.branch);
+        const isFirstSemNow = state.entryType === 'lateral' ? state.sem <= 3 : state.sem <= 1;
+        if (entryChanged || isFirstSemNow) {
+          state.priorCredits = 0;
+          state.priorCgpa = 0;
+        }
         state.onboarded = true;
         expandedCards.clear();
         autoExpandedOnce = false;
@@ -3230,12 +3308,18 @@
         const cat = BRANCH_CATEGORIES.find(c => c.key === branchDraft.catKey) || BRANCH_CATEGORIES[0];
         const sub = cat.branches.find(b => b.key === branchDraft.subKey) || cat.branches[0];
         const targetCode = sub.codes[branchDraft.scheme] || Object.values(sub.codes)[0];
+        const entryChanged = branchDraft.entryType !== state.entryType;
         state.scheme = branchDraft.scheme;
         state.entryType = branchDraft.entryType;
         state.branch = targetCode;
         state.cycleOrder = branchDraft.scheme === '2025' ? branchDraft.cycleOrder : state.cycleOrder;
         const avail = G.getAvailableSemesters(state.scheme, state.branch, state.entryType, state);
         state.sem = avail.includes(Number(branchDraft.sem)) ? Number(branchDraft.sem) : (avail[0] || 3);
+        const isFirstSemNow = state.entryType === 'lateral' ? state.sem <= 3 : state.sem <= 1;
+        if (entryChanged || isFirstSemNow) {
+          state.priorCredits = 0;
+          state.priorCgpa = 0;
+        }
         state.onboarded = true;
         expandedCards.clear();
         autoExpandedOnce = false;
@@ -3255,8 +3339,15 @@
         renderImportModal();
         return;
       }
+      const impEntry = e.target.closest('[data-imp-entry]');
+      if (impEntry) {
+        importSession.entryType = impEntry.dataset.impEntry;
+        importSession.excludedSlots.clear();
+        renderImportModal();
+        return;
+      }
       if (e.target.closest('#btn-imp-reset')) {
-        importSession.files = []; importSession.overrides = {}; importSession.excludedSlots.clear(); importSession.error = null;
+        importSession.files = []; importSession.overrides = {}; importSession.excludedSlots.clear(); importSession.entryType = null; importSession.error = null;
         renderImportModal();
         return;
       }
@@ -3295,7 +3386,8 @@
         return;
       }
       if (e.target.closest('#btn-save-prior')) {
-        const maxCr = state.entryType === 'lateral' ? 100 : 140;
+        const ctxNow = getActiveContext();
+        const maxCr = ctxNow.cgpaSummary.maxPriorCredits;
         const nextCr = G.clampOrNull($('#prior-cr-in')?.value, 0, maxCr) ?? 0;
         const nextCgpa = G.clampOrNull($('#prior-cgpa-in')?.value, 0, 10) ?? 0;
         if ((nextCr > 0 && nextCgpa <= 0) || (nextCgpa > 0 && nextCr <= 0)) {
@@ -3358,6 +3450,7 @@
           resetBtn.dataset.confirm = '1';
           resetBtn.classList.add('is-confirming');
           if (lbl) lbl.textContent = 'Are you sure?';
+          showToast('Tap Reset again to wipe all saved data.', null);
           clearTimeout(resetConfirmTimer);
           resetConfirmTimer = setTimeout(() => {
             if (resetBtn.isConnected) {
@@ -3378,6 +3471,13 @@
         expandedCards.clear();
         autoExpandedOnce = false;
         heroOutOfView = false;
+        importSession.files = [];
+        importSession.overrides = {};
+        importSession.excludedSlots.clear();
+        importSession.entryType = null;
+        importSession.error = null;
+        palCalc.slotId = null;
+        palCalc.expr = '';
         pushUndoSnapshot();
         state = G.defaultState();
         state.onboarded = false;

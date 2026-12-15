@@ -267,7 +267,7 @@
     return LAB_PROFILES.std_lab;
   }
 
-  function resolveSemesterCourses(scheme, branchCode, semNum, cycleOrder, semEntries, customList) {
+  function resolveSemesterCourses(scheme, branchCode, semNum, cycleOrder, semEntries, customList, entryType) {
     const bundle = getSchemeBundle(scheme);
     const tpl = getSemesterTemplate(scheme, branchCode, semNum, cycleOrder);
     const coursesMap = bundle ? bundle.courses : {};
@@ -307,7 +307,11 @@
 
     let auditCourse = null;
     if (tpl && tpl.audit && coursesMap[tpl.audit]) {
-      auditCourse = { ...coursesMap[tpl.audit], slotId: tpl.audit };
+      const candidate = coursesMap[tpl.audit];
+      const isBridge = /bridge/i.test(candidate.title || '') || /^MAT1[34]9/i.test(candidate.code || '');
+      if (!isBridge || entryType === 'lateral') {
+        auditCourse = { ...candidate, slotId: tpl.audit };
+      }
     }
 
     return {
@@ -921,13 +925,8 @@
   function calculateCgpaSummary(state, activeSemSummary) {
     const isLat = state.entryType === 'lateral';
     const degreeTotalCredits = isLat ? 120 : 160;
-
-    /* Combine Prior CGPA + current semester projection without double counting or 0-CGPA dilution */
-    const rawPriorCr = clampOrNull(state.priorCredits, 0, degreeTotalCredits) ?? 0;
-    const priorCgpa = clampOrNull(state.priorCgpa, 0, 10) ?? 0;
-    const priorConfigured = rawPriorCr > 0 && priorCgpa > 0;
-    const priorCr = priorConfigured ? rawPriorCr : 0;
-    const priorPoints = priorCr * priorCgpa;
+    const curSemNum = Number(state.sem) || (isLat ? 3 : 1);
+    const hasPriorSems = isLat ? curSemNum > 3 : curSemNum > 1;
 
     /* Aggregate other semesters saved in state.semesters that match current scheme+branch and are NOT activeSem */
     let otherSavedCr = 0, otherSavedPoints = 0;
@@ -942,7 +941,7 @@
       const sd = state.semesters && state.semesters[ck];
       const customs = (state.customCoursesByCtx && state.customCoursesByCtx[ck]) || [];
       if (!sd && !customs.length) return;
-      const res = resolveSemesterCourses(state.scheme, state.branch, s, state.cycleOrder, (sd && sd.entries) || {}, customs);
+      const res = resolveSemesterCourses(state.scheme, state.branch, s, state.cycleOrder, (sd && sd.entries) || {}, customs, state.entryType);
       const evals = res.courses.map(c => evaluateCourse(c, sd && sd.entries && sd.entries[c.slotId], state.scheme));
       const sum = calculateSemesterSummary(evals);
       if (sum.projectedCredits > 0) {
@@ -953,11 +952,23 @@
 
     const curCr = activeSummary ? activeSummary.projectedCredits : 0;
     const curPts = activeSummary ? activeSummary.projectedPoints : 0;
+    const curFullCr = activeSummary ? Math.max(curCr, activeSummary.totalCredits || 0) : 0;
+    const maxPriorCredits = hasPriorSems ? Math.max(0, degreeTotalCredits - otherSavedCr - curFullCr) : 0;
+
+    /* Combine Prior CGPA + current semester projection without exceeding degreeTotalCredits or allowing prior on first sem */
+    const rawPriorCr = hasPriorSems ? (clampOrNull(state.priorCredits, 0, maxPriorCredits) ?? 0) : 0;
+    const priorCgpa = hasPriorSems ? (clampOrNull(state.priorCgpa, 0, 10) ?? 0) : 0;
+    const priorConfigured = hasPriorSems && rawPriorCr > 0 && priorCgpa > 0;
+    const priorCr = priorConfigured ? rawPriorCr : 0;
+    const priorPoints = priorCr * priorCgpa;
+
     const totalTrackedCr = priorCr + otherSavedCr + curCr;
     const cgpa = totalTrackedCr > 0 ? ((priorPoints + otherSavedPoints + curPts) / totalTrackedCr) : null;
 
     return {
       isLateral: isLat,
+      hasPriorSems,
+      maxPriorCredits,
       degreeTotalCredits,
       priorCredits: priorCr,
       rawPriorCredits: rawPriorCr,
@@ -1021,7 +1032,8 @@
       if (ev.isAudit || ev.isDX || ev.rc.mode === 'empty' || ev.status === 'ACTUAL') return;
       const cr = Number(ev.course.credits) || 0;
       if (cr <= 0) return;
-      const curGp = ev.effectiveGp ?? 0;
+      if (ev.effectiveGp === null || ev.effectiveGp === undefined) return;
+      const curGp = ev.effectiveGp;
       const candidates = ev.matrix.filter(m => m.reachable && m.gp > curGp);
       if (!candidates.length) return;
       // Pick the smallest jump above current grade (most realistic next tier)
@@ -1215,8 +1227,14 @@
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) {
         const parsed = JSON.parse(raw);
-        if (parsed && typeof parsed === 'object') {
-          return { ...defaultState(), ...parsed };
+        const isPlain = v => Boolean(v && typeof v === 'object' && !Array.isArray(v));
+        if (isPlain(parsed)) {
+          const def = defaultState();
+          const out = { ...def, ...parsed };
+          if (!isPlain(out.semesters)) out.semesters = {};
+          if (!isPlain(out.customCoursesByCtx)) out.customCoursesByCtx = {};
+          if (!isPlain(out.extraSemesters)) out.extraSemesters = {};
+          return out;
         }
       }
       for (const lk of LEGACY_KEYS) {
