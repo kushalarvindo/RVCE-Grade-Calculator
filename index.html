@@ -75,7 +75,14 @@
 
   <footer class="site-footer">
     <span>Private &amp; offline · everything stays in your browser</span>
-    <span class="footer-kbd" id="footer-kbd">Press <kbd id="footer-kbd-key">Ctrl+K</kbd> for marks calculator · double-check final grades with RVCE circulars</span>
+    <span class="footer-kbd" id="footer-kbd">
+      <button type="button" class="footer-calc-link" id="btn-footer-calc" title="Open marks calculator">
+        <span class="footer-calc-desktop">Press <kbd id="footer-kbd-key">Ctrl+K</kbd> for marks calculator</span>
+        <span class="footer-calc-mobile">Open marks calculator</span>
+      </button>
+      <span aria-hidden="true">·</span>
+      <span>double-check final grades with RVCE circulars</span>
+    </span>
   </footer>
 
   <!-- Modals -->
@@ -112,6 +119,7 @@
   </div>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="m3-menu" id="m3-select-menu" role="listbox" tabindex="-1" hidden></div>
 
   <script src="vendor/pdf.min.js"></script>
   <script src="data/schemes-2025.js"></script>

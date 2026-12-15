@@ -164,6 +164,11 @@
     return Math.round(n * 10) / 10;
   }
 
+  /* Strip IEEE-754 representation noise (e.g. 55/100 * 200 = 110.00000000000001) before Math.ceil */
+  function cleanFloat(n) {
+    return Math.round(n * 1e6) / 1e6;
+  }
+
   function lookupGrade(pct) {
     return GRADE_SCALE.find(r => pct >= r.min) || GRADE_SCALE[GRADE_SCALE.length - 1];
   }
@@ -726,20 +731,20 @@
     const baseCieForMatrix = cieTotal ?? 0;
     const maxCiePotential = round1((rc.maxPossibleCieT || 0) + (rc.maxPossibleCieL || 0));
     const matrix = TARGET_GRADES.map(g => {
-      const reqAggregate = (g.min / 100) * maxTotal;
+      const reqAggregate = cleanFloat((g.min * maxTotal) / 100);
       if (!hasCie || isDX) {
         return { grade: g.grade, gp: g.gp, minPct: g.min, reqSee: null, maxSee: seeMax, reachable: false, reachableWithPotential: false, unit: 'SEE' };
       }
 
       if (spec.hasTheory && spec.hasLab && entry.splitSee) {
         const knownSeeL = sc.seeL ?? spec.seeMinL;
-        const reqSeeT = Math.max(spec.seeMinT, Math.ceil(reqAggregate - baseCieForMatrix - knownSeeL));
+        const reqSeeT = Math.max(spec.seeMinT, Math.ceil(cleanFloat(reqAggregate - baseCieForMatrix - knownSeeL)));
         const labFail = sc.seeL !== null && sc.seeL < spec.seeMinL;
         const reachable = !labFail && reqSeeT <= spec.seeMaxT;
         const maxLabPotential = sc.seeL ?? spec.seeMaxL;
-        const minSeeWithPotential = Math.max(spec.seeMinT, Math.ceil(reqAggregate - maxCiePotential - maxLabPotential));
-        const reachableWithPotential = !labFail && (maxCiePotential + spec.seeMaxT + maxLabPotential) >= reqAggregate;
-        const minExtraCie = Math.max(0, Math.ceil(reqAggregate - baseCieForMatrix - spec.seeMaxT - maxLabPotential));
+        const minSeeWithPotential = Math.max(spec.seeMinT, Math.ceil(cleanFloat(reqAggregate - maxCiePotential - maxLabPotential)));
+        const reachableWithPotential = !labFail && cleanFloat(maxCiePotential + spec.seeMaxT + maxLabPotential) >= reqAggregate;
+        const minExtraCie = Math.max(0, Math.ceil(cleanFloat(reqAggregate - baseCieForMatrix - spec.seeMaxT - maxLabPotential)));
         return {
           grade: g.grade, gp: g.gp, minPct: g.min, reqSee: reqSeeT, maxSee: spec.seeMaxT,
           reachable, reachableWithPotential, minSeeWithPotential, minExtraCie,
@@ -748,10 +753,10 @@
       }
 
       const minSeeFloor = spec.seeMinT + spec.seeMinL;
-      const reqSee = Math.max(minSeeFloor, Math.ceil(reqAggregate - baseCieForMatrix));
-      const minSeeWithPotential = Math.max(minSeeFloor, Math.ceil(reqAggregate - maxCiePotential));
-      const reachableWithPotential = (maxCiePotential + seeMax) >= reqAggregate;
-      const minExtraCie = Math.max(0, Math.ceil(reqAggregate - baseCieForMatrix - seeMax));
+      const reqSee = Math.max(minSeeFloor, Math.ceil(cleanFloat(reqAggregate - baseCieForMatrix)));
+      const minSeeWithPotential = Math.max(minSeeFloor, Math.ceil(cleanFloat(reqAggregate - maxCiePotential)));
+      const reachableWithPotential = cleanFloat(maxCiePotential + seeMax) >= reqAggregate;
+      const minExtraCie = Math.max(0, Math.ceil(cleanFloat(reqAggregate - baseCieForMatrix - seeMax)));
       return {
         grade: g.grade, gp: g.gp, minPct: g.min, reqSee, maxSee: seeMax,
         reachable: reqSee <= seeMax, reachableWithPotential, minSeeWithPotential, minExtraCie,
@@ -783,8 +788,8 @@
       if (hasCie) {
         /* RVCE strict cutoffs: scaled CIE/SEE keep 0.1 resolution without auto-rounding 89.5% -> 90% */
         const agg = round1(cieTotal + sc.seeTotal);
-        actualPct = round1((agg / maxTotal) * 100);
-        const ciePct = (cieTotal / cieMax) * 100;
+        actualPct = round1((agg * 100) / maxTotal);
+        const ciePct = cleanFloat((cieTotal * 100) / cieMax);
         isXEligible = !isDX && seeFailReasons.length > 0 && ciePct >= 90 && (rc.attendance === null || rc.attendance >= 85);
         xAssumesAttendance = Boolean(isXEligible && rc.attendance === null);
         if (isDX) {

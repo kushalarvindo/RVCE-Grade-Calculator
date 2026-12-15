@@ -31,6 +31,8 @@
     alert:   '<svg viewBox="0 0 24 24" fill="none"><path d="M12 3.8 21 19.5H3L12 3.8Z" fill="currentColor" fill-opacity=".18" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M12 10v4.2M12 17.2h.01" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
     upload:  '<svg viewBox="0 0 24 24" fill="none"><path d="M12 15V5m0 0-4 4m4-4 4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 15.5v2A2.5 2.5 0 0 0 6.5 20h11a2.5 2.5 0 0 0 2.5-2.5v-2" fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
     reset:   '<svg viewBox="0 0 24 24" fill="none"><path d="M4 12a8 8 0 1 0 2.35-5.65L4 8.7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 4v4.7h4.7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    chevron: '<svg viewBox="0 0 24 24" fill="none"><path d="m6.5 9.5 5.5 5.5 5.5-5.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    tick:    '<svg viewBox="0 0 24 24" fill="none"><path d="m5.5 12.5 4.2 4.2 8.8-9.2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   };
 
   const IS_MAC = typeof navigator !== 'undefined' && /Mac|iPhone|iPad|iPod/i.test(navigator.platform || navigator.userAgent || '');
@@ -1461,6 +1463,7 @@
       </section>
     `;
     syncSegIndicators();
+    mountM3Selects(app);
     animateKpiIfChanged();
     observeHeroVisibility();
   }
@@ -1483,7 +1486,10 @@
       if (paperEl) paperEl.innerHTML = renderPaperDrawerHTML(ev);
     } else {
       const contentEl = document.querySelector(`[data-card-content="${CSS.escape(cid)}"]`);
-      if (contentEl) contentEl.innerHTML = renderCardInnerHTML(ev);
+      if (contentEl) {
+        contentEl.innerHTML = renderCardInnerHTML(ev);
+        mountM3Selects(contentEl);
+      }
     }
     updateLiveMetrics(cid);
   }
@@ -1620,7 +1626,179 @@
       document.body.classList.add('modal-open');
     }
   }
+  /* ---- Material 3 Expressive Floating Custom Dropdowns ---- */
+  let activeM3Select = null;
+  let m3MenuCloseTimer = null;
+
+  function parseSelectOptionParts(text) {
+    const str = String(text || '');
+    const sep = str.indexOf(' — ');
+    if (sep > 0 && sep < 24) {
+      return { code: str.slice(0, sep).trim(), label: str.slice(sep + 3).trim() };
+    }
+    return { code: null, label: str };
+  }
+
+  function renderSelectValueHTML(text) {
+    const parts = parseSelectOptionParts(text);
+    if (parts.code) {
+      return `<span class="m3-opt-code">${esc(parts.code)}</span><span class="m3-opt-label">${esc(parts.label)}</span>`;
+    }
+    return `<span class="m3-opt-label">${esc(parts.label)}</span>`;
+  }
+
+  function syncM3SelectButton(sel, btn) {
+    if (!sel || !btn) return;
+    const opt = sel.options[sel.selectedIndex] || sel.options[0];
+    const valEl = btn.querySelector('.m3-select-val');
+    if (valEl && opt) valEl.innerHTML = renderSelectValueHTML(opt.textContent);
+    btn.classList.toggle('is-unmapped', sel.classList.contains('is-unmapped'));
+    btn.disabled = Boolean(sel.disabled);
+  }
+
+  function mountM3Selects(scope = document) {
+    if (!scope || !scope.querySelectorAll) return;
+    scope.querySelectorAll('select.elective-select, select.th-col-select').forEach(sel => {
+      if (sel.dataset.m3Upgraded === '1' && sel.parentElement && sel.parentElement.classList.contains('m3-select')) {
+        syncM3SelectButton(sel, sel.parentElement.querySelector('.m3-select-btn'));
+        return;
+      }
+      const isCompact = sel.classList.contains('th-col-select');
+      const wrap = document.createElement('div');
+      wrap.className = `m3-select${isCompact ? ' is-compact' : ''}`;
+      sel.parentNode.insertBefore(wrap, sel);
+      wrap.appendChild(sel);
+      sel.classList.add('m3-native-select');
+      sel.tabIndex = -1;
+      sel.setAttribute('aria-hidden', 'true');
+      sel.dataset.m3Upgraded = '1';
+
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `m3-select-btn${isCompact ? ' is-compact' : ''}${sel.classList.contains('is-unmapped') ? ' is-unmapped' : ''}`;
+      btn.setAttribute('aria-haspopup', 'listbox');
+      btn.setAttribute('aria-expanded', 'false');
+      if (sel.getAttribute('aria-label')) btn.setAttribute('aria-label', sel.getAttribute('aria-label'));
+      btn.innerHTML = `<span class="m3-select-val"></span><span class="m3-select-chev" aria-hidden="true">${ICONS.chevron}</span>`;
+      wrap.appendChild(btn);
+      syncM3SelectButton(sel, btn);
+    });
+  }
+
+  function positionM3Menu(btn, menu) {
+    const r = btn.getBoundingClientRect();
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const gap = 6;
+    const minW = Math.max(r.width, btn.classList.contains('is-compact') ? 210 : r.width);
+    const menuW = Math.min(Math.max(minW, r.width), vw - 24);
+    const spaceBelow = vh - r.bottom - 14;
+    const spaceAbove = r.top - 14;
+    const placeTop = spaceBelow < 210 && spaceAbove > spaceBelow;
+    const maxH = Math.max(120, Math.min(296, placeTop ? spaceAbove : spaceBelow));
+
+    menu.dataset.place = placeTop ? 'top' : 'bottom';
+    menu.style.width = `${Math.round(menuW)}px`;
+    menu.style.maxHeight = `${Math.round(maxH)}px`;
+
+    let left = r.left;
+    if (left + menuW > vw - 12) left = vw - 12 - menuW;
+    if (left < 12) left = 12;
+    menu.style.left = `${Math.round(left)}px`;
+
+    if (placeTop) {
+      menu.style.top = 'auto';
+      menu.style.bottom = `${Math.round(vh - r.top + gap)}px`;
+    } else {
+      menu.style.bottom = 'auto';
+      menu.style.top = `${Math.round(r.bottom + gap)}px`;
+    }
+  }
+
+  function closeM3Menu(immediate = false, returnFocus = false) {
+    const menu = $('#m3-select-menu');
+    const prev = activeM3Select;
+    activeM3Select = null;
+    clearTimeout(m3MenuCloseTimer);
+    if (prev && prev.btn) {
+      prev.btn.setAttribute('aria-expanded', 'false');
+      if (returnFocus && prev.btn.isConnected) prev.btn.focus();
+    }
+    if (!menu || menu.hidden) return;
+    menu.classList.remove('is-open');
+    if (immediate) {
+      menu.classList.remove('is-closing');
+      menu.hidden = true;
+      menu.innerHTML = '';
+      return;
+    }
+    menu.classList.add('is-closing');
+    m3MenuCloseTimer = setTimeout(() => {
+      menu.classList.remove('is-closing');
+      menu.hidden = true;
+      menu.innerHTML = '';
+    }, 140);
+  }
+
+  function setM3MenuFocusIdx(idx) {
+    const menu = $('#m3-select-menu');
+    if (!menu || !activeM3Select) return;
+    const items = Array.from(menu.querySelectorAll('.m3-menu-item'));
+    if (!items.length) return;
+    const clamped = ((idx % items.length) + items.length) % items.length;
+    activeM3Select.focusIdx = clamped;
+    items.forEach((it, i) => it.classList.toggle('is-focused', i === clamped));
+    items[clamped].scrollIntoView({ block: 'nearest' });
+  }
+
+  function openM3Menu(sel, btn) {
+    const menu = $('#m3-select-menu');
+    if (!menu || !sel || !btn) return;
+    if (activeM3Select && activeM3Select.sel === sel && !menu.hidden) {
+      closeM3Menu(false, true);
+      return;
+    }
+    clearTimeout(m3MenuCloseTimer);
+    if (activeM3Select && activeM3Select.btn) {
+      activeM3Select.btn.setAttribute('aria-expanded', 'false');
+    }
+
+    const opts = Array.from(sel.options);
+    menu.innerHTML = opts.map((opt, idx) => {
+      const selected = idx === sel.selectedIndex;
+      const parts = parseSelectOptionParts(opt.textContent);
+      const mainHtml = parts.code
+        ? `<span class="m3-opt-code">${esc(parts.code)}</span><span class="m3-menu-item-title">${esc(parts.label)}</span>`
+        : `<span class="m3-menu-item-title">${esc(parts.label)}</span>`;
+      return `
+        <button type="button" class="m3-menu-item${selected ? ' is-selected is-focused' : ''}" role="option" aria-selected="${selected ? 'true' : 'false'}" data-m3-idx="${idx}" value="${esc(opt.value)}">
+          <span class="m3-menu-item-main">${mainHtml}</span>
+          <span class="m3-menu-check" aria-hidden="true">${ICONS.tick}</span>
+        </button>`;
+    }).join('');
+
+    menu.classList.remove('is-closing', 'is-open');
+    menu.hidden = false;
+    positionM3Menu(btn, menu);
+    btn.setAttribute('aria-expanded', 'true');
+    activeM3Select = {
+      sel, btn,
+      focusIdx: Math.max(0, sel.selectedIndex),
+      anchorScrollY: window.scrollY,
+      openedAt: performance.now(),
+    };
+
+    void menu.offsetWidth;
+    menu.classList.add('is-open');
+    const selectedBtn = menu.querySelector('.m3-menu-item.is-selected');
+    if (selectedBtn) {
+      const targetTop = selectedBtn.offsetTop - (menu.clientHeight - selectedBtn.offsetHeight) / 2;
+      menu.scrollTop = Math.max(0, targetTop);
+    }
+  }
+
   function closeAllModals() {
+    closeM3Menu(true);
     detachVernier();
     const hadOpen = document.querySelector('.modal-backdrop.open');
     document.querySelectorAll('.modal-backdrop.open').forEach(m => m.classList.remove('open'));
@@ -1949,6 +2127,7 @@
         </div>
       </div>
     `;
+    mountM3Selects($('#import-modal-inner'));
   }
 
   function applyImportPlan() {
@@ -2168,6 +2347,7 @@
         <button type="button" class="btn btn-primary" id="btn-save-custom">Add Course</button>
       </div>
     `;
+    mountM3Selects($('#custom-modal-inner'));
     openModal('custom-modal');
     setTimeout(() => $('#cust-code')?.focus(), 40);
   }
@@ -2606,6 +2786,7 @@
 
     const kbdKeyEl = $('#footer-kbd-key');
     if (kbdKeyEl) kbdKeyEl.textContent = SHORTCUT_K;
+    $('#btn-footer-calc')?.addEventListener('click', () => openPaletteModal(false));
     $('#nav-live-pill')?.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
 
     $('#brand-home').onclick = e => { e.preventDefault(); window.scrollTo({ top: 0, behavior: 'smooth' }); };
@@ -2641,6 +2822,31 @@
 
     /* Global click delegation */
     document.addEventListener('click', e => {
+      const m3Item = e.target.closest('#m3-select-menu .m3-menu-item');
+      if (m3Item && activeM3Select) {
+        const idx = Number(m3Item.dataset.m3Idx);
+        const { sel, btn } = activeM3Select;
+        if (Number.isInteger(idx) && sel.options[idx]) {
+          sel.selectedIndex = idx;
+          sel.value = sel.options[idx].value;
+          syncM3SelectButton(sel, btn);
+          sel.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+        closeM3Menu(false, btn.isConnected);
+        return;
+      }
+
+      const m3Btn = e.target.closest('.m3-select-btn');
+      if (m3Btn) {
+        const sel = m3Btn.parentElement?.querySelector('select.m3-native-select');
+        if (sel) openM3Menu(sel, m3Btn);
+        return;
+      }
+
+      if (activeM3Select && !e.target.closest('#m3-select-menu')) {
+        closeM3Menu(false, false);
+      }
+
       if (!studioWrap.contains(e.target)) closeStudio();
 
       if (e.target.matches('.modal-backdrop') || e.target.closest('[data-close-modal]')) {
@@ -2766,7 +2972,9 @@
         state.onboarded = true;
         expandedCards.clear();
         autoExpandedOnce = false;
+        heroOutOfView = false;
         persist(true);
+        window.scrollTo({ top: 0, behavior: 'instant' });
         renderWorkspace(true);
         return;
       }
@@ -2782,7 +2990,9 @@
         state.semesters[ctx.ck].entries = ctx.semEntries;
         expandedCards.clear();
         autoExpandedOnce = false;
+        heroOutOfView = false;
         persist(true);
+        window.scrollTo({ top: 0, behavior: 'instant' });
         renderWorkspace(true);
         showToast('Loaded sample marks — edit any score or import your PDF.', null);
         return;
@@ -3029,8 +3239,10 @@
         state.onboarded = true;
         expandedCards.clear();
         autoExpandedOnce = false;
+        heroOutOfView = false;
         persist(true);
         closeAllModals();
+        window.scrollTo({ top: 0, behavior: 'instant' });
         renderWorkspace(true);
         return;
       }
@@ -3165,6 +3377,7 @@
         moodTapIndex = -1;
         expandedCards.clear();
         autoExpandedOnce = false;
+        heroOutOfView = false;
         pushUndoSnapshot();
         state = G.defaultState();
         state.onboarded = false;
@@ -3172,6 +3385,7 @@
         persist(true);
         closeAllModals();
         applyAppearanceDOM();
+        window.scrollTo({ top: 0, behavior: 'instant' });
         renderWorkspace(false);
         showToast('Cleared all saved marks.', true);
         return;
@@ -3550,6 +3764,30 @@
     });
 
     document.addEventListener('keydown', e => {
+      if (activeM3Select) {
+        const menu = $('#m3-select-menu');
+        const items = menu ? Array.from(menu.querySelectorAll('.m3-menu-item')) : [];
+        if (e.key === 'Escape') {
+          e.preventDefault();
+          closeM3Menu(false, true);
+          return;
+        }
+        if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+          e.preventDefault();
+          const delta = e.key === 'ArrowDown' ? 1 : -1;
+          setM3MenuFocusIdx((activeM3Select.focusIdx ?? 0) + delta);
+          return;
+        }
+        if (e.key === 'Home') { e.preventDefault(); setM3MenuFocusIdx(0); return; }
+        if (e.key === 'End' && items.length) { e.preventDefault(); setM3MenuFocusIdx(items.length - 1); return; }
+        if ((e.key === 'Enter' || e.key === ' ') && items[activeM3Select.focusIdx]) {
+          e.preventDefault();
+          items[activeM3Select.focusIdx].click();
+          return;
+        }
+        if (e.key === 'Tab') closeM3Menu(true, false);
+      }
+
       if (e.key === 'Escape') {
         if (dialInput && document.activeElement === dialInput) dialInput.blur();
         detachVernier();
@@ -3563,8 +3801,25 @@
       }
     });
 
+    window.addEventListener('scroll', e => {
+      if (!activeM3Select) return;
+      const menu = $('#m3-select-menu');
+      if (e.target && (e.target === menu || (menu && menu.contains(e.target)))) return;
+      const { btn, anchorScrollY, openedAt } = activeM3Select;
+      if (!btn || !btn.isConnected || !menu || menu.hidden) { closeM3Menu(true, false); return; }
+      const r = btn.getBoundingClientRect();
+      const outOfView = r.bottom < 48 || r.top > window.innerHeight - 16;
+      const drifted = Math.abs(window.scrollY - anchorScrollY) > 64 && (performance.now() - openedAt) > 120;
+      if (outOfView || drifted) {
+        closeM3Menu(true, false);
+      } else {
+        positionM3Menu(btn, menu);
+      }
+    }, { passive: true, capture: true });
+
     let segResizeTimer = null;
     window.addEventListener('resize', () => {
+      if (activeM3Select) closeM3Menu(true, false);
       clearTimeout(segResizeTimer);
       segResizeTimer = setTimeout(syncSegIndicators, 90);
     }, { passive: true });
