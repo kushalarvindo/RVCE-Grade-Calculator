@@ -755,113 +755,9 @@ window.RVCE_DATA_2025 = {
       "bos": "CS",
       "isAudit": false
     },
-    "CD248TAA": {
-      "code": "CD248TAA",
-      "title": "Principles of Synthetic Data Generation",
-      "credits": 3,
-      "ltp": "3:0:0",
-      "shape": "T100",
-      "cieT": 100,
-      "cieL": 0,
-      "seeT": 100,
-      "seeL": 0,
-      "category": "Theory",
-      "bos": "CD",
-      "isAudit": false,
-      "units": [
-        "Unit I — Introducing Synthetic Data Generation",
-        "Unit II — Getting Started",
-        "Unit III — Methods for Synthesizing Data",
-        "Unit IV — Introduction to GANs",
-        "Unit V — Synthetic Data Generation with Python"
-      ]
-    },
-    "CI248TAA": {
-      "code": "CI248TAA",
-      "title": "Knowledge Discovery and Retrieval Systems",
-      "credits": 3,
-      "ltp": "3:0:0",
-      "shape": "T100",
-      "cieT": 100,
-      "cieL": 0,
-      "seeT": 100,
-      "seeL": 0,
-      "category": "Theory",
-      "bos": "CI",
-      "isAudit": false,
-      "units": [
-        "Unit I — Introduction to information retrieval and architecture of a search engine",
-        "Unit II — Crawls and Feeds",
-        "Unit III — Ranking with Indexes",
-        "Unit IV — Queries and Interfaces",
-        "Unit V — Retrieval Models"
-      ]
-    },
-    "CI248TAB": {
-      "code": "CI248TAB",
-      "title": "Quantum Algorithms and Key Distribution",
-      "credits": 3,
-      "ltp": "3:0:0",
-      "shape": "T100",
-      "cieT": 100,
-      "cieL": 0,
-      "seeT": 100,
-      "seeL": 0,
-      "category": "Theory",
-      "bos": "CI",
-      "isAudit": false,
-      "units": [
-        "Unit I — Introduction To Quantum Algorithms",
-        "Unit II — Simple Quantum Algorithms",
-        "Unit III — Advanced Quantum Algorithms",
-        "Unit IV — Quantum Cryptography and Key Distribution",
-        "Unit V — Case Studies and Emerging Trends in QKD"
-      ]
-    },
-    "CI248TAC": {
-      "code": "CI248TAC",
-      "title": "AI-driven Software Engineering",
-      "credits": 3,
-      "ltp": "3:0:0",
-      "shape": "T100",
-      "cieT": 100,
-      "cieL": 0,
-      "seeT": 100,
-      "seeL": 0,
-      "category": "Theory",
-      "bos": "CI",
-      "isAudit": false,
-      "units": [
-        "Unit I — Introduction",
-        "Unit II — Requirements Engineering and System Modeling",
-        "Unit III — Development and Testing",
-        "Unit IV — AI Techniques for Software Requirements Prioritization",
-        "Unit V — Application of Machine Learning in Software Testing"
-      ]
-    },
-    "CS248TAE": {
-      "code": "CS248TAE",
-      "title": "Linux Kernel Architecture",
-      "credits": 3,
-      "ltp": "3:0:0",
-      "shape": "T100",
-      "cieT": 100,
-      "cieL": 0,
-      "seeT": 100,
-      "seeL": 0,
-      "category": "Theory",
-      "bos": "CS",
-      "isAudit": false,
-      "units": [
-        "Unit I — Introduction to the Linux Kernel",
-        "Unit II — Process Scheduling",
-        "Unit III — Interrupts and Interrupt Handlers",
-        "Unit IV — Memory Management",
-        "Unit V — Kernel Synchronization Methods"
-      ]
-    },
     "MA231TF": {
       "code": "MA231TF",
+      "elPart2Label": "MATLAB",
       "title": "Probability and Statistics for Machine Learning and Data Science",
       "ltp": "3:1:0",
       "credits": 4,
@@ -1060,11 +956,13 @@ window.RVCE_DATA_2025 = {
         "Unit III — Modelling and Evaluation",
         "Unit IV — Unsupervised Learning",
         "Unit V"
-      ]
+      ],
+      "elPart2Label": "MATLAB"
     },
     "CS246AT": {
       "code": "CS246AT",
-      "title": "Communication Networks",
+      "title": "Computer Networks",
+      "elPart2Label": "MATLAB",
       "ltp": "3:1:0",
       "credits": 4,
       "category": "Theory",
@@ -1102,92 +1000,9 @@ window.RVCE_DATA_2025 = {
         "Unit III — Strings"
       ]
     },
-    "CS248TAA": {
-      "code": "CS248TAA",
-      "title": "Graph Theory",
-      "credits": 3,
-      "ltp": "3:0:0",
-      "shape": "T100",
-      "cieT": 100,
-      "cieL": 0,
-      "seeT": 100,
-      "seeL": 0,
-      "category": "Theory",
-      "bos": "CS",
-      "isAudit": false,
-      "units": [
-        "Unit I — Introduction to Graph Theory",
-        "Unit II — Graph Representations, Trees & Forests",
-        "Unit III — Properties of Graphs & Digraphs",
-        "Unit IV — Matchings and Factors",
-        "Unit V — Graph Algorithms (Kruskal & Prim)"
-      ]
-    },
-    "CS248TAB": {
-      "code": "CS248TAB",
-      "title": "Computer Graphics and Extended Reality",
-      "credits": 3,
-      "ltp": "3:0:0",
-      "shape": "T100",
-      "cieT": 100,
-      "cieL": 0,
-      "seeT": 100,
-      "seeL": 0,
-      "category": "Theory",
-      "bos": "CS",
-      "isAudit": false,
-      "units": [
-        "Unit I — Introduction to Computer Graphics and Virtual Reality",
-        "Unit II — Input and Output Devices",
-        "Unit III — Raster graphics algorithms and Geometric Transformations",
-        "Unit IV — Geometric Transformations",
-        "Unit V — Modelling in Virtual Reality"
-      ]
-    },
-    "CS248TAD": {
-      "code": "CS248TAD",
-      "title": "Natural Language Processing",
-      "credits": 3,
-      "ltp": "3:0:0",
-      "shape": "T100",
-      "cieT": 100,
-      "cieL": 0,
-      "seeT": 100,
-      "seeL": 0,
-      "category": "Theory",
-      "bos": "CS",
-      "isAudit": false,
-      "units": [
-        "Unit I — Introduction to NLP",
-        "Unit II — Accessing Text Corpora",
-        "Unit III — Analyzing Sentence Structure",
-        "Unit IV — Transformers Basics & Attention",
-        "Unit V — NLP Applications"
-      ]
-    },
-    "CS248TAF": {
-      "code": "CS248TAF",
-      "title": "Decision Science",
-      "credits": 3,
-      "ltp": "3:0:0",
-      "shape": "T100",
-      "cieT": 100,
-      "cieL": 0,
-      "seeT": 100,
-      "seeL": 0,
-      "category": "Theory",
-      "bos": "CS",
-      "isAudit": false,
-      "units": [
-        "Unit I — Unit - II",
-        "Unit II — Simplex Algorithm",
-        "Unit III — Transportation Problem",
-        "Unit IV — Decision Theory",
-        "Unit V — Project Management (PERT and CPM)"
-      ]
-    },
     "MA231TC": {
       "code": "MA231TC",
+      "elPart2Label": "MATLAB",
       "title": "Linear Algebra and Probability Theory",
       "ltp": "3:1:0",
       "credits": 4,
@@ -1269,104 +1084,6 @@ window.RVCE_DATA_2025 = {
         "Unit IV — Internet of Things (IoT) Concepts & Protocols",
         "Unit V — Computer Science and Engineering (Cybersecurity)"
       ]
-    },
-    "CD248TAC": {
-      "code": "CD248TAC",
-      "title": "Soft Computing",
-      "credits": 3,
-      "ltp": "3:0:0",
-      "shape": "T100",
-      "cieT": 100,
-      "cieL": 0,
-      "seeT": 100,
-      "seeL": 0,
-      "category": "Theory",
-      "bos": "CD",
-      "isAudit": false,
-      "units": [
-        "Unit I — Introduction to soft computing",
-        "Unit II — Fuzzy Relations and Defuzzification",
-        "Unit III — Fundamentals of Artificial Neural Networks",
-        "Unit IV — Evolutionary computing",
-        "Unit V — Tools of soft computing in real world applications"
-      ]
-    },
-    "CD344AI": {
-      "code": "CD344AI",
-      "title": "Introduction to Data Analytics and Visualization",
-      "ltp": "3:0:1",
-      "credits": 4,
-      "category": "Theory+Lab",
-      "bos": "CD",
-      "cieT": 100,
-      "cieL": 50,
-      "seeT": 100,
-      "seeL": 50,
-      "isAudit": false,
-      "shape": "TL150",
-      "units": [
-        "Unit I — Introduction to Data Science",
-        "Unit II — Data Collection",
-        "Unit III — Data Analysis",
-        "Unit IV — Introduction to Data visualisation",
-        "Unit V — Computer Science and Engineering-Data Science"
-      ]
-    },
-    "CY248TAA": {
-      "code": "CY248TAA",
-      "title": "Security Assessment and Penetration Testing",
-      "credits": 3,
-      "ltp": "3:0:0",
-      "shape": "T100",
-      "cieT": 100,
-      "cieL": 0,
-      "seeT": 100,
-      "seeL": 0,
-      "category": "Theory",
-      "bos": "CY",
-      "isAudit": false,
-      "units": [
-        "Unit I — Introduction to Vulnerability Assessment & Penetration Testing",
-        "Unit II — Physical Penetration Attacks",
-        "Unit III — Managing a Penetration Test",
-        "Unit IV — Web Application Security Vulnerabilities",
-        "Unit V — Malware Threats and Analysis"
-      ]
-    },
-    "CY248TAB": {
-      "code": "CY248TAB",
-      "title": "Essentials of Cybersecurity and Resilience",
-      "credits": 3,
-      "ltp": "3:0:0",
-      "shape": "T100",
-      "cieT": 100,
-      "cieL": 0,
-      "seeT": 100,
-      "seeL": 0,
-      "category": "Theory",
-      "bos": "CY",
-      "isAudit": false,
-      "units": [
-        "Unit I — Fundamentals of Cybersecurity and Data Protection",
-        "Unit II — Data Privacy, Consumer Protection and Compliance",
-        "Unit III — Data Security Posture Management (DSPM) & Privacy Engineering",
-        "Unit IV — DevSecOps Foundations and Secure Pipelines",
-        "Unit V — Cybersecurity Architecture and Economics"
-      ]
-    },
-    "CS248ATE": {
-      "code": "CS248ATE",
-      "title": "Linux Kernel Architecture",
-      "credits": 3,
-      "ltp": "3:0:0",
-      "shape": "T100",
-      "cieT": 100,
-      "cieL": 0,
-      "seeT": 100,
-      "seeL": 0,
-      "category": "Theory",
-      "bos": "CS",
-      "isAudit": false
     },
     "CY236AT": {
       "code": "CY236AT",
@@ -1503,6 +1220,7 @@ window.RVCE_DATA_2025 = {
     },
     "MA231TA": {
       "code": "MA231TA",
+      "elPart2Label": "MATLAB",
       "title": "Linear Algebra, Fourier Transforms and Statistics",
       "ltp": "3:1:0",
       "credits": 4,
@@ -1831,7 +1549,8 @@ window.RVCE_DATA_2025 = {
         "Unit III — Sampling Distributions",
         "Unit IV — Inferential Statistics",
         "Unit V — Linear Programming"
-      ]
+      ],
+      "elPart2Label": "MATLAB"
     },
     "EE244AI": {
       "code": "EE244AI",
@@ -1873,7 +1592,8 @@ window.RVCE_DATA_2025 = {
         "Unit III — Overhead Line Insulators",
         "Unit IV — DC Distribution",
         "Unit V — DC Power transmission technology"
-      ]
+      ],
+      "elPart2Label": "MATLAB"
     },
     "EE248DL": {
       "code": "EE248DL",
@@ -1930,48 +1650,6 @@ window.RVCE_DATA_2025 = {
         "Unit III — CMOS Circuits",
         "Unit IV — Memories",
         "Unit V — Timing Issues in Digital Circuits"
-      ]
-    },
-    "ET346TAC": {
-      "code": "ET346TAC",
-      "title": "Fundamentals of Machine Learning",
-      "credits": 3,
-      "ltp": "3:0:0",
-      "shape": "T100",
-      "cieT": 100,
-      "cieL": 0,
-      "seeT": 100,
-      "seeL": 0,
-      "category": "Theory",
-      "bos": "ET",
-      "isAudit": false,
-      "units": [
-        "Unit I — Introduction to Machine Learning",
-        "Unit II — Modelling and Evaluation",
-        "Unit III — Bayesian Concept Learning",
-        "Unit IV — Supervised Learning",
-        "Unit V — Supervised Learning"
-      ]
-    },
-    "ET346TAD": {
-      "code": "ET346TAD",
-      "title": "Foundations of Data Structures",
-      "credits": 3,
-      "ltp": "3:0:0",
-      "shape": "T100",
-      "cieT": 100,
-      "cieL": 0,
-      "seeT": 100,
-      "seeL": 0,
-      "category": "Theory",
-      "bos": "ET",
-      "isAudit": false,
-      "units": [
-        "Unit I — Introduction to Data Representation",
-        "Unit II — Data Structures - Stacks, Queues",
-        "Unit III — Binary and other Trees",
-        "Unit IV — Hashing",
-        "Unit V — Sorting Techniques"
       ]
     },
     "ET233AI": {
@@ -2098,22 +1776,8 @@ window.RVCE_DATA_2025 = {
         "Unit III — Magnetostatic Fields 1",
         "Unit IV — Magnetostatic Fields 2",
         "Unit V — Electromagnetic Waves"
-      ]
-    },
-    "ET248DL": {
-      "code": "ET248DL",
-      "title": "Applied Design Thinking Lab",
-      "ltp": "0:0:1",
-      "credits": 1,
-      "category": "Lab",
-      "bos": "ET",
-      "cieT": 0,
-      "cieL": 50,
-      "seeT": 0,
-      "seeL": 50,
-      "isAudit": false,
-      "labProfile": "dtl",
-      "shape": "L50"
+      ],
+      "elPart2Label": "MATLAB"
     },
     "ME246TAA": {
       "code": "ME246TAA",
@@ -2222,6 +1886,7 @@ window.RVCE_DATA_2025 = {
     },
     "MA231TB": {
       "code": "MA231TB",
+      "elPart2Label": "MATLAB",
       "title": "Statistics, Laplace Transform and Numerical Methods",
       "ltp": "3:1:0",
       "credits": 4,
@@ -2344,7 +2009,8 @@ window.RVCE_DATA_2025 = {
         "Unit III — Joint Probability Distribution",
         "Unit IV — Sampling Distributions",
         "Unit V — Inferential Statistics"
-      ]
+      ],
+      "elPart2Label": "MATLAB"
     },
     "ME343AI": {
       "code": "ME343AI",
@@ -2426,7 +2092,7 @@ window.RVCE_DATA_2025 = {
     },
     "AS246TAA": {
       "code": "AS246TAA",
-      "title": "Elements of Heat Transfer",
+      "title": "Heat Transfer",
       "credits": 3,
       "ltp": "3:0:0",
       "shape": "T100",
@@ -2506,27 +2172,6 @@ window.RVCE_DATA_2025 = {
         "Unit III — UAV Propulsion and Flight Mechanics",
         "Unit IV — Avionics, Control and Navigation",
         "Unit V — UAV Operations, Regulations and Safety"
-      ]
-    },
-    "AS246TAE": {
-      "code": "AS246TAE",
-      "title": "Introduction to Satellite Systems",
-      "credits": 3,
-      "ltp": "3:0:0",
-      "shape": "T100",
-      "cieT": 100,
-      "cieL": 0,
-      "seeT": 100,
-      "seeL": 0,
-      "category": "Theory",
-      "bos": "AS",
-      "isAudit": false,
-      "units": [
-        "Unit I — Introduction",
-        "Unit II — Attitude Control Systems",
-        "Unit III — Thermal Control Systems",
-        "Unit IV — Telecommunication Systems",
-        "Unit V — Telemetry"
       ]
     },
     "AS233AI": {
@@ -2675,21 +2320,6 @@ window.RVCE_DATA_2025 = {
         "Unit IV — Lubrication and Bearings",
         "Unit V — Design of Gears"
       ]
-    },
-    "AS248DL": {
-      "code": "AS248DL",
-      "title": "Applied Design Thinking Lab",
-      "ltp": "0:0:1",
-      "credits": 1,
-      "category": "Lab",
-      "bos": "AS",
-      "cieT": 0,
-      "cieL": 50,
-      "seeT": 0,
-      "seeL": 50,
-      "isAudit": false,
-      "labProfile": "dtl",
-      "shape": "L50"
     },
     "IM246TAB": {
       "code": "IM246TAB",
@@ -2935,90 +2565,6 @@ window.RVCE_DATA_2025 = {
       "labProfile": "dtl",
       "shape": "L50"
     },
-    "CH246TAA": {
-      "code": "CH246TAA",
-      "title": "Introduction to Polymer Materials",
-      "credits": 3,
-      "ltp": "3:0:0",
-      "shape": "T100",
-      "cieT": 100,
-      "cieL": 0,
-      "seeT": 100,
-      "seeL": 0,
-      "category": "Theory",
-      "bos": "CH",
-      "isAudit": false,
-      "units": [
-        "Unit I — Industrial Thermoplastic Polymers",
-        "Unit II — Engineering Thermoplastics and Specialty Polymers",
-        "Unit III — Thermosetting Polymers",
-        "Unit IV — Polymer Additives and Modification",
-        "Unit V — Polymer Processing and Sustainability"
-      ]
-    },
-    "CH246TAB": {
-      "code": "CH246TAB",
-      "title": "Petroleum Refinery Engineering",
-      "credits": 3,
-      "ltp": "3:0:0",
-      "shape": "T100",
-      "cieT": 100,
-      "cieL": 0,
-      "seeT": 100,
-      "seeL": 0,
-      "category": "Theory",
-      "bos": "CH",
-      "isAudit": false,
-      "units": [
-        "Unit I — Composition of Crude",
-        "Unit II — Products - Properties And Test Methods",
-        "Unit III — Crude Pre-treatment",
-        "Unit IV — Catalytic Cracking",
-        "Unit V — Thermal Processes"
-      ]
-    },
-    "CH246TAC": {
-      "code": "CH246TAC",
-      "title": "Process Plant Utilities",
-      "credits": 3,
-      "ltp": "3:0:0",
-      "shape": "T100",
-      "cieT": 100,
-      "cieL": 0,
-      "seeT": 100,
-      "seeL": 0,
-      "category": "Theory",
-      "bos": "CH",
-      "isAudit": false,
-      "units": [
-        "Unit I — Introduction Utilities",
-        "Unit II — Water and its treatment",
-        "Unit III — Steam and Power",
-        "Unit IV — Refrigeration",
-        "Unit V — Cooling towers"
-      ]
-    },
-    "CH246TAD": {
-      "code": "CH246TAD",
-      "title": "Fuel Cell Engineering",
-      "credits": 3,
-      "ltp": "3:0:0",
-      "shape": "T100",
-      "cieT": 100,
-      "cieL": 0,
-      "seeT": 100,
-      "seeL": 0,
-      "category": "Theory",
-      "bos": "CH",
-      "isAudit": false,
-      "units": [
-        "Unit I — Introduction",
-        "Unit II — Fuel Cell Types",
-        "Unit III — Fuel Cell Reaction Kinetics",
-        "Unit IV — Fuel Cell Characterization",
-        "Unit V — Applications and fueling"
-      ]
-    },
     "CH233AI": {
       "code": "CH233AI",
       "title": "Momentum Transfer",
@@ -3164,22 +2710,8 @@ window.RVCE_DATA_2025 = {
         "Unit III — Framework of Solution Thermodynamics",
         "Unit IV — Binary systems",
         "Unit V — Chemical Reaction Equilibria"
-      ]
-    },
-    "CH248DL": {
-      "code": "CH248DL",
-      "title": "Applied Design Thinking Lab",
-      "ltp": "0:0:1",
-      "credits": 1,
-      "category": "Lab",
-      "bos": "CH",
-      "cieT": 0,
-      "cieL": 50,
-      "seeT": 0,
-      "seeL": 50,
-      "isAudit": false,
-      "labProfile": "dtl",
-      "shape": "L50"
+      ],
+      "elPart2Label": "MATLAB"
     },
     "CV247TAA": {
       "code": "CV247TAA",
@@ -3223,8 +2755,8 @@ window.RVCE_DATA_2025 = {
         "Unit V — Smart Materials in civil engineering"
       ]
     },
-    "CV247TAC": {
-      "code": "CV247TAC",
+    "CV247TAD": {
+      "code": "CV247TAD",
       "title": "Green Technology and Energy Management",
       "credits": 3,
       "ltp": "3:0:0",
@@ -3237,8 +2769,8 @@ window.RVCE_DATA_2025 = {
       "bos": "CV",
       "isAudit": false
     },
-    "CV247TAD": {
-      "code": "CV247TAD",
+    "CV247TAE": {
+      "code": "CV247TAE",
       "title": "Smart and Sustainable Cities",
       "credits": 3,
       "ltp": "3:0:0",
@@ -3258,50 +2790,9 @@ window.RVCE_DATA_2025 = {
         "Unit V — Green Fuels"
       ]
     },
-    "CV247TAE": {
-      "code": "CV247TAE",
-      "title": "Advanced Concrete Technologies",
-      "credits": 3,
-      "ltp": "3:0:0",
-      "shape": "T100",
-      "cieT": 100,
-      "cieL": 0,
-      "seeT": 100,
-      "seeL": 0,
-      "category": "Theory",
-      "bos": "CV",
-      "isAudit": false,
-      "units": [
-        "Unit I — Introduction",
-        "Unit II — Smart City Planning and Enabling Technologies",
-        "Unit III — Sustainable Urban Mobility and Transportation",
-        "Unit IV — Sustainable Energy, Water, and Waste Management",
-        "Unit V — Case Studies, Challenges, and Future Trends"
-      ]
-    },
-    "CV247TAF": {
-      "code": "CV247TAF",
-      "title": "Transportation Systems Engineering",
-      "credits": 3,
-      "ltp": "3:0:0",
-      "shape": "T100",
-      "cieT": 100,
-      "cieL": 0,
-      "seeT": 100,
-      "seeL": 0,
-      "category": "Theory",
-      "bos": "CV",
-      "isAudit": false,
-      "units": [
-        "Unit I — Railway Engineering",
-        "Unit II — Airport Engineering",
-        "Unit III — Tunnel Engineering",
-        "Unit IV — Ports and Harbour Engineering",
-        "Unit V — Intermediate Public Transport and Mass Transport System"
-      ]
-    },
     "MA231TD": {
       "code": "MA231TD",
+      "elPart2Label": "MATLAB",
       "title": "Applied Mathematics for Civil Engineering",
       "ltp": "3:1:0",
       "credits": 4,
@@ -3403,27 +2894,6 @@ window.RVCE_DATA_2025 = {
         "Unit V — Neural Networks"
       ]
     },
-    "CV247AI": {
-      "code": "CV247AI",
-      "title": "Surveying and Geomatics",
-      "ltp": "3:0:1",
-      "credits": 4,
-      "category": "Theory+Lab",
-      "bos": "CV",
-      "cieT": 100,
-      "cieL": 50,
-      "seeT": 100,
-      "seeL": 50,
-      "isAudit": false,
-      "shape": "TL150",
-      "units": [
-        "Unit I — Fundamentals of Maps",
-        "Unit II — Leveling",
-        "Unit III — Contour Survey",
-        "Unit IV — Modern surveying",
-        "Unit V — Remote Sensing and GIS"
-      ]
-    },
     "CV343AI": {
       "code": "CV343AI",
       "title": "Mechanics of Fluids",
@@ -3465,21 +2935,6 @@ window.RVCE_DATA_2025 = {
         "Unit IV — Slope Deflection Method",
         "Unit V — Arches"
       ]
-    },
-    "CV248DL": {
-      "code": "CV248DL",
-      "title": "Applied Design Thinking Lab",
-      "ltp": "0:0:1",
-      "credits": 1,
-      "category": "Lab",
-      "bos": "CV",
-      "cieT": 0,
-      "cieL": 50,
-      "seeT": 0,
-      "seeL": 50,
-      "isAudit": false,
-      "labProfile": "dtl",
-      "shape": "L50"
     },
     "BT341TAA": {
       "code": "BT341TAA",
@@ -3771,7 +3226,7 @@ window.RVCE_DATA_2025 = {
     },
     "MA211TC": {
       "code": "MA211TC",
-      "title": "Fundamentals of Linear Alge-bra, Calculus and Statistics",
+      "title": "Fundamentals of Linear Algebra, Calculus and Statistics",
       "ltp": "3:1:0",
       "credits": 4,
       "category": "Theory",
@@ -3788,7 +3243,8 @@ window.RVCE_DATA_2025 = {
         "Unit III — Multivariable Functions and Partial Differentiation",
         "Unit IV — Multiple Integrals",
         "Unit V — Statistics"
-      ]
+      ],
+      "elPart2Label": "MATLAB"
     },
     "CM211IA": {
       "code": "CM211IA",
@@ -3848,7 +3304,7 @@ window.RVCE_DATA_2025 = {
     },
     "HS114TC": {
       "code": "HS114TC",
-      "title": "Fundamentals of Indian Consti-tution",
+      "title": "Fundamentals of Indian Constitution",
       "ltp": "1:0:0",
       "credits": 1,
       "category": "Theory",
@@ -3867,7 +3323,7 @@ window.RVCE_DATA_2025 = {
     },
     "HS115YL": {
       "code": "HS115YL",
-      "title": "Scientifci Foundations of Health-Yoga Practice",
+      "title": "Scientific Foundations of Health – Yoga Practice",
       "ltp": "0:0:1",
       "credits": 1,
       "category": "Lab",
@@ -3886,7 +3342,7 @@ window.RVCE_DATA_2025 = {
     },
     "MA221TC": {
       "code": "MA221TC",
-      "title": "Number Theory, Vector Calcu-lus and Computational Methods",
+      "title": "Number Theory, Vector Calculus and Computational Methods",
       "ltp": "3:1:0",
       "credits": 4,
       "category": "Theory",
@@ -3903,7 +3359,8 @@ window.RVCE_DATA_2025 = {
         "Unit III — Vector Integration",
         "Unit IV — Linear Ordinary Differential Equations of Higher Order",
         "Unit V — Numerical Methods"
-      ]
+      ],
+      "elPart2Label": "MATLAB"
     },
     "PY221IC": {
       "code": "PY221IC",
@@ -3928,7 +3385,7 @@ window.RVCE_DATA_2025 = {
     },
     "CS222IA": {
       "code": "CS222IA",
-      "title": "Principles of Programming Us-ing C",
+      "title": "Principles of Programming Using C",
       "ltp": "2:0:1",
       "credits": 3,
       "category": "Theory+Lab",
@@ -4036,7 +3493,7 @@ window.RVCE_DATA_2025 = {
     },
     "MA211TA": {
       "code": "MA211TA",
-      "title": "Fundamentals of Linear Alge-bra, Calculus and Numerical Methods",
+      "title": "Fundamentals of Linear Algebra, Calculus and Numerical Methods",
       "ltp": "3:1:0",
       "credits": 4,
       "category": "Theory",
@@ -4053,7 +3510,8 @@ window.RVCE_DATA_2025 = {
         "Unit III — Multivariable Functions and Partial Differentiation",
         "Unit IV — Multiple Integrals",
         "Unit V — Numerical Methods"
-      ]
+      ],
+      "elPart2Label": "MATLAB"
     },
     "PY211IA": {
       "code": "PY211IA",
@@ -4193,7 +3651,7 @@ window.RVCE_DATA_2025 = {
     },
     "MA221TA": {
       "code": "MA221TA",
-      "title": "Vector Calculus, Laplace Trans-form and Numerical Methods",
+      "title": "Vector Calculus, Laplace Transform and Numerical Methods",
       "ltp": "3:1:0",
       "credits": 4,
       "category": "Theory",
@@ -4210,11 +3668,12 @@ window.RVCE_DATA_2025 = {
         "Unit III — Laplace Transform",
         "Unit IV — Inverse Laplace Transform",
         "Unit V — Numerical Methods"
-      ]
+      ],
+      "elPart2Label": "MATLAB"
     },
     "CM221IB": {
       "code": "CM221IB",
-      "title": "Chemistry of functional materi-als",
+      "title": "Chemistry of Functional Materials",
       "ltp": "3:0:1",
       "credits": 4,
       "category": "Theory+Lab",
@@ -4256,7 +3715,7 @@ window.RVCE_DATA_2025 = {
     },
     "HS124TC": {
       "code": "HS124TC",
-      "title": "Fundamentals of Indian Consti-tution",
+      "title": "Fundamentals of Indian Constitution",
       "ltp": "1:0:0",
       "credits": 1,
       "category": "Theory",
@@ -4275,7 +3734,7 @@ window.RVCE_DATA_2025 = {
     },
     "HS125YL": {
       "code": "HS125YL",
-      "title": "Scientifci Foundations of Health-Yoga Practice",
+      "title": "Scientific Foundations of Health – Yoga Practice",
       "ltp": "0:0:1",
       "credits": 1,
       "category": "Lab",
@@ -4294,7 +3753,7 @@ window.RVCE_DATA_2025 = {
     },
     "MA211TB": {
       "code": "MA211TB",
-      "title": "Fundamentals of Linear Alge-bra, Calculus and Differential Equations",
+      "title": "Fundamentals of Linear Algebra, Calculus and Differential Equations",
       "ltp": "3:1:0",
       "credits": 4,
       "category": "Theory",
@@ -4311,7 +3770,8 @@ window.RVCE_DATA_2025 = {
         "Unit III — Multivariable Functions and Partial Differentiation",
         "Unit IV — Multiple Integrals",
         "Unit V — Linear Ordinary Differential Equations of Higher Order"
-      ]
+      ],
+      "elPart2Label": "MATLAB"
     },
     "PY211IB": {
       "code": "PY211IB",
@@ -4336,7 +3796,7 @@ window.RVCE_DATA_2025 = {
     },
     "ME112TA": {
       "code": "ME112TA",
-      "title": "Elements of Mechanical Engi-neering",
+      "title": "Elements of Mechanical Engineering",
       "ltp": "3:0:0",
       "credits": 3,
       "category": "Theory",
@@ -4357,7 +3817,7 @@ window.RVCE_DATA_2025 = {
     },
     "MA221TB": {
       "code": "MA221TB",
-      "title": "Vector Calculus and Computa-tional Methods",
+      "title": "Vector Calculus and Computational Methods",
       "ltp": "3:1:0",
       "credits": 4,
       "category": "Theory",
@@ -4374,11 +3834,12 @@ window.RVCE_DATA_2025 = {
         "Unit III — Partial Differential Equations",
         "Unit IV — Numerical Methods – I",
         "Unit V — Numerical Methods – II"
-      ]
+      ],
+      "elPart2Label": "MATLAB"
     },
     "CM221IC": {
       "code": "CM221IC",
-      "title": "Chemistry of Engineering mate-rials",
+      "title": "Chemistry of Engineering Materials",
       "ltp": "3:0:1",
       "credits": 4,
       "category": "Theory+Lab",
@@ -4416,7 +3877,8 @@ window.RVCE_DATA_2025 = {
         "Unit III — Multiple Integrals",
         "Unit IV — Linear Ordinary Differential Equations of Higher Order",
         "Unit V — Statistics"
-      ]
+      ],
+      "elPart2Label": "MATLAB"
     },
     "PY211ID": {
       "code": "PY211ID",
@@ -4479,7 +3941,8 @@ window.RVCE_DATA_2025 = {
         "Unit III — Laplace Transform",
         "Unit IV — Numerical Methods - I",
         "Unit V — Numerical Methods - II"
-      ]
+      ],
+      "elPart2Label": "MATLAB"
     },
     "CM221ID": {
       "code": "CM221ID",
@@ -4500,6 +3963,579 @@ window.RVCE_DATA_2025 = {
         "Unit III — Green and water chemistry",
         "Unit IV — Concepts in Corrosion Science and Control",
         "Unit V — Polymers and polymer composites"
+      ]
+    },
+    "CI238DL": {
+      "code": "CI238DL",
+      "title": "Applied Design Thinking Lab",
+      "ltp": "0:0:1",
+      "credits": 1,
+      "category": "Lab",
+      "bos": "CI",
+      "cieT": 0,
+      "cieL": 50,
+      "seeT": 0,
+      "seeL": 50,
+      "isAudit": false,
+      "labProfile": "dtl",
+      "shape": "L50"
+    },
+    "CY238DL": {
+      "code": "CY238DL",
+      "title": "Applied Design Thinking Lab",
+      "ltp": "0:0:1",
+      "credits": 1,
+      "category": "Lab",
+      "bos": "CY",
+      "cieT": 0,
+      "cieL": 50,
+      "seeT": 0,
+      "seeL": 50,
+      "isAudit": false,
+      "labProfile": "dtl",
+      "shape": "L50"
+    },
+    "ET238DL": {
+      "code": "ET238DL",
+      "title": "Applied Design Thinking Lab",
+      "ltp": "0:0:1",
+      "credits": 1,
+      "category": "Lab",
+      "bos": "ET",
+      "cieT": 0,
+      "cieL": 50,
+      "seeT": 0,
+      "seeL": 50,
+      "isAudit": false,
+      "labProfile": "dtl",
+      "shape": "L50"
+    },
+    "AS238DL": {
+      "code": "AS238DL",
+      "title": "Applied Design Thinking Lab",
+      "ltp": "0:0:1",
+      "credits": 1,
+      "category": "Lab",
+      "bos": "AS",
+      "cieT": 0,
+      "cieL": 50,
+      "seeT": 0,
+      "seeL": 50,
+      "isAudit": false,
+      "labProfile": "dtl",
+      "shape": "L50"
+    },
+    "CH238DL": {
+      "code": "CH238DL",
+      "title": "Applied Design Thinking Lab",
+      "ltp": "0:0:1",
+      "credits": 1,
+      "category": "Lab",
+      "bos": "CH",
+      "cieT": 0,
+      "cieL": 50,
+      "seeT": 0,
+      "seeL": 50,
+      "isAudit": false,
+      "labProfile": "dtl",
+      "shape": "L50"
+    },
+    "CV238DL": {
+      "code": "CV238DL",
+      "title": "Applied Design Thinking Lab",
+      "ltp": "0:0:1",
+      "credits": 1,
+      "category": "Lab",
+      "bos": "CV",
+      "cieT": 0,
+      "cieL": 50,
+      "seeT": 0,
+      "seeL": 50,
+      "isAudit": false,
+      "labProfile": "dtl",
+      "shape": "L50"
+    },
+    "CD363AI": {
+      "code": "CD363AI",
+      "title": "Introduction to Data Analytics and Visualization",
+      "ltp": "3:0:1",
+      "credits": 4,
+      "category": "Theory+Lab",
+      "bos": "CD",
+      "cieT": 100,
+      "cieL": 50,
+      "seeT": 100,
+      "seeL": 50,
+      "isAudit": false,
+      "shape": "TL150",
+      "units": [
+        "Unit I — Introduction to Data Science",
+        "Unit II — Data Collection",
+        "Unit III — Data Analysis",
+        "Unit IV — Introduction to Data visualisation",
+        "Unit V — Computer Science and Engineering-Data Science"
+      ]
+    },
+    "CV233AI": {
+      "code": "CV233AI",
+      "title": "Surveying",
+      "ltp": "3:0:1",
+      "credits": 4,
+      "category": "Theory+Lab",
+      "bos": "CV",
+      "cieT": 100,
+      "cieL": 50,
+      "seeT": 100,
+      "seeL": 50,
+      "isAudit": false,
+      "shape": "TL150",
+      "units": [
+        "Unit I — Fundamentals of Maps",
+        "Unit II — Leveling",
+        "Unit III — Contour Survey",
+        "Unit IV — Modern surveying",
+        "Unit V — Remote Sensing and GIS"
+      ]
+    },
+    "CS248ATA": {
+      "code": "CS248ATA",
+      "title": "Graph Theory",
+      "credits": 3,
+      "ltp": "3:0:0",
+      "shape": "T100",
+      "cieT": 100,
+      "cieL": 0,
+      "seeT": 100,
+      "seeL": 0,
+      "category": "Theory",
+      "bos": "CS",
+      "isAudit": false,
+      "units": [
+        "Unit I — Introduction to Graph Theory",
+        "Unit II — Graph Representations, Trees & Forests",
+        "Unit III — Properties of Graphs & Digraphs",
+        "Unit IV — Matchings and Factors",
+        "Unit V — Graph Algorithms (Kruskal & Prim)"
+      ]
+    },
+    "CS248ATB": {
+      "code": "CS248ATB",
+      "title": "Computer Graphics and Extended Reality",
+      "credits": 3,
+      "ltp": "3:0:0",
+      "shape": "T100",
+      "cieT": 100,
+      "cieL": 0,
+      "seeT": 100,
+      "seeL": 0,
+      "category": "Theory",
+      "bos": "CS",
+      "isAudit": false,
+      "units": [
+        "Unit I — Introduction to Computer Graphics and Virtual Reality",
+        "Unit II — Input and Output Devices",
+        "Unit III — Raster graphics algorithms and Geometric Transformations",
+        "Unit IV — Geometric Transformations",
+        "Unit V — Modelling in Virtual Reality"
+      ]
+    },
+    "CI248ATB": {
+      "code": "CI248ATB",
+      "title": "Quantum Algorithms and Key Distribution",
+      "credits": 3,
+      "ltp": "3:0:0",
+      "shape": "T100",
+      "cieT": 100,
+      "cieL": 0,
+      "seeT": 100,
+      "seeL": 0,
+      "category": "Theory",
+      "bos": "CI",
+      "isAudit": false,
+      "units": [
+        "Unit I — Introduction To Quantum Algorithms",
+        "Unit II — Simple Quantum Algorithms",
+        "Unit III — Advanced Quantum Algorithms",
+        "Unit IV — Quantum Cryptography and Key Distribution",
+        "Unit V — Case Studies and Emerging Trends in QKD"
+      ]
+    },
+    "CS248ATD": {
+      "code": "CS248ATD",
+      "title": "Natural Language Processing",
+      "credits": 3,
+      "ltp": "3:0:0",
+      "shape": "T100",
+      "cieT": 100,
+      "cieL": 0,
+      "seeT": 100,
+      "seeL": 0,
+      "category": "Theory",
+      "bos": "CS",
+      "isAudit": false,
+      "units": [
+        "Unit I — Introduction to NLP",
+        "Unit II — Accessing Text Corpora",
+        "Unit III — Analyzing Sentence Structure",
+        "Unit IV — Transformers Basics & Attention",
+        "Unit V — NLP Applications"
+      ]
+    },
+    "CS355TBF": {
+      "code": "CS355TBF",
+      "title": "Linux Internals",
+      "credits": 3,
+      "ltp": "3:0:0",
+      "shape": "T100",
+      "cieT": 100,
+      "cieL": 0,
+      "seeT": 100,
+      "seeL": 0,
+      "category": "Theory",
+      "bos": "CS",
+      "isAudit": false,
+      "units": [
+        "Unit I — Introduction to the Linux Kernel",
+        "Unit II — Process Scheduling",
+        "Unit III — Interrupts and Interrupt Handlers",
+        "Unit IV — Memory Management",
+        "Unit V — Kernel Synchronization Methods"
+      ]
+    },
+    "CS365TDB": {
+      "code": "CS365TDB",
+      "title": "Operation Research",
+      "credits": 3,
+      "ltp": "3:0:0",
+      "shape": "T100",
+      "cieT": 100,
+      "cieL": 0,
+      "seeT": 100,
+      "seeL": 0,
+      "category": "Theory",
+      "bos": "CS",
+      "isAudit": false,
+      "units": [
+        "Unit I — Unit - II",
+        "Unit II — Simplex Algorithm",
+        "Unit III — Transportation Problem",
+        "Unit IV — Decision Theory",
+        "Unit V — Project Management (PERT and CPM)"
+      ]
+    },
+    "CD374TFA": {
+      "code": "CD374TFA",
+      "title": "Principles of Synthetic Data Generation",
+      "credits": 3,
+      "ltp": "3:0:0",
+      "shape": "T100",
+      "cieT": 100,
+      "cieL": 0,
+      "seeT": 100,
+      "seeL": 0,
+      "category": "Theory",
+      "bos": "CD",
+      "isAudit": false,
+      "units": [
+        "Unit I — Introducing Synthetic Data Generation",
+        "Unit II — Getting Started",
+        "Unit III — Methods for Synthesizing Data",
+        "Unit IV — Introduction to GANs",
+        "Unit V — Synthetic Data Generation with Python"
+      ]
+    },
+    "CI248ATA": {
+      "code": "CI248ATA",
+      "title": "Knowledge Discovery and Retrieval Systems",
+      "credits": 3,
+      "ltp": "3:0:0",
+      "shape": "T100",
+      "cieT": 100,
+      "cieL": 0,
+      "seeT": 100,
+      "seeL": 0,
+      "category": "Theory",
+      "bos": "CI",
+      "isAudit": false,
+      "units": [
+        "Unit I — Introduction to information retrieval and architecture of a search engine",
+        "Unit II — Crawls and Feeds",
+        "Unit III — Ranking with Indexes",
+        "Unit IV — Queries and Interfaces",
+        "Unit V — Retrieval Models"
+      ]
+    },
+    "CI248ATC": {
+      "code": "CI248ATC",
+      "title": "AI-driven Software Engineering",
+      "credits": 3,
+      "ltp": "3:0:0",
+      "shape": "T100",
+      "cieT": 100,
+      "cieL": 0,
+      "seeT": 100,
+      "seeL": 0,
+      "category": "Theory",
+      "bos": "CI",
+      "isAudit": false,
+      "units": [
+        "Unit I — Introduction",
+        "Unit II — Requirements Engineering and System Modeling",
+        "Unit III — Development and Testing",
+        "Unit IV — AI Techniques for Software Requirements Prioritization",
+        "Unit V — Application of Machine Learning in Software Testing"
+      ]
+    },
+    "CD355TBC": {
+      "code": "CD355TBC",
+      "title": "Soft Computing",
+      "credits": 3,
+      "ltp": "3:0:0",
+      "shape": "T100",
+      "cieT": 100,
+      "cieL": 0,
+      "seeT": 100,
+      "seeL": 0,
+      "category": "Theory",
+      "bos": "CD",
+      "isAudit": false,
+      "units": [
+        "Unit I — Introduction to soft computing",
+        "Unit II — Fuzzy Relations and Defuzzification",
+        "Unit III — Fundamentals of Artificial Neural Networks",
+        "Unit IV — Evolutionary computing",
+        "Unit V — Tools of soft computing in real world applications"
+      ]
+    },
+    "CY248ATA": {
+      "code": "CY248ATA",
+      "title": "Security Assessment and Penetration Testing",
+      "credits": 3,
+      "ltp": "3:0:0",
+      "shape": "T100",
+      "cieT": 100,
+      "cieL": 0,
+      "seeT": 100,
+      "seeL": 0,
+      "category": "Theory",
+      "bos": "CY",
+      "isAudit": false,
+      "units": [
+        "Unit I — Introduction to Vulnerability Assessment & Penetration Testing",
+        "Unit II — Physical Penetration Attacks",
+        "Unit III — Managing a Penetration Test",
+        "Unit IV — Web Application Security Vulnerabilities",
+        "Unit V — Malware Threats and Analysis"
+      ]
+    },
+    "CY248ATB": {
+      "code": "CY248ATB",
+      "title": "Essentials of Cybersecurity and Resilience",
+      "credits": 3,
+      "ltp": "3:0:0",
+      "shape": "T100",
+      "cieT": 100,
+      "cieL": 0,
+      "seeT": 100,
+      "seeL": 0,
+      "category": "Theory",
+      "bos": "CY",
+      "isAudit": false,
+      "units": [
+        "Unit I — Fundamentals of Cybersecurity and Data Protection",
+        "Unit II — Data Privacy, Consumer Protection and Compliance",
+        "Unit III — Data Security Posture Management (DSPM) & Privacy Engineering",
+        "Unit IV — DevSecOps Foundations and Secure Pipelines",
+        "Unit V — Cybersecurity Architecture and Economics"
+      ]
+    },
+    "ET355TBA": {
+      "code": "ET355TBA",
+      "title": "Machine Learning",
+      "credits": 3,
+      "ltp": "3:0:0",
+      "shape": "T100",
+      "cieT": 100,
+      "cieL": 0,
+      "seeT": 100,
+      "seeL": 0,
+      "category": "Theory",
+      "bos": "ET",
+      "isAudit": false,
+      "units": [
+        "Unit I — Introduction to Machine Learning",
+        "Unit II — Modelling and Evaluation",
+        "Unit III — Bayesian Concept Learning",
+        "Unit IV — Supervised Learning",
+        "Unit V — Supervised Learning"
+      ]
+    },
+    "ET355TBB": {
+      "code": "ET355TBB",
+      "title": "Data Structures and Algorithms",
+      "credits": 3,
+      "ltp": "3:0:0",
+      "shape": "T100",
+      "cieT": 100,
+      "cieL": 0,
+      "seeT": 100,
+      "seeL": 0,
+      "category": "Theory",
+      "bos": "ET",
+      "isAudit": false,
+      "units": [
+        "Unit I — Introduction to Data Representation",
+        "Unit II — Data Structures - Stacks, Queues",
+        "Unit III — Binary and other Trees",
+        "Unit IV — Hashing",
+        "Unit V — Sorting Techniques"
+      ]
+    },
+    "AS255TBD": {
+      "code": "AS255TBD",
+      "title": "Fundamentals of Satellite Systems",
+      "credits": 3,
+      "ltp": "3:0:0",
+      "shape": "T100",
+      "cieT": 100,
+      "cieL": 0,
+      "seeT": 100,
+      "seeL": 0,
+      "category": "Theory",
+      "bos": "AS",
+      "isAudit": false,
+      "units": [
+        "Unit I — Introduction",
+        "Unit II — Attitude Control Systems",
+        "Unit III — Thermal Control Systems",
+        "Unit IV — Telecommunication Systems",
+        "Unit V — Telemetry"
+      ]
+    },
+    "CH246TBA": {
+      "code": "CH246TBA",
+      "title": "Introduction to Polymer Materials",
+      "credits": 3,
+      "ltp": "3:0:0",
+      "shape": "T100",
+      "cieT": 100,
+      "cieL": 0,
+      "seeT": 100,
+      "seeL": 0,
+      "category": "Theory",
+      "bos": "CH",
+      "isAudit": false,
+      "units": [
+        "Unit I — Industrial Thermoplastic Polymers",
+        "Unit II — Engineering Thermoplastics and Specialty Polymers",
+        "Unit III — Thermosetting Polymers",
+        "Unit IV — Polymer Additives and Modification",
+        "Unit V — Polymer Processing and Sustainability"
+      ]
+    },
+    "CH246TBB": {
+      "code": "CH246TBB",
+      "title": "Petroleum Refinery Engineering",
+      "credits": 3,
+      "ltp": "3:0:0",
+      "shape": "T100",
+      "cieT": 100,
+      "cieL": 0,
+      "seeT": 100,
+      "seeL": 0,
+      "category": "Theory",
+      "bos": "CH",
+      "isAudit": false,
+      "units": [
+        "Unit I — Composition of Crude",
+        "Unit II — Products - Properties And Test Methods",
+        "Unit III — Crude Pre-treatment",
+        "Unit IV — Catalytic Cracking",
+        "Unit V — Thermal Processes"
+      ]
+    },
+    "CH255TBD": {
+      "code": "CH255TBD",
+      "title": "Chemical Plant Utilities",
+      "credits": 3,
+      "ltp": "3:0:0",
+      "shape": "T100",
+      "cieT": 100,
+      "cieL": 0,
+      "seeT": 100,
+      "seeL": 0,
+      "category": "Theory",
+      "bos": "CH",
+      "isAudit": false,
+      "units": [
+        "Unit I — Introduction Utilities",
+        "Unit II — Water and its treatment",
+        "Unit III — Steam and Power",
+        "Unit IV — Refrigeration",
+        "Unit V — Cooling towers"
+      ]
+    },
+    "CH365TDB": {
+      "code": "CH365TDB",
+      "title": "Fuel Cell Technology",
+      "credits": 3,
+      "ltp": "3:0:0",
+      "shape": "T100",
+      "cieT": 100,
+      "cieL": 0,
+      "seeT": 100,
+      "seeL": 0,
+      "category": "Theory",
+      "bos": "CH",
+      "isAudit": false,
+      "units": [
+        "Unit I — Introduction",
+        "Unit II — Fuel Cell Types",
+        "Unit III — Fuel Cell Reaction Kinetics",
+        "Unit IV — Fuel Cell Characterization",
+        "Unit V — Applications and fueling"
+      ]
+    },
+    "CV365TDA": {
+      "code": "CV365TDA",
+      "title": "Advanced Concrete Technology",
+      "credits": 3,
+      "ltp": "3:0:0",
+      "shape": "T100",
+      "cieT": 100,
+      "cieL": 0,
+      "seeT": 100,
+      "seeL": 0,
+      "category": "Theory",
+      "bos": "CV",
+      "isAudit": false,
+      "units": [
+        "Unit I — Introduction",
+        "Unit II — Smart City Planning and Enabling Technologies",
+        "Unit III — Sustainable Urban Mobility and Transportation",
+        "Unit IV — Sustainable Energy, Water, and Waste Management",
+        "Unit V — Case Studies, Challenges, and Future Trends"
+      ]
+    },
+    "CV365TDB": {
+      "code": "CV365TDB",
+      "title": "Transportation Engineering",
+      "credits": 3,
+      "ltp": "3:0:0",
+      "shape": "T100",
+      "cieT": 100,
+      "cieL": 0,
+      "seeT": 100,
+      "seeL": 0,
+      "category": "Theory",
+      "bos": "CV",
+      "isAudit": false,
+      "units": [
+        "Unit I — Railway Engineering",
+        "Unit II — Airport Engineering",
+        "Unit III — Tunnel Engineering",
+        "Unit IV — Ports and Harbour Engineering",
+        "Unit V — Intermediate Public Transport and Mass Transport System"
       ]
     }
   },
@@ -4543,8 +4579,8 @@ window.RVCE_DATA_2025 = {
               "code": "CS236AT"
             },
             {
-              "id": "CS238DL",
-              "code": "CS238DL"
+              "id": "CI238DL",
+              "code": "CI238DL"
             }
           ],
           "audit": "MAT139BT"
@@ -4581,11 +4617,11 @@ window.RVCE_DATA_2025 = {
               "id": "pe_s4",
               "label": "Professional Core Elective I",
               "options": [
-                "CD248TAA",
-                "CI248TAA",
-                "CI248TAB",
-                "CI248TAC",
-                "CS248TAE"
+                "CD374TFA",
+                "CI248ATA",
+                "CI248ATB",
+                "CI248ATC",
+                "CS355TBF"
               ]
             },
             {
@@ -4685,12 +4721,12 @@ window.RVCE_DATA_2025 = {
               "id": "pe_s4",
               "label": "Professional Core Elective I",
               "options": [
-                "CS248TAA",
-                "CS248TAB",
-                "CI248TAB",
-                "CS248TAD",
-                "CS248TAE",
-                "CS248TAF"
+                "CS248ATA",
+                "CS248ATB",
+                "CI248ATB",
+                "CS248ATD",
+                "CS355TBF",
+                "CS365TDB"
               ]
             },
             {
@@ -4779,8 +4815,8 @@ window.RVCE_DATA_2025 = {
               "code": "CD343AI"
             },
             {
-              "id": "CD344AI",
-              "code": "CD344AI"
+              "id": "CD363AI",
+              "code": "CD363AI"
             },
             {
               "id": "CS246AT",
@@ -4790,11 +4826,11 @@ window.RVCE_DATA_2025 = {
               "id": "pe_s4",
               "label": "Professional Core Elective I",
               "options": [
-                "CD248TAA",
-                "CS248TAB",
-                "CI248TAB",
-                "CD248TAC",
-                "CS248TAE"
+                "CD374TFA",
+                "CS248ATB",
+                "CI248ATB",
+                "CD355TBC",
+                "CS355TBF"
               ]
             },
             {
@@ -4856,8 +4892,8 @@ window.RVCE_DATA_2025 = {
               "code": "CY236AT"
             },
             {
-              "id": "CS238DL",
-              "code": "CS238DL"
+              "id": "CY238DL",
+              "code": "CY238DL"
             }
           ],
           "audit": "MAT139BT"
@@ -4894,11 +4930,11 @@ window.RVCE_DATA_2025 = {
               "id": "pe_s4",
               "label": "Professional Core Elective I",
               "options": [
-                "CY248TAA",
-                "CY248TAB",
-                "CD248TAC",
-                "CS248TAD",
-                "CS248ATE"
+                "CY248ATA",
+                "CY248ATB",
+                "CD355TBC",
+                "CS248ATD",
+                "CS355TBF"
               ]
             },
             {
@@ -5167,8 +5203,8 @@ window.RVCE_DATA_2025 = {
               "code": "MA241TA"
             },
             {
-              "id": "ME242TB",
-              "code": "ME242TB"
+              "id": "ME232TB",
+              "code": "ME232TB"
             },
             {
               "id": "ET243AI",
@@ -5188,13 +5224,13 @@ window.RVCE_DATA_2025 = {
               "options": [
                 "ET346TAA",
                 "ET346TAB",
-                "ET346TAC",
-                "ET346TAD"
+                "ET355TBA",
+                "ET355TBB"
               ]
             },
             {
-              "id": "ET248DL",
-              "code": "ET248DL"
+              "id": "ET238DL",
+              "code": "ET238DL"
             }
           ],
           "audit": "CS149BT"
@@ -5387,12 +5423,12 @@ window.RVCE_DATA_2025 = {
                 "AS246TAB",
                 "AS246TAC",
                 "AS246TAD",
-                "AS246TAE"
+                "AS255TBD"
               ]
             },
             {
-              "id": "AS248DL",
-              "code": "AS248DL"
+              "id": "AS238DL",
+              "code": "AS238DL"
             }
           ],
           "audit": "CS149BT"
@@ -5580,15 +5616,15 @@ window.RVCE_DATA_2025 = {
               "id": "pe_s4",
               "label": "Professional Core Elective I",
               "options": [
-                "CH246TAA",
-                "CH246TAB",
-                "CH246TAC",
-                "CH246TAD"
+                "CH246TBA",
+                "CH246TBB",
+                "CH255TBD",
+                "CH365TDB"
               ]
             },
             {
-              "id": "CH248DL",
-              "code": "CH248DL"
+              "id": "CH238DL",
+              "code": "CH238DL"
             }
           ],
           "audit": "CS149BT"
@@ -5668,8 +5704,8 @@ window.RVCE_DATA_2025 = {
               ]
             },
             {
-              "id": "CV247AI",
-              "code": "CV247AI"
+              "id": "CV233AI",
+              "code": "CV233AI"
             },
             {
               "id": "CV343AI",
@@ -5685,15 +5721,15 @@ window.RVCE_DATA_2025 = {
               "options": [
                 "CV247TAA",
                 "CV247TAB",
-                "CV247TAC",
                 "CV247TAD",
                 "CV247TAE",
-                "CV247TAF"
+                "CV365TDA",
+                "CV365TDB"
               ]
             },
             {
-              "id": "CV248DL",
-              "code": "CV248DL"
+              "id": "CV238DL",
+              "code": "CV238DL"
             }
           ],
           "audit": "CS149BT"

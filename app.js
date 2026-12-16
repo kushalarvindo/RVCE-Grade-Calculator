@@ -1155,8 +1155,13 @@
       const cel = semObj && semObj.commonEl;
       const celActive = Boolean(cel && (cel.el1 !== null || cel.el2 !== null));
       const elTag = celActive ? (entry.customEl ? ' · custom' : ' · shared') : '';
-      fields.push(field(`EL Phase 1${elTag}`, 20, 'el1', entry.el1, false));
-      fields.push(field(`EL Phase 2${elTag}`, 20, 'el2', entry.el2, false));
+      if (course.elPart2Label) {
+        fields.push(field(`EL Part I${elTag}`, 20, 'el1', entry.el1, false));
+        fields.push(field(`${course.elPart2Label} (Part II)`, 20, 'el2', entry.el2, false));
+      } else {
+        fields.push(field(`EL Phase 1${elTag}`, 20, 'el1', entry.el1, false));
+        fields.push(field(`EL Phase 2${elTag}`, 20, 'el2', entry.el2, false));
+      }
     }
 
     if (spec.hasLab) {
@@ -1479,20 +1484,26 @@
     const eligible = ctx.evaluations.filter(ev => ev.spec.elMax === 40 && !ev.isAudit);
     const cel = ctx.commonEl || { el1: null, el2: null };
     const active = cel.el1 !== null || cel.el2 !== null;
-    let syncedCount = 0, customCount = 0;
+    let syncedCount = 0, customCount = 0, splitPart2Count = 0;
     eligible.forEach(ev => {
+      if (ev.course && ev.course.elPart2Label) splitPart2Count++;
       if (ev.entry.useDirectCie || ev.entry.customEl) customCount++;
       else syncedCount++;
     });
-    return { eligible, cel, active, total: eligible.length, syncedCount, customCount };
+    return { eligible, cel, active, total: eligible.length, syncedCount, customCount, splitPart2Count };
+  }
+
+  function formatCommonElStatus(st) {
+    const splitNote = st.splitPart2Count > 0 ? ' · MATLAB Part II kept separate' : '';
+    return st.active
+      ? `Synced to ${st.syncedCount}/${st.total} subjects${st.customCount > 0 ? ` · ${st.customCount} custom` : ''}${splitNote}`
+      : `Enter once for all ${st.total} theory subjects${splitNote} · edit any card to override`;
   }
 
   function renderCommonElBarHTML(ctx) {
     const st = getCommonElStats(ctx);
     if (st.total < 2) return '';
-    const subText = st.active
-      ? `Synced to ${st.syncedCount}/${st.total} subjects${st.customCount > 0 ? ` · ${st.customCount} custom` : ' · edit any card to override'}`
-      : `Enter once for all ${st.total} theory subjects · edit any card to override`;
+    const subText = formatCommonElStatus(st);
     const e1 = st.cel.el1 === null || st.cel.el1 === undefined ? '' : st.cel.el1;
     const e2 = st.cel.el2 === null || st.cel.el2 === undefined ? '' : st.cel.el2;
     return `
@@ -1522,9 +1533,7 @@
     bar.classList.toggle('is-active', st.active);
     const subEl = bar.querySelector('[data-common-el-status]');
     if (subEl) {
-      subEl.textContent = st.active
-        ? `Synced to ${st.syncedCount}/${st.total} subjects${st.customCount > 0 ? ` · ${st.customCount} custom` : ' · edit any card to override'}`
-        : `Enter once for all ${st.total} theory subjects · edit any card to override`;
+      subEl.textContent = formatCommonElStatus(st);
     }
     const syncBtn = bar.querySelector('[data-action="sync-common-el"]');
     if (syncBtn) syncBtn.hidden = !(st.active && st.customCount > 0);
@@ -1534,12 +1543,18 @@
     const cel = ctx.commonEl || { el1: null, el2: null };
     const celActive = cel.el1 !== null || cel.el2 !== null;
     const ent = ctx.semEntries[cid];
+    const course = ctx.resolved.courses.find(c => c.slotId === cid);
     const tag = celActive ? (ent && ent.customEl ? ' · custom' : ' · shared') : '';
     ['el1', 'el2'].forEach((k, idx) => {
       const inp = document.querySelector(`.mark-input[data-cid="${CSS.escape(cid)}"][data-field="${k}"]`);
       if (!inp) return;
       const lbl = inp.closest('.assess-field')?.querySelector('.assess-label > span:first-child');
-      if (lbl) lbl.textContent = `EL Phase ${idx + 1}${tag}`;
+      if (!lbl) return;
+      if (course && course.elPart2Label) {
+        lbl.textContent = idx === 0 ? `EL Part I${tag}` : `${course.elPart2Label} (Part II)`;
+      } else {
+        lbl.textContent = `EL Phase ${idx + 1}${tag}`;
+      }
     });
   }
 
@@ -3278,7 +3293,7 @@
           if (ent.useDirectCie) return;
           ent.customEl = false;
           ent.el1 = cel.el1;
-          ent.el2 = cel.el2;
+          if (!c.elPart2Label) ent.el2 = cel.el2;
         });
         persist(true);
         renderWorkspace(false);
@@ -3804,6 +3819,7 @@
           if (spec.elMax !== 40) return;
           const ent = ensureEntryObj(ctx, c);
           if (ent.useDirectCie || ent.customEl) return;
+          if (key === 'el2' && c.elPart2Label) return;
           ent[key] = clampedVal;
           const cardInp = document.querySelector(`.mark-input[data-cid="${CSS.escape(c.slotId)}"][data-field="${key}"]`);
           if (cardInp) cardInp.value = clampedVal === null ? '' : String(clampedVal);
@@ -3836,9 +3852,16 @@
         }
         if ((fieldKey === 'el1' || fieldKey === 'el2') && G.getShapeSpec(course).elMax === 40) {
           const cel = ctx.commonEl || { el1: null, el2: null };
-          const matchesCommon = (ent.el1 === cel.el1 && ent.el2 === cel.el2);
-          ent.customEl = !matchesCommon;
-          syncCardElLabels(cid, ctx);
+          if (course.elPart2Label) {
+            if (fieldKey === 'el1') {
+              ent.customEl = (ent.el1 !== cel.el1);
+              syncCardElLabels(cid, ctx);
+            }
+          } else {
+            const matchesCommon = (ent.el1 === cel.el1 && ent.el2 === cel.el2);
+            ent.customEl = !matchesCommon;
+            syncCardElLabels(cid, ctx);
+          }
         }
         persist(true);
         updateLiveMetrics(cid);
