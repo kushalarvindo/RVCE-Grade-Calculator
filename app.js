@@ -1527,10 +1527,10 @@
   }
 
   function formatCommonElStatus(st) {
-    const splitNote = st.splitLabels.length > 0 ? ` · ${st.splitLabels.join('/')} Part II kept separate` : '';
+    const splitNote = st.splitLabels.length > 0 ? ` · ${st.splitLabels.join('/')} Part II separate` : '';
     return st.active
       ? `Synced to ${st.syncedCount}/${st.total} subjects${st.customCount > 0 ? ` · ${st.customCount} custom` : ''}${splitNote}`
-      : `Enter phases or Total /40 once for all ${st.total} theory subjects${splitNote} · edit any card to override`;
+      : `Shared across ${st.total} subjects${splitNote}`;
   }
 
   function renderCommonElBarHTML(ctx) {

@@ -2612,28 +2612,26 @@ html:not(.dark) .m3-menu {
   white-space: nowrap;
 }
 
-/* Shared Main EL bar above Subjects */
+/* Shared Main EL bar above Subjects — fixed single-row grid on desktop so text updates never jump layout */
 .common-el-bar {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  justify-content: space-between;
-  gap: 12px 16px;
-  padding: 12px 16px;
-  margin-bottom: 12px;
-  border-radius: var(--r-lg, 18px);
-  border: 1px solid var(--md-sys-color-outline-variant);
+  gap: 16px;
+  padding: 14px 20px;
+  border-radius: var(--r-lg, 26px);
+  border: 1px solid var(--border-subtle);
   background: var(--md-sys-color-surface-container-low);
-  transition: border-color 0.2s ease, background-color 0.2s ease;
+  transition: border-color 0.22s var(--ease-apple), background-color 0.22s var(--ease-apple);
 }
 .common-el-bar.is-active {
-  border-color: color-mix(in srgb, var(--md-sys-color-primary) 42%, var(--md-sys-color-outline-variant));
+  border-color: color-mix(in srgb, var(--md-sys-color-primary) 38%, var(--border-subtle));
   background: color-mix(in srgb, var(--md-sys-color-primary) 5%, var(--md-sys-color-surface-container-low));
 }
 .common-el-copy {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 3px;
   min-width: 0;
 }
 .common-el-title {
@@ -2643,6 +2641,7 @@ html:not(.dark) .m3-menu {
   font-size: 13.5px;
   font-weight: 700;
   color: var(--md-sys-color-on-surface);
+  white-space: nowrap;
 }
 .common-el-badge {
   font-family: var(--font-mono);
@@ -2656,28 +2655,36 @@ html:not(.dark) .m3-menu {
 .common-el-sub {
   font-size: 12px;
   color: var(--md-sys-color-on-surface-variant);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .common-el-controls {
   display: flex;
   align-items: center;
-  flex-wrap: wrap;
   gap: 8px;
+  flex-shrink: 0;
 }
 .common-el-field {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: 8px;
-  padding: 6px 10px;
-  border-radius: var(--r-md, 12px);
-  border: 1px solid var(--md-sys-color-outline-variant);
-  background: var(--md-sys-color-surface-container);
+  width: 128px;
+  height: 38px;
+  padding: 0 12px;
+  border-radius: var(--r-sm, 13px);
+  border: 1px solid var(--border-subtle);
+  background: var(--md-sys-color-surface-container-high);
   font-size: 11.5px;
   font-weight: 600;
   color: var(--md-sys-color-on-surface-variant);
-  transition: border-color 0.16s ease;
+  white-space: nowrap;
+  transition: opacity 0.22s var(--ease-apple), filter 0.22s var(--ease-apple), border-color 0.2s var(--ease-apple), background-color 0.2s var(--ease-apple), box-shadow 0.2s var(--ease-apple);
 }
 .common-el-field:focus-within {
   border-color: var(--md-sys-color-primary);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--md-sys-color-primary) 14%, transparent);
 }
 .common-el-field.is-over-max {
   border-color: var(--danger);
@@ -2686,20 +2693,24 @@ html:not(.dark) .m3-menu {
 .common-el-field em {
   font-style: normal;
   font-family: var(--font-mono);
-  font-size: 10.5px;
-  opacity: 0.7;
+  font-size: 10px;
+  opacity: 0.72;
 }
 .common-el-input {
-  width: 50px;
+  width: 40px;
   border: 0;
   outline: 0;
   background: transparent;
   font-family: var(--font-mono);
-  font-size: 14px;
+  font-size: 13.5px;
   font-weight: 700;
   color: var(--md-sys-color-on-surface);
   text-align: right;
   -moz-appearance: textfield;
+}
+.common-el-input::placeholder {
+  color: var(--md-sys-color-muted);
+  opacity: 0.6;
 }
 .common-el-input::-webkit-outer-spin-button,
 .common-el-input::-webkit-inner-spin-button {
@@ -2707,15 +2718,59 @@ html:not(.dark) .m3-menu {
   margin: 0;
 }
 .common-el-sync-btn {
-  padding: 6px 12px;
+  height: 38px;
+  padding: 0 13px;
   font-size: 12px;
   font-weight: 600;
   border-radius: var(--r-pill, 999px);
   border: 1px solid color-mix(in srgb, var(--md-sys-color-primary) 40%, transparent);
   background: color-mix(in srgb, var(--md-sys-color-primary) 12%, transparent);
   color: var(--md-sys-color-primary);
+  white-space: nowrap;
   cursor: pointer;
 }
 .common-el-sync-btn:hover {
   background: color-mix(in srgb, var(--md-sys-color-primary) 20%, transparent);
+}
+
+@media (max-width: 780px) {
+  .common-el-bar {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    padding: 14px;
+    border-radius: 20px;
+  }
+  .common-el-sub { white-space: normal; }
+  .common-el-controls {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    width: 100%;
+    gap: 7px;
+  }
+  .common-el-field {
+    width: 100%;
+    height: auto;
+    min-height: 48px;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: center;
+    gap: 2px;
+    padding: 7px 10px;
+  }
+  .common-el-field > span {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 10.5px;
+  }
+  .common-el-input {
+    width: 100%;
+    text-align: left;
+    font-size: 15px;
+  }
+  .common-el-sync-btn {
+    grid-column: 1 / -1;
+    height: 34px;
+    justify-self: end;
+  }
 }
