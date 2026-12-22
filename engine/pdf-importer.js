@@ -12,6 +12,7 @@
     { key: 'imp',         label: 'Improvement / CIE 3',     short: 'Imp Test', max: 50 },
     { key: 'el1',         label: 'Experiential EL 1 (/20)', short: 'EL 1',     max: 20 },
     { key: 'el2',         label: 'Experiential EL 2 (/20)', short: 'EL 2',     max: 20 },
+    { key: 'elTotal',     label: 'Total EL (/40)',          short: 'EL Total', max: 40 },
     { key: 'labEx',       label: 'Lab Record / Conduction', short: 'Lab Rec',  max: 30 },
     { key: 'labTest',     label: 'Lab Test (/10)',          short: 'Lab Test', max: 10 },
     { key: 'labPbl',      label: 'Lab PBL / EL (/10)',      short: 'Lab PBL',  max: 10 },
@@ -66,6 +67,12 @@
     'HS248LF':  ['HS238LF'],
     'HS248LG':  ['HS238LG'],
     'HS248LH':  ['HS238LH'],
+    'CI114TA':  ['CI124TA'],
+    'CI124TA':  ['CI114TA'],
+    'CI115AIA': ['AI115AIA', 'AI125AIA'],
+    'CI125AIA': ['AI125AIA', 'AI115AIA'],
+    'IS115AID': ['CS115AID', 'CS125AID'],
+    'IS125AID': ['CS125AID', 'CS115AID'],
   };
 
   function roundHalf(n) {
@@ -95,20 +102,22 @@
   function guessAssessmentSlot(label) {
     const s = String(label || '').toUpperCase().replace(/[_-]+/g, ' ').trim();
     if (/ATTN|ATTENDANCE/.test(s)) return 'attendance';
+    if (/LAB\s*SEE|PRACTICAL\s*SEE/.test(s)) return 'seeL';
+    if (/THEORY\s*SEE|\bSEE\b/.test(s)) return 'seeT';
+    if (/LAB\s*CIE|PRACTICAL\s*CIE/.test(s)) return 'directCieL';
+    if (/LAB\s*TEST/.test(s)) return 'labTest';
+    if (/LAB\s*(EL|PBL)|\bPBL\b/.test(s)) return 'labPbl';
+    if (/THEORY\s*CIE|CIE\s*TOTAL|TOTAL\s*CIE|^CIE$/.test(s)) return 'directCieT';
     if (/RE\s*QUIZ|MAKEUP\s*QUIZ|QUIZ\s*3|\bQ\s*3\b/.test(s)) return 'reQuiz';
     if (/QUIZ\s*(2|II)\b|\bQ\s*2\b/.test(s)) return 'q2';
     if (/QUIZ\s*(1|I)\b|\bQ\s*1\b|\bQUIZ\b/.test(s)) return 'q1';
     if (/IMP|RETEST|MAKEUP\s*TEST|(TEST|CIE|IA)\s*(3|III)\b|\bT\s*3\b/.test(s)) return 'imp';
     if (/(TEST|CIE|IA)\s*(2|II)\b|\bT\s*2\b/.test(s)) return 't2';
-    if (/(TEST|CIE|IA)\s*(1|I)\b|\bT\s*1\b|\bTEST\b|\bCIE\b/.test(s)) return 't1';
+    if (/(TEST|CIE|IA)\s*(1|I)\b|\bT\s*1\b|\bTEST\b/.test(s)) return 't1';
+    if (/EL\s*TOTAL|TOTAL\s*EL|OVERALL\s*EL|^EL$/.test(s)) return 'elTotal';
     if (/EL\s*(2|II)|PHASE\s*(2|II)|MATLAB/.test(s)) return 'el2';
-    if (/EL\s*(1|I)|PHASE\s*(1|I)|\bEL\b/.test(s)) return 'el1';
-    if (/LAB\s*TEST/.test(s)) return 'labTest';
-    if (/PBL/.test(s)) return 'labPbl';
-    if (/LAB\s*CIE|PRACTICAL\s*CIE/.test(s)) return 'directCieL';
+    if (/EL\s*(1|I)|PHASE\s*(1|I)/.test(s)) return 'el1';
     if (/LAB|RECORD/.test(s)) return 'labEx';
-    if (/THEORY\s*SEE/.test(s)) return 'seeT';
-    if (/LAB\s*SEE/.test(s)) return 'seeL';
     return 'ignore';
   }
 
@@ -215,12 +224,12 @@
     const dataStartY = firstRowTok ? firstRowTok.y - 10 : anchorTok.y + 28;
     const headerAnchorToks = merged.filter(t =>
       t.y >= anchorTok.y - 26 && t.y <= anchorTok.y + 10
-      && /^(SL\.?\s*NO|COURSE|QUIZ|TEST|CIE|IA|RE-?QUIZ|MAKEUP|IMP|IMPROVEMENT|RETEST|EXPERIENTIAL|\bEL\b|\bLAB\b|ATTENDANCE|ATTN)\b/i.test(t.str)
+      && /^(SL\.?\s*NO|COURSE|QUIZ|TEST|CIE|IA|RE-?QUIZ|MAKEUP|IMP|IMPROVEMENT|RETEST|EXPERIENTIAL|\bEL\b|\bLAB\b|THEORY|\bSEE\b|ATTENDANCE|ATTN)\b/i.test(t.str)
     );
     const headerTopY = (headerAnchorToks.length ? Math.min(...headerAnchorToks.map(t => t.y)) : anchorTok.y - 16) - 3;
 
     const hdrTokens = merged.filter(t => t.y >= headerTopY && t.y < dataStartY && t.w < pageW * 0.72);
-    const isGroupTok = t => /^(QUIZ|TEST|CIE|IA|RE-?QUIZ|MAKEUP|IMP|IMPROVEMENT|RETEST|EXPERIENTIAL|\bEL\b|\bLAB\b|ATTENDANCE|ATTN)\b/i.test(t.str)
+    const isGroupTok = t => /^(QUIZ|TEST|CIE|IA|RE-?QUIZ|MAKEUP|IMP|IMPROVEMENT|RETEST|EXPERIENTIAL|\bEL\b|\bLAB\b|THEORY|\bSEE\b|ATTENDANCE|ATTN)\b/i.test(t.str)
       && !/\b(max|obtained|held|attended|date)\b|%/i.test(t.str);
 
     const groupToks = hdrTokens.filter(isGroupTok).sort((a, b) => a.xc - b.xc);
@@ -434,7 +443,13 @@
       const codes = expandCodeSetForCourse(c);
       if (codes.has(cNorm)) {
         const exactOption = Array.isArray(c.options)
-          ? c.options.find(o => normCode(o.code) === cNorm)
+          ? c.options.find(o => {
+              const on = normCode(o.code);
+              if (on === cNorm) return true;
+              const aliases = COURSE_ALIASES[on] || [];
+              if (aliases.some(a => normCode(a) === cNorm)) return true;
+              return Object.entries(COURSE_ALIASES).some(([k, list]) => normCode(k) === cNorm && list.some(a => normCode(a) === on));
+            })
           : null;
         return { course: c, matchedOptionCode: exactOption ? exactOption.code : null, via: 'code' };
       }
@@ -481,6 +496,10 @@
       ? rawBranchHint.slice(1)
       : rawBranchHint;
 
+    const looksLateral = allRows.some(r => /^MAT1[34]9|^CS1[34]9/i.test(normCode(r.code)))
+      || /BCS8\d\d|BEC8\d\d|BME8\d\d|BCI8\d\d|BCD8\d\d|BCY8\d\d/i.test(usn);
+    const hintEntry = looksLateral ? 'lateral' : (activeState.entryType || 'regular');
+
     let best = null;
     ['2025', '2022'].forEach(scheme => {
       const bundle = G.getSchemeBundle(scheme);
@@ -490,7 +509,7 @@
         sems.forEach(sem => {
           const cycles = (scheme === '2025' && sem <= 2) ? ['chem_first', 'phys_first'] : [activeState.cycleOrder || 'chem_first'];
           cycles.forEach(cyc => {
-            const res = G.resolveSemesterCourses(scheme, br.code, sem, cyc, {}, []);
+            const res = G.resolveSemesterCourses(scheme, br.code, sem, cyc, {}, [], hintEntry);
             if (!res.courses.length) return;
             const matchedCodes = new Set();
             allRows.forEach(r => {
@@ -517,7 +536,8 @@
     const spec = G.getShapeSpec(course);
     if (slotKey === 'q1' || slotKey === 'q2' || slotKey === 'reQuiz') return spec.quizMax || 10;
     if (slotKey === 't1' || slotKey === 't2' || slotKey === 'imp') return spec.testRawMax || 50;
-    if (slotKey === 'el1' || slotKey === 'el2') return spec.elMax === 20 ? 20 : 20;
+    if (slotKey === 'el1' || slotKey === 'el2') return 20;
+    if (slotKey === 'elTotal') return spec.elMax || 40;
     if (slotKey === 'labEx') return 30;
     if (slotKey === 'labTest' || slotKey === 'labPbl') return 10;
     if (slotKey === 'directCieT') return spec.cieMaxT || 100;
@@ -535,7 +555,9 @@
     const ck = G.contextKey(state.scheme, state.branch, state.sem, state.cycleOrder);
     const semData = (state.semesters && state.semesters[ck]) || { entries: {} };
     const customs = (state.customCoursesByCtx && state.customCoursesByCtx[ck]) || [];
-    const resolved = G.resolveSemesterCourses(state.scheme, state.branch, state.sem, state.cycleOrder, semData.entries, customs);
+    const looksLateral = files.some(f => f.rows.some(r => /^MAT1[34]9|^CS1[34]9/i.test(normCode(r.code))));
+    const effEntryType = (session && session.entryType) || (looksLateral ? 'lateral' : state.entryType);
+    const resolved = G.resolveSemesterCourses(state.scheme, state.branch, state.sem, state.cycleOrder, semData.entries, customs, effEntryType);
 
     const activeOverlapCount = new Set();
     files.forEach(f => f.rows.forEach(r => {

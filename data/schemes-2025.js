@@ -284,7 +284,11 @@ window.RVCE_DATA_2025 = {
         "Unit III — SUSTAINABLE DEVELOPMENT AND CIRCULAR ECONOMY",
         "Unit IV — GREEN TECHNOLOGIES AND EMERGING TOOLS FOR SUSTAINABILITY",
         "Unit V — ENVIRONMENTAL GOVERNANCE, SAFETY AND CSR"
-      ]
+      ],
+      "branchElPart2": {
+        "AS": "Tools usage",
+        "EE": "Tools usage"
+      }
     },
     "ME232TB": {
       "code": "ME232TB",
@@ -305,7 +309,10 @@ window.RVCE_DATA_2025 = {
         "Unit III — Phase Diagrams and Fe-C equilibrium diagram",
         "Unit IV — Heat treatment of ferrous materials",
         "Unit V — Modern Semiconductor Processing"
-      ]
+      ],
+      "branchElPart2": {
+        "AS": "Tools usage"
+      }
     },
     "BT232TD": {
       "code": "BT232TD",
@@ -347,7 +354,10 @@ window.RVCE_DATA_2025 = {
         "Unit III — SUSTAINABLE DEVELOPMENT AND CIRCULAR ECONOMY",
         "Unit IV — GREEN TECHNOLOGIES AND EMERGING TOOLS FOR SUSTAINABILITY",
         "Unit V — ENVIRONMENTAL GOVERNANCE, SAFETY AND CSR"
-      ]
+      ],
+      "branchElPart2": {
+        "AS": "Tools usage"
+      }
     },
     "ME242TB": {
       "code": "ME242TB",
@@ -368,7 +378,10 @@ window.RVCE_DATA_2025 = {
         "Unit III — Phase Diagrams and Fe-C equilibrium diagram",
         "Unit IV — Heat treatment of ferrous materials",
         "Unit V — Modern Semiconductor Processing"
-      ]
+      ],
+      "branchElPart2": {
+        "AS": "Tools usage"
+      }
     },
     "BT242TD": {
       "code": "BT242TD",
@@ -620,7 +633,8 @@ window.RVCE_DATA_2025 = {
         "Unit III — Dictionaries",
         "Unit IV — Classes",
         "Unit V — Numpy"
-      ]
+      ],
+      "labProfile": "ci_ai_tl"
     },
     "CS115AIB": {
       "code": "CS115AIB",
@@ -697,7 +711,8 @@ window.RVCE_DATA_2025 = {
       "seeL": 50,
       "category": "Theory+Lab",
       "bos": "CI",
-      "isAudit": false
+      "isAudit": false,
+      "labProfile": "ci_ai_tl"
     },
     "CS125AIB": {
       "code": "CS125AIB",
@@ -817,7 +832,8 @@ window.RVCE_DATA_2025 = {
         "Unit III — System on Chip (SoC) & Interconnections",
         "Unit IV — Fundamentals of Edge computing",
         "Unit V — Edge computing models"
-      ]
+      ],
+      "labProfile": "ci_y2_tl"
     },
     "CS235AT": {
       "code": "CS235AT",
@@ -893,7 +909,11 @@ window.RVCE_DATA_2025 = {
         "Unit I — Multivariable Calculus",
         "Unit II — Differential Equations",
         "Unit III — Numerical Methods"
-      ]
+      ],
+      "branchAuditEl": {
+        "AS": true,
+        "BT": true
+      }
     },
     "CI241AT": {
       "code": "CI241AT",
@@ -957,11 +977,12 @@ window.RVCE_DATA_2025 = {
         "Unit IV — Unsupervised Learning",
         "Unit V"
       ],
-      "elPart2Label": "MATLAB"
+      "elPart2Label": "MATLAB",
+      "labProfile": "ci_y2_tl"
     },
     "CS246AT": {
       "code": "CS246AT",
-      "title": "Computer Networks",
+      "title": "Communication Networks",
       "elPart2Label": "MATLAB",
       "ltp": "3:1:0",
       "credits": 4,
@@ -998,7 +1019,17 @@ window.RVCE_DATA_2025 = {
         "Unit I — Introduction to Programming",
         "Unit II — Operators in C",
         "Unit III — Strings"
-      ]
+      ],
+      "branchAuditEl": {
+        "AS": true,
+        "BT": true,
+        "CH": true,
+        "CV": true,
+        "EE": true,
+        "ET": true,
+        "IM": true,
+        "ME": true
+      }
     },
     "MA231TC": {
       "code": "MA231TC",
@@ -1238,7 +1269,12 @@ window.RVCE_DATA_2025 = {
         "Unit III — Linear Algebra - I",
         "Unit IV — Linear Algebra - II",
         "Unit V — Statistics"
-      ]
+      ],
+      "branchElPart2": {
+        "ET": "MATLAB",
+        "EC": "Tools usage",
+        "EE": "Tools usage"
+      }
     },
     "CV232AT": {
       "code": "CV232AT",
@@ -1377,7 +1413,7 @@ window.RVCE_DATA_2025 = {
     },
     "EC243AI": {
       "code": "EC243AI",
-      "title": "Microcontroller and Edge AI Systems",
+      "title": "Microcontrollers",
       "ltp": "3:0:1",
       "credits": 4,
       "category": "Theory+Lab",
@@ -1550,7 +1586,14 @@ window.RVCE_DATA_2025 = {
         "Unit IV — Inferential Statistics",
         "Unit V — Linear Programming"
       ],
-      "elPart2Label": "MATLAB"
+      "elPart2Label": "MATLAB",
+      "branchElPart2": {
+        "CV": "MATLAB",
+        "AS": "Tools usage",
+        "EE": "Tools usage",
+        "CH": null,
+        "ET": null
+      }
     },
     "EE244AI": {
       "code": "EE244AI",
@@ -1804,13 +1847,13 @@ window.RVCE_DATA_2025 = {
       "code": "ME246TAB",
       "title": "Industrial Elastomer Technology*",
       "credits": 3,
-      "ltp": "3:0:0",
-      "shape": "T100",
-      "cieT": 100,
-      "cieL": 0,
-      "seeT": 100,
-      "seeL": 0,
-      "category": "Theory",
+      "ltp": "1:0:2",
+      "shape": "PROJ100",
+      "cieT": 0,
+      "cieL": 100,
+      "seeT": 0,
+      "seeL": 100,
+      "category": "Theory+Lab",
       "bos": "ME",
       "isAudit": false,
       "units": [
@@ -1819,7 +1862,8 @@ window.RVCE_DATA_2025 = {
         "Unit III — Design and Manufacturing of Moulds and Tools",
         "Unit IV — Manufacturing of Rubber Components",
         "Unit V — Quality Assurance, Production Strategy and Industrial Practices"
-      ]
+      ],
+      "labProfile": "me_npd"
     },
     "ME246TAC": {
       "code": "ME246TAC",
@@ -1904,7 +1948,14 @@ window.RVCE_DATA_2025 = {
         "Unit III — Laplace Transform",
         "Unit IV — Inverse Laplace Transform",
         "Unit V — Numerical Methods for Partial Differential Equations"
-      ]
+      ],
+      "branchElPart2": {
+        "CH": "MATLAB",
+        "ME": "MATLAB",
+        "AS": "MATLAB",
+        "IM": "Tools usage",
+        "BT": null
+      }
     },
     "ME233AI": {
       "code": "ME233AI",
@@ -2009,8 +2060,7 @@ window.RVCE_DATA_2025 = {
         "Unit III — Joint Probability Distribution",
         "Unit IV — Sampling Distributions",
         "Unit V — Inferential Statistics"
-      ],
-      "elPart2Label": "MATLAB"
+      ]
     },
     "ME343AI": {
       "code": "ME343AI",
@@ -2092,7 +2142,7 @@ window.RVCE_DATA_2025 = {
     },
     "AS246TAA": {
       "code": "AS246TAA",
-      "title": "Heat Transfer",
+      "title": "Elements of Heat Transfer",
       "credits": 3,
       "ltp": "3:0:0",
       "shape": "T100",
@@ -2109,7 +2159,8 @@ window.RVCE_DATA_2025 = {
         "Unit III — Unsteady-State Conduction Heat Transfer",
         "Unit IV — Forced Convection",
         "Unit V — Radiation heat transfer"
-      ]
+      ],
+      "elPart2Label": "Tools usage"
     },
     "AS246TAB": {
       "code": "AS246TAB",
@@ -2319,7 +2370,8 @@ window.RVCE_DATA_2025 = {
         "Unit III — Designs of Keys, Shafts & Couplings",
         "Unit IV — Lubrication and Bearings",
         "Unit V — Design of Gears"
-      ]
+      ],
+      "elPart2Label": "Tools usage"
     },
     "IM246TAB": {
       "code": "IM246TAB",
@@ -3286,7 +3338,8 @@ window.RVCE_DATA_2025 = {
         "Unit III — Projection of Solids (Resting on HP only)",
         "Unit IV — Transformation of Projections",
         "Unit V — Multidisciplinary Applications & Practice – Simple 2D Sketch (For CIE Only)"
-      ]
+      ],
+      "labProfile": "me_gl"
     },
     "HS111EL": {
       "code": "HS111EL",
@@ -3300,7 +3353,8 @@ window.RVCE_DATA_2025 = {
       "seeT": 0,
       "seeL": 50,
       "isAudit": false,
-      "shape": "L50"
+      "shape": "L50",
+      "labProfile": "hs_el"
     },
     "HS114TC": {
       "code": "HS114TC",
@@ -3319,7 +3373,8 @@ window.RVCE_DATA_2025 = {
         "Unit I — Indian Constitution",
         "Unit II — Directive Principles & Fundamental Duties",
         "Unit III — State Executive"
-      ]
+      ],
+      "testRawMax": 50
     },
     "HS115YL": {
       "code": "HS115YL",
@@ -3338,7 +3393,8 @@ window.RVCE_DATA_2025 = {
         "Unit I — Introduction to Yoga",
         "Unit II — Standing Asanas",
         "Unit III — Lying Asanas"
-      ]
+      ],
+      "labProfile": "hs_yl"
     },
     "MA221TC": {
       "code": "MA221TC",
@@ -3437,7 +3493,8 @@ window.RVCE_DATA_2025 = {
       "seeT": 0,
       "seeL": 50,
       "isAudit": false,
-      "shape": "L50"
+      "shape": "L50",
+      "labProfile": "hs_el"
     },
     "HS122KS": {
       "code": "HS122KS",
@@ -3489,7 +3546,8 @@ window.RVCE_DATA_2025 = {
       "seeT": 0,
       "seeL": 50,
       "isAudit": false,
-      "shape": "L50"
+      "shape": "L50",
+      "labProfile": "me_dl"
     },
     "MA211TA": {
       "code": "MA211TA",
@@ -3647,7 +3705,8 @@ window.RVCE_DATA_2025 = {
       "seeT": 0,
       "seeL": 50,
       "isAudit": false,
-      "shape": "L50"
+      "shape": "L50",
+      "labProfile": "me_dl"
     },
     "MA221TA": {
       "code": "MA221TA",
@@ -3711,7 +3770,8 @@ window.RVCE_DATA_2025 = {
         "Unit III — Projection of Solids (Resting on HP only)",
         "Unit IV — Transformation of Projections",
         "Unit V — Multidisciplinary Applications & Practice – Simple 2D Sketch (For CIE Only)"
-      ]
+      ],
+      "labProfile": "me_gl"
     },
     "HS124TC": {
       "code": "HS124TC",
@@ -3730,7 +3790,8 @@ window.RVCE_DATA_2025 = {
         "Unit I — Indian Constitution",
         "Unit II — Directive Principles & Fundamental Duties",
         "Unit III — State Executive"
-      ]
+      ],
+      "testRawMax": 50
     },
     "HS125YL": {
       "code": "HS125YL",
@@ -3749,7 +3810,8 @@ window.RVCE_DATA_2025 = {
         "Unit I — Introduction to Yoga",
         "Unit II — Standing Asanas",
         "Unit III — Lying Asanas"
-      ]
+      ],
+      "labProfile": "hs_yl"
     },
     "MA211TB": {
       "code": "MA211TB",
@@ -4183,7 +4245,7 @@ window.RVCE_DATA_2025 = {
     },
     "CS355TBF": {
       "code": "CS355TBF",
-      "title": "Linux Internals",
+      "title": "Linux Kernel Architecture",
       "credits": 3,
       "ltp": "3:0:0",
       "shape": "T100",
@@ -4204,7 +4266,7 @@ window.RVCE_DATA_2025 = {
     },
     "CS365TDB": {
       "code": "CS365TDB",
-      "title": "Operation Research",
+      "title": "Decision Science",
       "credits": 3,
       "ltp": "3:0:0",
       "shape": "T100",
@@ -4393,7 +4455,7 @@ window.RVCE_DATA_2025 = {
     },
     "AS255TBD": {
       "code": "AS255TBD",
-      "title": "Fundamentals of Satellite Systems",
+      "title": "Introduction to Satellite Systems",
       "credits": 3,
       "ltp": "3:0:0",
       "shape": "T100",

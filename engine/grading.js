@@ -35,14 +35,97 @@
     dtl: {
       label: 'Design Thinking Lab (Phase Reviews)',
       cie: [
-        { key: 'l1', label: 'Phase I · Empathy & Define', max: 10 },
-        { key: 'l2', label: 'Phase II · Ideation & Concept', max: 20 },
-        { key: 'l3', label: 'Phase III · Prototype & Test', max: 20 },
+        { key: 'l1', label: 'Observation & Journal', max: 10 },
+        { key: 'l2', label: 'Review & Prototype', max: 15 },
+        { key: 'l3', label: 'EL & Final Demo', max: 25 },
       ],
       see: [
         { key: 's1', label: 'Prototype Demo', max: 20 },
         { key: 's2', label: 'Report & Validation', max: 15 },
         { key: 's3', label: 'Defense & Viva', max: 15 },
+      ],
+    },
+    hs_el: {
+      label: 'English / Language Lab (/50)',
+      cie: [
+        { key: 'l1', label: 'Module Completion', max: 10 },
+        { key: 'l2', label: 'Lab Tests (2×50→20)', max: 20 },
+        { key: 'l3', label: 'EL (50→20)', max: 20 },
+      ],
+      see: [
+        { key: 's1', label: 'Objective Exam', max: 50 },
+      ],
+    },
+    hs_yl: {
+      label: 'Yoga / Activity Lab (/50)',
+      cie: [
+        { key: 'l1', label: 'Quiz', max: 10 },
+        { key: 'l2', label: 'Demo Test', max: 30 },
+        { key: 'l3', label: 'EL', max: 10 },
+      ],
+      see: [
+        { key: 's1', label: 'Practical Demo', max: 40 },
+        { key: 's2', label: 'Viva Voce', max: 10 },
+      ],
+    },
+    me_dl: {
+      label: 'CAED / Engineering Drawing Lab (/50)',
+      cie: [
+        { key: 'l1', label: 'Conduction & Report', max: 20 },
+        { key: 'l2', label: 'Lab Test', max: 10 },
+        { key: 'l3', label: 'Innovative Expt / EL', max: 20 },
+      ],
+      see: [
+        { key: 's1', label: 'Drawing & Execution', max: 40 },
+        { key: 's2', label: 'Viva Voce', max: 10 },
+      ],
+    },
+    me_gl: {
+      label: 'Workshop / Graphics Lab (/50)',
+      cie: [
+        { key: 'l1', label: 'Lab Record', max: 20 },
+        { key: 'l2', label: 'Lab Test', max: 20 },
+        { key: 'l3', label: 'Lab EL', max: 10 },
+      ],
+      see: [
+        { key: 's1', label: 'Execution & Job', max: 40 },
+        { key: 's2', label: 'Viva Voce', max: 10 },
+      ],
+    },
+    ci_ai_tl: {
+      label: 'Conduction / Report + Lab Test (/50)',
+      cie: [
+        { key: 'labEx', label: 'Conduction & Report', max: 40 },
+        { key: 'labTest', label: 'Lab Test', max: 10 },
+      ],
+      see: [
+        { key: 's1', label: 'Execution / Conduction', max: 40 },
+        { key: 's2', label: 'Viva Voce', max: 10 },
+      ],
+    },
+    ci_y2_tl: {
+      label: 'Conduction + Test + Lab EL (/50)',
+      cie: [
+        { key: 'labEx', label: 'Conduction & Report', max: 20 },
+        { key: 'labTest', label: 'Lab Test', max: 10 },
+        { key: 'labPbl', label: 'Lab EL / Mini-Project', max: 20 },
+      ],
+      see: [
+        { key: 's1', label: 'Write-up / Algorithm', max: 10 },
+        { key: 's2', label: 'Execution / Conduction', max: 20 },
+        { key: 's3', label: 'Viva Voce', max: 20 },
+      ],
+    },
+    me_npd: {
+      label: 'Product Design Review Evaluation (/100)',
+      cie: [
+        { key: 'l1', label: 'Review I', max: 20 },
+        { key: 'l2', label: 'Review II', max: 30 },
+        { key: 'l3', label: 'Review III', max: 50 },
+      ],
+      see: [
+        { key: 's1', label: 'NPD Demo', max: 50 },
+        { key: 's2', label: 'Report & Viva', max: 50 },
       ],
     },
     ae_standard: {
@@ -243,26 +326,81 @@
     return (br.semesters && br.semesters[String(sem)]) || null;
   }
 
-  function getShapeSpec(course) {
+  function getShapeSpec(course, scheme) {
     const base = EVAL_SHAPES[course.shape] || EVAL_SHAPES.T100;
-    /* Preserve exact PDF SEE cap (e.g. 2022 NPTEL courses have 50T CIE + 100T SEE) */
+    /* Preserve exact PDF caps for T50 (e.g. 2022 NPTEL 0/50, 0/100, 50/50; 2022 UHV 5+5 quizzes; 2025 HS114TC testRawMax 50) */
     if (course.shape === 'T50') {
-      const seeMaxT = Number(course.seeT) || 50;
-      const cieMaxT = Number(course.cieT) || 50;
+      const seeMaxT = Number.isFinite(Number(course.seeT)) && Number(course.seeT) > 0 ? Number(course.seeT) : 50;
+      const cieMaxT = Number.isFinite(Number(course.cieT)) ? Number(course.cieT) : 50;
+      const isZeroCie = cieMaxT === 0;
+      const is2022 = scheme === '2022';
+      const testRawMax = Number(course.testRawMax) || base.testRawMax || 25;
       return {
         ...base,
         cieMaxT,
         seeMaxT,
-        cieMinT: Math.ceil(cieMaxT * 0.4),
-        seeMinT: Math.ceil(seeMaxT * 0.35),
+        quizMax: isZeroCie ? 0 : (is2022 ? 5 : base.quizMax),
+        quizMode: isZeroCie ? 'none' : (is2022 ? 'sum10' : base.quizMode),
+        testRawMax: isZeroCie ? 0 : testRawMax,
+        testScaledMax: isZeroCie ? 0 : base.testScaledMax,
+        elMax: isZeroCie ? 0 : base.elMax,
+        cieMinT: isZeroCie ? 0 : Math.ceil(cieMaxT * 0.4),
+        seeMinT: isZeroCie ? Math.ceil(seeMaxT * 0.4) : Math.ceil(seeMaxT * 0.35),
+        qtMin: isZeroCie ? 0 : base.qtMin,
+        qtMax: isZeroCie ? 0 : base.qtMax,
+        isZeroCie,
         isNptel: (course.category || '').toUpperCase().includes('NPTEL'),
       };
+    }
+    if (course.shape === 'PROJ100') {
+      const cieMaxL = Number(course.cieL) || base.cieMaxL;
+      const seeMaxL = Number(course.seeL) || base.seeMaxL;
+      return {
+        ...base,
+        cieMaxL,
+        seeMaxL,
+        cieMinL: Math.round(cieMaxL * 0.4),
+        seeMinL: Math.ceil(seeMaxL * 0.35),
+      };
+    }
+    if (course.shape === 'AUDIT50' && course.hasAuditEl) {
+      return {
+        ...base,
+        quizMax: 5,
+        quizMode: 'sum10',
+        testRawMax: 20,
+        testScaledMax: 20,
+        elMax: 20,
+        cieMinT: 20,
+        qtMin: 12,
+        qtMax: 30,
+      };
+    }
+    if (course.shape === 'TL150' && course.labProfile && LAB_PROFILES[course.labProfile]) {
+      return { ...base, tlLabProfile: course.labProfile };
     }
     return base;
   }
 
   function getLabProfile(course) {
-    if (course.shape === 'PROJ100') return LAB_PROFILES.proj100;
+    if (course.shape === 'PROJ100') {
+      if (course.labProfile && LAB_PROFILES[course.labProfile]) return LAB_PROFILES[course.labProfile];
+      if (Number(course.cieL) === 50) {
+        return {
+          label: 'Project / Interdisciplinary (/50)',
+          cie: [
+            { key: 'l1', label: 'Phase I · Review', max: 15 },
+            { key: 'l2', label: 'Phase II · Implementation', max: 20 },
+            { key: 'l3', label: 'Phase III · Report', max: 15 },
+          ],
+          see: [
+            { key: 's1', label: 'Demo / Execution', max: 25 },
+            { key: 's2', label: 'Report & Viva', max: 25 },
+          ],
+        };
+      }
+      return LAB_PROFILES.proj100;
+    }
     if (course.labProfile && LAB_PROFILES[course.labProfile]) return LAB_PROFILES[course.labProfile];
     return LAB_PROFILES.std_lab;
   }
@@ -288,13 +426,22 @@
           code: code || slot.id, title: slot.label || slot.id, credits: 3, shape: 'T100',
           cieT: 100, cieL: 0, seeT: 100, seeL: 0, category: 'Theory', isAudit: false,
         };
-        resolved.push({
+        const resolvedCourse = {
           ...meta,
           slotId: slot.id,
           slotLabel: slot.label || null,
           options,
           isCustom: false,
-        });
+        };
+        if (meta.branchElPart2 && Object.prototype.hasOwnProperty.call(meta.branchElPart2, branchCode)) {
+          resolvedCourse.elPart2Label = meta.branchElPart2[branchCode] || null;
+        }
+        if (meta.branchAuditEl && Object.prototype.hasOwnProperty.call(meta.branchAuditEl, branchCode)) {
+          resolvedCourse.hasAuditEl = Boolean(meta.branchAuditEl[branchCode]);
+        } else if (meta.auditEl) {
+          resolvedCourse.hasAuditEl = true;
+        }
+        resolved.push(resolvedCourse);
       });
     }
 
@@ -311,6 +458,11 @@
       const isBridge = /bridge/i.test(candidate.title || '') || /^MAT1[34]9/i.test(candidate.code || '');
       if (!isBridge || entryType === 'lateral') {
         auditCourse = { ...candidate, slotId: tpl.audit };
+        if (candidate.branchAuditEl && Object.prototype.hasOwnProperty.call(candidate.branchAuditEl, branchCode)) {
+          auditCourse.hasAuditEl = Boolean(candidate.branchAuditEl[branchCode]);
+        } else if (candidate.auditEl) {
+          auditCourse.hasAuditEl = true;
+        }
       }
     }
 
@@ -343,6 +495,8 @@
       useImp: false,
       el1: null,
       el2: null,
+      elTotal: null,
+      customEl: false,
       labEx: null,
       labTest: null,
       labPbl: null,
@@ -388,8 +542,8 @@
     };
   }
 
-  function computeRubricState(course, entry) {
-    const spec = getShapeSpec(course);
+  function computeRubricState(course, entry, scheme) {
+    const spec = getShapeSpec(course, scheme);
     const prof = getLabProfile(course);
 
     if (!spec.hasTheory) {
@@ -402,13 +556,15 @@
         if (val === null) remainingMax += p.max;
         else { filled++; sum += val; }
       });
-      if (entry.useDirectCie) {
-        const dl = clampOrNull(entry.directCieL, 0, spec.cieMaxL);
+      const dl = clampOrNull(entry.directCieL, 0, spec.cieMaxL);
+      if (entry.useDirectCie || dl !== null) {
         return {
           mode: dl === null ? 'empty' : 'direct',
           cieT: 0, cieTMaxEntered: 0, maxPossibleCieT: 0,
           cieL: dl ?? 0, cieLEntered: dl !== null, cieLMaxEntered: dl === null ? 0 : spec.cieMaxL,
           maxPossibleCieL: dl ?? spec.cieMaxL,
+          cieTMode: 'na', cieLMode: dl !== null ? 'overall' : 'parts',
+          elMode: 'na', computedCieLParts: round1(sum), computedElPhases: 0,
           qtSum: 0, maxPossibleQt: 0, qtCompleteness: 'na',
           attendance: clampOrNull(entry.attendance, 0, 100),
           quizSum: 0, testScaled: 0, elSum: 0, droppedQuiz: null, droppedTest: null,
@@ -420,6 +576,22 @@
         cieT: 0, cieTMaxEntered: 0, maxPossibleCieT: 0,
         cieL: round1(sum), cieLEntered: filled > 0, cieLMaxEntered: round1(spec.cieMaxL - remainingMax),
         maxPossibleCieL: round1(sum + remainingMax),
+        cieTMode: 'na', cieLMode: 'parts',
+        elMode: 'na', computedCieLParts: round1(sum), computedElPhases: 0,
+        qtSum: 0, maxPossibleQt: 0, qtCompleteness: 'na',
+        attendance: clampOrNull(entry.attendance, 0, 100),
+        quizSum: 0, testScaled: 0, elSum: 0, droppedQuiz: null, droppedTest: null,
+      };
+    }
+
+    /* Zero-CIE NPTEL courses (e.g. 2022 ME Sem 4 0+100, CS/CD/CY/IS Sem 5 0+50) */
+    if (spec.isZeroCie) {
+      return {
+        mode: 'complete',
+        cieT: 0, cieTEntered: true, cieTMaxEntered: 0, maxPossibleCieT: 0,
+        cieL: 0, cieLEntered: true, cieLMaxEntered: 0, maxPossibleCieL: 0,
+        cieTMode: 'na', cieLMode: 'na', elMode: 'na',
+        computedCieTParts: 0, computedCieLParts: 0, computedElPhases: 0,
         qtSum: 0, maxPossibleQt: 0, qtCompleteness: 'na',
         attendance: clampOrNull(entry.attendance, 0, 100),
         quizSum: 0, testScaled: 0, elSum: 0, droppedQuiz: null, droppedTest: null,
@@ -431,17 +603,22 @@
     const directL = spec.hasLab ? clampOrNull(entry.directCieL, 0, spec.cieMaxL) : 0;
 
     if (entry.useDirectCie) {
-      const hasAny = directT !== null || (spec.hasLab && directL !== null);
+      const hasT = directT !== null;
+      const hasL = spec.hasLab ? directL !== null : true;
+      const hasAny = hasT || (spec.hasLab && directL !== null);
+      const isPartial = hasAny && (!hasT || !hasL);
       return {
-        mode: hasAny ? 'direct' : 'empty',
+        mode: !hasAny ? 'empty' : (isPartial ? 'partial' : 'direct'),
         cieT: directT ?? 0,
-        cieTEntered: directT !== null,
-        cieTMaxEntered: directT === null ? 0 : spec.cieMaxT,
-        maxPossibleCieT: directT ?? spec.cieMaxT,
+        cieTEntered: hasT,
+        cieTMaxEntered: hasT ? spec.cieMaxT : 0,
+        maxPossibleCieT: hasT ? directT : spec.cieMaxT,
         cieL: spec.hasLab ? (directL ?? 0) : 0,
-        cieLEntered: spec.hasLab ? directL !== null : true,
+        cieLEntered: hasL,
         cieLMaxEntered: spec.hasLab ? (directL === null ? 0 : spec.cieMaxL) : 0,
         maxPossibleCieL: spec.hasLab ? (directL ?? spec.cieMaxL) : 0,
+        cieTMode: 'overall', cieLMode: spec.hasLab ? 'overall' : 'na', elMode: 'na',
+        computedCieTParts: 0, computedCieLParts: 0, computedElPhases: 0,
         qtSum: 0, maxPossibleQt: 0, qtCompleteness: 'direct',
         attendance: clampOrNull(entry.attendance, 0, 100),
         quizSum: 0, testScaled: 0, elSum: 0, droppedQuiz: null, droppedTest: null,
@@ -509,71 +686,113 @@
       ? round1((tMax - Math.min(t1 ?? tMax, t2 ?? tMax)) * scale)
       : 0;
 
-    /* Experiential Learning */
+    /* Experiential Learning — supports Total EL (/40) overriding Phase 1 + Phase 2 */
     let elSum = 0, elMaxEntered = 0, elRemainingMax = 0, elSlotsFilled = 0, elTotalSlots = 0;
+    let elMode = 'na', computedElPhases = 0;
     if (spec.elMax > 0) {
       if (spec.elMax === 20) {
-        /* 20M EL uses single EL field (or e1+e2 if user split? use el1 max 20) */
         elTotalSlots = 1;
+        elMode = 'single';
         const e1 = clampOrNull(entry.el1, 0, 20);
-        if (e1 !== null) { elSum = e1; elMaxEntered = 20; elSlotsFilled = 1; }
+        if (e1 !== null) { elSum = e1; elMaxEntered = 20; elSlotsFilled = 1; computedElPhases = e1; }
         else elRemainingMax = 20;
       } else {
         elTotalSlots = 2;
         const e1 = clampOrNull(entry.el1, 0, 20);
         const e2 = clampOrNull(entry.el2, 0, 20);
-        if (e1 !== null) { elSum += e1; elMaxEntered += 20; elSlotsFilled++; } else elRemainingMax += 20;
-        if (e2 !== null) { elSum += e2; elMaxEntered += 20; elSlotsFilled++; } else elRemainingMax += 20;
+        computedElPhases = round1((e1 ?? 0) + (e2 ?? 0));
+        const eTot = clampOrNull(entry.elTotal, 0, 40);
+        if (eTot !== null) {
+          elMode = 'total';
+          elSum = eTot;
+          elMaxEntered = 40;
+          elRemainingMax = 0;
+          elSlotsFilled = 2;
+        } else {
+          elMode = 'phases';
+          if (e1 !== null) { elSum += e1; elMaxEntered += 20; elSlotsFilled++; } else elRemainingMax += 20;
+          if (e2 !== null) { elSum += e2; elMaxEntered += 20; elSlotsFilled++; } else elRemainingMax += 20;
+        }
       }
     }
 
-    /* Lab component of Theory+Lab courses */
-    let cieL = 0, cieLMaxEntered = 0, cieLRemainingMax = 0, labFilled = 0;
+    /* Lab component of Theory+Lab courses (supports custom profiles like CI115AIA 40+10, CI234AI 20+10+20) */
+    let cieL = 0, cieLMaxEntered = 0, cieLRemainingMax = 0, labFilled = 0, labTotalSlots = 0;
     if (spec.hasLab) {
-      const lEx = clampOrNull(entry.labEx, 0, 30);
-      const lTest = clampOrNull(entry.labTest, 0, 10);
-      const lPbl = clampOrNull(entry.labPbl, 0, 10);
-      if (lEx !== null) { cieL += lEx; cieLMaxEntered += 30; labFilled++; } else cieLRemainingMax += 30;
-      if (lTest !== null) { cieL += lTest; cieLMaxEntered += 10; labFilled++; } else cieLRemainingMax += 10;
-      if (lPbl !== null) { cieL += lPbl; cieLMaxEntered += 10; labFilled++; } else cieLRemainingMax += 10;
+      const labCieDefs = (spec.tlLabProfile && LAB_PROFILES[spec.tlLabProfile] && LAB_PROFILES[spec.tlLabProfile].cie)
+        ? LAB_PROFILES[spec.tlLabProfile].cie
+        : [
+          { key: 'labEx', max: 30 },
+          { key: 'labTest', max: 10 },
+          { key: 'labPbl', max: 10 },
+        ];
+      labTotalSlots = labCieDefs.length;
+      labCieDefs.forEach(def => {
+        const val = clampOrNull(entry[def.key], 0, def.max);
+        if (val !== null) { cieL += val; cieLMaxEntered += def.max; labFilled++; }
+        else cieLRemainingMax += def.max;
+      });
     }
 
-    const cieT = Math.min(spec.cieMaxT, round1(quizSum + testScaled + elSum));
-    const cieTMaxEntered = round1(quizMaxEntered + testMaxEntered + elMaxEntered);
-    const maxPossibleCieT = Math.min(spec.cieMaxT, round1(cieT + quizRemainingMax + testRemainingMax + elRemainingMax));
+    const computedCieTParts = Math.min(spec.cieMaxT, round1(quizSum + testScaled + elSum));
+    const computedCieLParts = round1(cieL);
+    const hasElEntered = elSlotsFilled > 0;
+    const reqTPartsFilled = qEntered.length + tEntered.length + elSlotsFilled;
+    const reqTTotal = 4 + elTotalSlots;
+
+    /* Independent overall overrides: filling directCieT dulls Theory parts; filling directCieL dulls Lab parts */
+    const useOverallT = directT !== null;
+    const useOverallL = spec.hasLab && directL !== null;
+
+    const finalCieT = useOverallT ? directT : computedCieTParts;
+    const finalCieTEntered = useOverallT ? true : (reqTPartsFilled > 0);
+    const finalCieTMaxEntered = useOverallT ? spec.cieMaxT : round1(quizMaxEntered + testMaxEntered + elMaxEntered);
+    const finalMaxPossibleCieT = useOverallT ? directT : Math.min(spec.cieMaxT, round1(computedCieTParts + quizRemainingMax + testRemainingMax + elRemainingMax));
     const qtSum = round1(quizSum + testScaled);
     const maxPossibleQt = round1(qtSum + quizRemainingMax + testRemainingMax);
 
-    const reqTFilled = qEntered.length + tEntered.length + elSlotsFilled;
-    const reqTTotal = 4 + elTotalSlots;
-    const anyEntered = reqTFilled > 0 || labFilled > 0;
-    const allComplete = reqTFilled >= reqTTotal && (!spec.hasLab || labFilled === 3);
+    const finalCieL = useOverallL ? directL : computedCieLParts;
+    const finalCieLEntered = spec.hasLab ? (useOverallL ? true : labFilled > 0) : true;
+    const finalCieLMaxEntered = useOverallL ? spec.cieMaxL : cieLMaxEntered;
+    const finalMaxPossibleCieL = useOverallL ? directL : round1(cieL + cieLRemainingMax);
+
+    const anyEntered = finalCieTEntered || (spec.hasLab && finalCieLEntered);
+    const theoryDone = useOverallT || reqTPartsFilled >= reqTTotal;
+    const labDone = !spec.hasLab || useOverallL || (labTotalSlots > 0 && labFilled >= labTotalSlots);
+    const allComplete = theoryDone && labDone;
 
     return {
-      mode: !anyEntered ? 'empty' : (allComplete ? 'complete' : 'partial'),
-      cieT,
-      cieTEntered: reqTFilled > 0,
-      cieTMaxEntered,
-      maxPossibleCieT,
-      cieL: round1(cieL),
-      cieLEntered: labFilled > 0,
-      cieLMaxEntered,
-      maxPossibleCieL: round1(cieL + cieLRemainingMax),
+      mode: !anyEntered ? 'empty' : (allComplete ? (useOverallT && (!spec.hasLab || useOverallL) ? 'direct' : 'complete') : 'partial'),
+      cieT: finalCieT,
+      cieTEntered: finalCieTEntered,
+      cieTMaxEntered: finalCieTMaxEntered,
+      maxPossibleCieT: finalMaxPossibleCieT,
+      cieL: finalCieL,
+      cieLEntered: finalCieLEntered,
+      cieLMaxEntered: finalCieLMaxEntered,
+      maxPossibleCieL: finalMaxPossibleCieL,
+      cieTMode: useOverallT ? 'overall' : 'parts',
+      cieLMode: spec.hasLab ? (useOverallL ? 'overall' : 'parts') : 'na',
+      elMode,
+      hasElEntered,
+      computedCieTParts,
+      computedCieLParts,
+      computedElPhases,
       qtSum,
-      qtComplete: (qEntered.length >= 2 && tEntered.length >= 2),
-      maxPossibleQt,
-      testSwapUpside,
+      qtComplete: useOverallT || (qEntered.length >= 2 && tEntered.length >= 2),
+      maxPossibleQt: useOverallT ? spec.qtMax : maxPossibleQt,
+      testSwapUpside: useOverallT ? 0 : testSwapUpside,
       quizSum,
       testScaled,
       elSum,
-      droppedQuiz,
-      droppedTest,
+      droppedQuiz: useOverallT ? null : droppedQuiz,
+      droppedTest: useOverallT ? null : droppedTest,
       attendance: clampOrNull(entry.attendance, 0, 100),
     };
   }
 
-  function computeSeeInput(course, entry) {
-    const spec = getShapeSpec(course);
+  function computeSeeInput(course, entry, scheme) {
+    const spec = getShapeSpec(course, scheme);
     if (spec.isAudit) return { seeT: null, seeL: null, seeTotal: null, hasAny: false, complete: true };
     const sp = entry.seePaper || {};
 
@@ -592,12 +811,14 @@
       return { seeT: null, seeL, seeTotal: seeL, hasAny: seeL !== null, complete: seeL !== null };
     }
 
-    /* Courses with Theory SEE */
+    /* Courses with Theory SEE — 2022 uses Part A 20 + 5×16 = 80; 2025 uses Part A 10 + 5×18 = 90 */
     let seeT = clampOrNull(entry.seeT, 0, spec.seeMaxT);
     if (entry.usePaper && spec.seeMaxT === 100) {
+      const is2022 = scheme === '2022';
+      const uMax = is2022 ? 16 : 18;
       const keys = [
-        { k: 'partA', max: 10 }, { k: 'u1', max: 18 }, { k: 'u2', max: 18 },
-        { k: 'u3', max: 18 }, { k: 'u4', max: 18 }, { k: 'u5', max: 18 },
+        { k: 'partA', max: is2022 ? 20 : 10 }, { k: 'u1', max: uMax }, { k: 'u2', max: uMax },
+        { k: 'u3', max: uMax }, { k: 'u4', max: uMax }, { k: 'u5', max: uMax },
       ];
       let filled = 0, sum = 0;
       keys.forEach(item => {
@@ -639,9 +860,9 @@
 
   function evaluateCourse(course, rawEntry, scheme) {
     const entry = mergeEntryWithCourse(course, rawEntry);
-    const spec = getShapeSpec(course);
-    const rc = computeRubricState(course, entry);
-    const sc = computeSeeInput(course, entry);
+    const spec = getShapeSpec(course, scheme);
+    const rc = computeRubricState(course, entry, scheme);
+    const sc = computeSeeInput(course, entry, scheme);
 
     if (spec.isAudit) {
       const cieVal = rc.cieTEntered ? rc.cieT : null;
@@ -721,7 +942,7 @@
     }
 
     const isDX = dxReasons.length > 0;
-    const qtRequired = scheme === '2025' && !entry.useDirectCie && spec.hasTheory && spec.qtMin > 0;
+    const qtRequired = scheme === '2025' && !entry.useDirectCie && rc.cieTMode !== 'overall' && !spec.isZeroCie && spec.hasTheory && spec.qtMin > 0;
     const qtGateMet = !qtRequired || rc.qtSum >= spec.qtMin;
     const isCieQualifiedNow = hasCie && !isDX
       && (!spec.hasTheory || rc.cieT >= spec.cieMinT)
@@ -879,7 +1100,7 @@
     let totalCredits = 0;
     let actualCredits = 0, actualPoints = 0;
     let projectedCredits = 0, projectedPoints = 0;
-    let cieReadyCredits = 0, dxCount = 0, condonationCount = 0, failCount = 0, unenteredCount = 0;
+    let cieReadyCredits = 0, dxCount = 0, condonationCount = 0, failCount = 0, pendingXCount = 0, unenteredCount = 0;
 
     evaluations.forEach(ev => {
       if (ev.isAudit) return;
@@ -887,13 +1108,16 @@
       totalCredits += cr;
       if (ev.attStatus === 'condonation') condonationCount++;
       if (ev.isDX) dxCount++;
+      if (ev.status === 'X') pendingXCount++;
       if (ev.status === 'F' || ev.status === 'X') failCount++;
       if (ev.status === 'UNENTERED' && ev.projectionKind === 'none') unenteredCount++;
       if (ev.isCieQualifiedNow) cieReadyCredits += cr;
 
       if (ev.projectionKind === 'actual') {
-        actualCredits += cr;
-        actualPoints += cr * ev.effectiveGp;
+        if (ev.status !== 'X') {
+          actualCredits += cr;
+          actualPoints += cr * ev.effectiveGp;
+        }
         projectedCredits += cr;
         projectedPoints += cr * ev.effectiveGp;
       } else if (ev.projectionKind === 'target') {
@@ -913,6 +1137,7 @@
       projectedCredits,
       projectedPoints,
       projectedSgpa,
+      pendingXCount,
       isFullSemesterCovered: projectedCredits === totalCredits && totalCredits > 0,
       cieReadyCredits,
       dxCount,
@@ -982,7 +1207,7 @@
     };
   }
 
-  function makeSampleEntriesForCourses(courses, auditCourse) {
+  function makeSampleEntriesForCourses(courses, auditCourse, scheme) {
     const entries = {};
     const templates = [
       { q1: 9, q2: 8, t1: 42, t2: 44, el1: 17, el2: 18, labEx: 27, labTest: 9, labPbl: 9, attendance: 92, targetGrade: 'O' },
@@ -991,17 +1216,19 @@
     ];
     courses.forEach((c, idx) => {
       const tpl = templates[idx % templates.length];
-      const spec = getShapeSpec(c);
+      const spec = getShapeSpec(c, scheme);
       const ent = createBlankEntry(c);
       if (spec.hasTheory) {
         if (spec.isNptel) {
-          ent.useDirectCie = true; ent.directCieT = 41; ent.targetGrade = 'A+';
+          if (spec.isZeroCie) { ent.targetGrade = 'A+'; }
+          else { ent.directCieT = 41; ent.targetGrade = 'A+'; }
         } else if (c.shape === 'TL100_BEST') {
           ent.q1 = 8; ent.q2 = 9; ent.t1 = 21; ent.t2 = 22; ent.el1 = 17;
           ent.labEx = 26; ent.labTest = 9; ent.labPbl = 9;
           ent.targetGrade = 'A+';
         } else if (spec.cieMaxT === 50) {
-          ent.q1 = 8; ent.q2 = 8; ent.t1 = 20; ent.t2 = 21; ent.el1 = 16;
+          const qVal = spec.quizMax === 5 ? 4 : 8;
+          ent.q1 = qVal; ent.q2 = qVal; ent.t1 = 20; ent.t2 = 21; ent.el1 = 16;
           ent.targetGrade = 'A+';
         } else {
           ent.q1 = tpl.q1; ent.q2 = tpl.q2; ent.t1 = tpl.t1; ent.t2 = tpl.t2; ent.el1 = tpl.el1; ent.el2 = tpl.el2;
@@ -1018,7 +1245,12 @@
     });
     if (auditCourse) {
       const aEnt = createBlankEntry(auditCourse);
-      aEnt.q1 = 8; aEnt.q2 = 8; aEnt.t1 = 22; aEnt.t2 = 24; aEnt.attendance = 90;
+      if (auditCourse.hasAuditEl) {
+        aEnt.q1 = 4; aEnt.q2 = 4; aEnt.t1 = 15; aEnt.t2 = 16; aEnt.el1 = 16;
+      } else {
+        aEnt.q1 = 8; aEnt.q2 = 8; aEnt.t1 = 22; aEnt.t2 = 24;
+      }
+      aEnt.attendance = 90;
       entries[auditCourse.slotId] = aEnt;
     }
     return entries;

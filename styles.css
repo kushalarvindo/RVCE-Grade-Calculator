@@ -2454,7 +2454,7 @@ html:not(.dark) .modal-backdrop {
   scrollbar-width: thin;
   scrollbar-color: var(--border-strong) transparent;
 }
-html[data-theme="light"] .m3-menu {
+html:not(.dark) .m3-menu {
   background: color-mix(in srgb, var(--md-sys-color-surface-container) 96%, transparent);
   box-shadow: 0 16px 40px rgba(15, 23, 42, 0.14), 0 0 0 1px color-mix(in srgb, var(--md-sys-color-primary) 10%, transparent);
 }
@@ -2535,6 +2535,53 @@ html[data-theme="light"] .m3-menu {
 .m3-menu-item.is-selected .m3-menu-check {
   opacity: 1;
   transform: scale(1);
+}
+
+/* === Dull-out Override & Total / Overall Marks States === */
+.assess-field {
+  transition: border-color 0.2s var(--ease-apple), opacity 0.24s var(--ease-apple), filter 0.24s var(--ease-apple), background-color 0.2s var(--ease-apple), box-shadow 0.2s var(--ease-apple);
+}
+.assess-field.is-dulled {
+  opacity: 0.36;
+  filter: saturate(0.35);
+}
+.assess-field.is-dulled:hover,
+.assess-field.is-dulled:focus-within {
+  opacity: 0.72;
+  filter: saturate(0.75);
+}
+.assess-field.is-total-field {
+  background: color-mix(in srgb, var(--md-sys-color-surface-container-high) 78%, var(--md-sys-color-primary-container) 22%);
+  border-color: color-mix(in srgb, var(--primary-ring) 55%, var(--border-subtle));
+}
+.assess-field.is-override-active {
+  background: color-mix(in srgb, var(--md-sys-color-primary-container) 42%, var(--md-sys-color-surface-container));
+  border-color: var(--md-sys-color-primary);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--md-sys-color-primary) 14%, transparent);
+}
+.common-el-field {
+  transition: opacity 0.22s var(--ease-apple), filter 0.22s var(--ease-apple), border-color 0.2s ease, background-color 0.2s ease;
+}
+.common-el-field.is-dulled {
+  opacity: 0.36;
+  filter: saturate(0.35);
+}
+.common-el-field.is-dulled:hover,
+.common-el-field.is-dulled:focus-within {
+  opacity: 0.78;
+  filter: saturate(0.8);
+}
+.common-el-field.is-total-field {
+  border-color: color-mix(in srgb, var(--primary-ring) 55%, var(--border-subtle));
+  background: color-mix(in srgb, var(--md-sys-color-primary-container) 24%, var(--md-sys-color-surface-container-high));
+}
+.common-el-field.is-override-active {
+  border-color: var(--md-sys-color-primary);
+  background: color-mix(in srgb, var(--md-sys-color-primary-container) 44%, var(--md-sys-color-surface-container));
+}
+.assess-field.is-total-field .mark-input::placeholder {
+  color: var(--md-sys-color-primary);
+  opacity: 0.65;
 }
 
 /* Synced read-only SEE field (driven by SEE Units drawer) & live unit sum pill */
